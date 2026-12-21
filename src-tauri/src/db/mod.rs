@@ -100,6 +100,10 @@ impl Database {
         // Run status check migration (to allow 'online' status)
         Self::run_status_migration(conn)?;
 
+        // Safety net: run_status_migration rebuilds the servers table, so re-run
+        // the additive migrations to restore any column the rebuild may have missed.
+        Self::run_migrations(conn)?;
+
         // Run scheduler migration (v2) to allow AutoUpdateMods
         Self::run_tasks_migration_v2(conn)?;
 
@@ -1049,8 +1053,12 @@ impl Database {
             // Rename old table
             conn.execute("ALTER TABLE servers RENAME TO servers_old", [])?;
 
-            // Create new table without CHECK constraint on status
-            // NOTE: We must include ALL columns from the original schema
+            // Create new table without CHECK constraint on status.
+            // IMPORTANT: keep this column list in sync with every `servers` column
+            // added by run_migrations(). This rebuild runs AFTER run_migrations and
+            // previously dropped newer columns (startup_*, crossplay, pve_mode,
+            // use_store, ...), which made fresh installs fail with
+            // "table servers has no column named crossplay".
             conn.execute(
                 "CREATE TABLE servers (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1067,30 +1075,70 @@ impl Database {
                     map_name TEXT NOT NULL DEFAULT 'TheIsland_WP',
                     session_name TEXT NOT NULL DEFAULT 'Ark Server',
                     motd TEXT,
-                    ip_address TEXT,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    last_started TIMESTAMP,
-                    auto_start INTEGER DEFAULT 0,
-                    auto_stop INTEGER DEFAULT 0,
-                    intelligent_mode INTEGER DEFAULT 0,
                     mods TEXT,
                     custom_args TEXT,
                     rcon_enabled INTEGER DEFAULT 1,
+                    ip_address TEXT,
                     cluster_id INTEGER REFERENCES clusters(id) ON DELETE SET NULL,
-                    battleye INTEGER DEFAULT 1
+                    auto_start INTEGER DEFAULT 0,
+                    auto_stop INTEGER DEFAULT 0,
+                    intelligent_mode INTEGER DEFAULT 0,
+                    startup_delay INTEGER DEFAULT 0,
+                    startup_priority INTEGER DEFAULT 100,
+                    auto_restart INTEGER DEFAULT 0,
+                    auto_update INTEGER DEFAULT 0,
+                    update_on_start INTEGER DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    last_started TIMESTAMP,
+                    battleye INTEGER DEFAULT 1,
+                    crossplay INTEGER DEFAULT 1,
+                    pve_mode INTEGER DEFAULT 1,
+                    use_store INTEGER DEFAULT 0,
+                    api_loader_enabled INTEGER DEFAULT 1,
+                    process_id INTEGER
                 )",
                 [],
             )?;
 
-            // Copy data - assuming servers_old has these columns (if it was created from schema.sql)
-            // If servers_old came from the BROKEN migration, it lacks them.
-            // But this block only runs if !has_migrated.
-            // If the user hasn't migrated, they have the ORIGINAL schema which HAS these columns.
-            // So we select them.
+            // Copy every column that exists in servers_old; columns introduced by
+            // newer migrations keep the defaults declared above.
+            let old_columns: Vec<String> = {
+                let mut stmt_old = conn.prepare("PRAGMA table_info(servers_old)")?;
+                let rows = stmt_old.query_map([], |row| row.get::<_, String>(1))?;
+                rows.flatten().collect()
+            };
+            let target_columns = [
+                "id", "name", "server_type", "install_path", "status", "game_port",
+                "query_port", "rcon_port", "max_players", "server_password",
+                "admin_password", "map_name", "session_name", "motd", "mods",
+                "custom_args", "rcon_enabled", "ip_address", "cluster_id",
+                "auto_start", "auto_stop", "intelligent_mode", "startup_delay",
+                "startup_priority", "auto_restart", "auto_update", "update_on_start",
+                "created_at", "last_started", "battleye", "crossplay", "pve_mode",
+                "use_store", "api_loader_enabled", "process_id",
+            ];
+            let common: Vec<&str> = target_columns
+                .iter()
+                .copied()
+                .filter(|col| old_columns.iter().any(|old| old == col))
+                .collect();
+            let select_list = common
+                .iter()
+                .map(|col| {
+                    if *col == "battleye" {
+                        "COALESCE(battleye, 1)".to_string()
+                    } else {
+                        (*col).to_string()
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
             conn.execute(
-                "INSERT INTO servers (id, name, server_type, install_path, status, game_port, query_port, rcon_port, max_players, server_password, admin_password, map_name, session_name, motd, ip_address, created_at, last_started, auto_start, auto_stop, intelligent_mode, mods, custom_args, rcon_enabled, cluster_id, battleye)
-                 SELECT id, name, server_type, install_path, status, game_port, query_port, rcon_port, max_players, server_password, admin_password, map_name, session_name, motd, ip_address, created_at, last_started, auto_start, auto_stop, intelligent_mode, mods, custom_args, rcon_enabled, cluster_id, COALESCE(battleye, 1)
-                 FROM servers_old",
+                &format!(
+                    "INSERT INTO servers ({}) SELECT {} FROM servers_old",
+                    common.join(", "),
+                    select_list
+                ),
                 [],
             )?;
 
@@ -2016,6 +2064,274 @@ impl Database {
             );"
         )?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_db_path(tag: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        std::env::temp_dir().join(format!(
+            "ark_db_migration_test_{}_{}_{}.db",
+            tag,
+            std::process::id(),
+            nanos
+        ))
+    }
+
+    fn cleanup_db(path: &Path) {
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    fn servers_columns(db: &Database) -> Vec<String> {
+        let conn = db.get_connection().unwrap();
+        let mut stmt = conn.prepare("PRAGMA table_info(servers)").unwrap();
+        let rows = stmt
+            .query_map([], |row| row.get::<_, String>(1))
+            .unwrap();
+        rows.flatten().collect()
+    }
+
+    const REQUIRED_SERVER_COLUMNS: [&str; 10] = [
+        "crossplay",
+        "pve_mode",
+        "use_store",
+        "startup_delay",
+        "startup_priority",
+        "auto_restart",
+        "auto_update",
+        "update_on_start",
+        "api_loader_enabled",
+        "process_id",
+    ];
+
+    #[test]
+    fn fresh_database_keeps_columns_needed_by_server_install() {
+        let path = temp_db_path("fresh");
+        let db = Database::new(path.clone()).unwrap();
+        let cols = servers_columns(&db);
+        for expected in REQUIRED_SERVER_COLUMNS {
+            assert!(
+                cols.iter().any(|c| c == expected),
+                "missing servers column: {}",
+                expected
+            );
+        }
+
+        // Mirrors the INSERT performed by install_server (the failing path).
+        {
+            let conn = db.get_connection().unwrap();
+            conn.execute(
+                "INSERT INTO servers (name, install_path, status, game_port, query_port, rcon_port,
+                    max_players, admin_password, server_password, map_name, session_name, server_type,
+                    custom_args, battleye, crossplay, pve_mode)
+                 VALUES (?1, 'C:/ARK', 'stopped', 7777, 27015, 27020, 70, 'admin', '',
+                    'TheIsland_WP', 'Test Session', 'ASA', NULL, 1, 1, 1)",
+                ["Test Server"],
+            )
+            .unwrap();
+        }
+
+        drop(db);
+        cleanup_db(&path);
+    }
+
+    #[test]
+    fn status_migration_rebuild_preserves_newer_columns_and_data() {
+        let path = temp_db_path("legacy");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE clusters (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL UNIQUE,
+                    cluster_path TEXT NOT NULL,
+                    server_ids TEXT NOT NULL,
+                    cluster_id_string TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE servers (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    server_type TEXT NOT NULL DEFAULT 'ASA',
+                    install_path TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'stopped',
+                    game_port INTEGER NOT NULL DEFAULT 7777,
+                    query_port INTEGER NOT NULL DEFAULT 27015,
+                    rcon_port INTEGER NOT NULL DEFAULT 27020,
+                    max_players INTEGER NOT NULL DEFAULT 70,
+                    server_password TEXT DEFAULT '',
+                    admin_password TEXT DEFAULT '',
+                    map_name TEXT NOT NULL DEFAULT 'TheIsland_WP',
+                    session_name TEXT NOT NULL DEFAULT 'Ark Server',
+                    motd TEXT,
+                    ip_address TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    last_started TIMESTAMP,
+                    auto_start INTEGER DEFAULT 0,
+                    auto_stop INTEGER DEFAULT 0,
+                    intelligent_mode INTEGER DEFAULT 0,
+                    mods TEXT,
+                    custom_args TEXT,
+                    rcon_enabled INTEGER DEFAULT 1,
+                    cluster_id INTEGER REFERENCES clusters(id) ON DELETE SET NULL,
+                    battleye INTEGER DEFAULT 1
+                );
+                INSERT INTO servers (name, install_path, game_port, query_port, rcon_port,
+                    admin_password, map_name, session_name)
+                VALUES ('Legacy', 'C:/ARK', 7777, 27015, 27020, 'admin', 'TheIsland_WP', 'Legacy Session');
+                ALTER TABLE servers ADD COLUMN startup_delay INTEGER DEFAULT 0;
+                ALTER TABLE servers ADD COLUMN startup_priority INTEGER DEFAULT 100;
+                ALTER TABLE servers ADD COLUMN auto_restart INTEGER DEFAULT 0;
+                ALTER TABLE servers ADD COLUMN auto_update INTEGER DEFAULT 0;
+                ALTER TABLE servers ADD COLUMN update_on_start INTEGER DEFAULT 0;
+                ALTER TABLE servers ADD COLUMN crossplay INTEGER DEFAULT 1;
+                ALTER TABLE servers ADD COLUMN pve_mode INTEGER DEFAULT 1;
+                ALTER TABLE servers ADD COLUMN use_store INTEGER DEFAULT 0;
+                UPDATE servers SET startup_delay = 42, startup_priority = 7,
+                    auto_restart = 1, auto_update = 1, update_on_start = 1,
+                    crossplay = 0, pve_mode = 0, use_store = 1
+                WHERE name = 'Legacy';",
+            )
+            .unwrap();
+        }
+
+        let db = Database::new(path.clone()).unwrap();
+        let cols = servers_columns(&db);
+        for expected in REQUIRED_SERVER_COLUMNS {
+            assert!(
+                cols.iter().any(|c| c == expected),
+                "missing servers column: {}",
+                expected
+            );
+        }
+        {
+            let conn = db.get_connection().unwrap();
+            let flags: (i64, i64, i64, i64, i64, i64, i64, i64) = conn
+                .query_row(
+                    "SELECT startup_delay, startup_priority, auto_restart, auto_update,
+                            update_on_start, crossplay, pve_mode, use_store
+                     FROM servers WHERE name = 'Legacy'",
+                    [],
+                    |row| {
+                        Ok((
+                            row.get(0)?,
+                            row.get(1)?,
+                            row.get(2)?,
+                            row.get(3)?,
+                            row.get(4)?,
+                            row.get(5)?,
+                            row.get(6)?,
+                            row.get(7)?,
+                        ))
+                    },
+                )
+                .unwrap();
+            assert_eq!(flags, (42, 7, 1, 1, 1, 0, 0, 1));
+        }
+
+        drop(db);
+        cleanup_db(&path);
+    }
+
+    #[test]
+    fn already_migrated_database_gets_missing_server_columns_back() {
+        // Mirrors a fresh install created by the buggy build: the status
+        // migration flag is already set, but newer servers columns were dropped.
+        let path = temp_db_path("flagged");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                INSERT INTO settings (key, value) VALUES ('migration_status_check_v1', '1');
+                CREATE TABLE clusters (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL UNIQUE,
+                    cluster_path TEXT NOT NULL,
+                    server_ids TEXT NOT NULL,
+                    cluster_id_string TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE servers (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    server_type TEXT NOT NULL DEFAULT 'ASA',
+                    install_path TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'stopped',
+                    game_port INTEGER NOT NULL DEFAULT 7777,
+                    query_port INTEGER NOT NULL DEFAULT 27015,
+                    rcon_port INTEGER NOT NULL DEFAULT 27020,
+                    max_players INTEGER NOT NULL DEFAULT 70,
+                    server_password TEXT DEFAULT '',
+                    admin_password TEXT DEFAULT '',
+                    map_name TEXT NOT NULL DEFAULT 'TheIsland_WP',
+                    session_name TEXT NOT NULL DEFAULT 'Ark Server',
+                    motd TEXT,
+                    ip_address TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    last_started TIMESTAMP,
+                    auto_start INTEGER DEFAULT 0,
+                    auto_stop INTEGER DEFAULT 0,
+                    intelligent_mode INTEGER DEFAULT 0,
+                    mods TEXT,
+                    custom_args TEXT,
+                    rcon_enabled INTEGER DEFAULT 1,
+                    cluster_id INTEGER REFERENCES clusters(id) ON DELETE SET NULL,
+                    battleye INTEGER DEFAULT 1
+                );
+                INSERT INTO servers (name, install_path, game_port, query_port, rcon_port,
+                    admin_password, map_name, session_name)
+                VALUES ('Existing', 'C:/ARK', 7777, 27015, 27020, 'admin', 'TheIsland_WP', 'Existing Session');",
+            )
+            .unwrap();
+        }
+
+        let db = Database::new(path.clone()).unwrap();
+        let cols = servers_columns(&db);
+        for expected in REQUIRED_SERVER_COLUMNS {
+            assert!(
+                cols.iter().any(|c| c == expected),
+                "missing servers column after repair: {}",
+                expected
+            );
+        }
+        {
+            let conn = db.get_connection().unwrap();
+            let name: String = conn
+                .query_row("SELECT name FROM servers WHERE id = 1", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(name, "Existing");
+            // Defaults for restored columns match the additive migrations.
+            let (crossplay, pve_mode, use_store): (i64, i64, i64) = conn
+                .query_row(
+                    "SELECT crossplay, pve_mode, use_store FROM servers WHERE id = 1",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap();
+            assert_eq!((crossplay, pve_mode, use_store), (1, 1, 0));
+        }
+
+        drop(db);
+        cleanup_db(&path);
     }
 }
 
