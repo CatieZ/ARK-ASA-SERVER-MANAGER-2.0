@@ -6,6 +6,7 @@ import { useTauriEvent } from '../hooks/useTauriEvent';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '../utils/helpers';
+import { nowMs } from '../utils/clock';
 import { getEngineTheme } from '../utils/gameTheme';
 import { useAiStore } from '../stores/aiStore';
 import {
@@ -108,7 +109,7 @@ function ToolProgressCard({ state }: { state: ExecutingToolState }) {
     useEffect(() => {
         if (state.done) return;
         const interval = setInterval(() => {
-            setElapsed(Math.floor((Date.now() - state.startTime) / 1000));
+            setElapsed(Math.floor((nowMs() - state.startTime) / 1000));
         }, 100);
         return () => clearInterval(interval);
     }, [state.done, state.startTime]);
@@ -557,7 +558,7 @@ export default function AIAssistant() {
             label: toolLabel,
             steps,
             currentStep: 0,
-            startTime: Date.now(),
+            startTime: nowMs(),
             done: false,
         };
 
@@ -626,7 +627,7 @@ export default function AIAssistant() {
                     id: generateMessageId(),
                     role: 'assistant',
                     content: typewriterFullText,
-                    timestamp: Date.now(),
+                    timestamp: nowMs(),
                 });
             }
         };
@@ -658,7 +659,7 @@ export default function AIAssistant() {
                         id: generateMessageId(),
                         role: 'assistant',
                         content: finalContent,
-                        timestamp: Date.now(),
+                        timestamp: nowMs(),
                     });
                 }
                 setStreaming(false);
@@ -701,13 +702,13 @@ export default function AIAssistant() {
                     role: 'tool',
                     content: JSON.stringify({ success: true, toolName: tc.name }),
                     toolCallId: tc.id,
-                    timestamp: Date.now(),
+                    timestamp: nowMs(),
                 });
                 addMessage({
                     id: generateMessageId(),
                     role: 'assistant',
                     content: `${t('aiAssistant.navigatedTo', { path: `**${args.path}**`, defaultValue: `Navigated to **${args.path}**`, interpolation: { escapeValue: false } })}`,
-                    timestamp: Date.now(),
+                    timestamp: nowMs(),
                 });
             } catch { /* ignore */ }
             setStreaming(false);
@@ -740,7 +741,7 @@ export default function AIAssistant() {
             role: 'tool',
             content: JSON.stringify({ success: result.success, toolName: tc.name }),
             toolCallId: tc.id,
-            timestamp: Date.now(),
+            timestamp: nowMs(),
         });
 
         // Send result back to AI — it may decide to call another tool (agentic loop)
@@ -764,7 +765,7 @@ export default function AIAssistant() {
                         id: generateMessageId(),
                         role: 'assistant',
                         content: followUp.content,
-                        timestamp: Date.now(),
+                        timestamp: nowMs(),
                     });
                 }
 
@@ -795,7 +796,7 @@ export default function AIAssistant() {
                 content: result.success
                     ? `${t('aiAssistant.toolCompleted', { tool: `**${t(`aiAssistant.tools.${tc.name}`, toolLabel)}**`, defaultValue: `**${toolLabel}** completed successfully.`, interpolation: { escapeValue: false } })}`
                     : `${t('aiAssistant.toolFailed', { tool: `**${t(`aiAssistant.tools.${tc.name}`, toolLabel)}**`, error: errorMsg, defaultValue: `**${toolLabel}** failed (${errorMsg})`, interpolation: { escapeValue: false } })}: ${result.result}`,
-                timestamp: Date.now(),
+                timestamp: nowMs(),
             });
         } finally {
             setIsThinking(false);
@@ -814,7 +815,7 @@ export default function AIAssistant() {
             id: generateMessageId(),
             role: 'user',
             content: trimmed,
-            timestamp: Date.now(),
+            timestamp: nowMs(),
         };
         addMessage(userMsg);
         setInput('');
@@ -848,7 +849,7 @@ export default function AIAssistant() {
                         role: 'assistant',
                         content: response.content,
                         toolCalls: response.tool_calls,
-                        timestamp: Date.now(),
+                        timestamp: nowMs(),
                     });
                 }
 
@@ -877,7 +878,7 @@ export default function AIAssistant() {
                 id: generateMessageId(),
                 role: 'assistant',
                 content: `**${t('aiAssistant.errorLabel', 'Error')}**: ${errorMsg}`,
-                timestamp: Date.now(),
+                timestamp: nowMs(),
             });
             setStreaming(false);
             setStreamingContent('');
@@ -908,7 +909,7 @@ export default function AIAssistant() {
             id: generateMessageId(),
             role: 'assistant',
             content: `${t('aiAssistant.actionDenied', { tool: `**${t(`aiAssistant.tools.${pendingToolCall.name}`, TOOL_REGISTRY[pendingToolCall.name]?.label || pendingToolCall.name)}**`, defaultValue: `Action **${TOOL_REGISTRY[pendingToolCall.name]?.label || pendingToolCall.name}** was denied by user.`, interpolation: { escapeValue: false } })}`,
-            timestamp: Date.now(),
+            timestamp: nowMs(),
         });
         setPendingToolCall(null);
     };

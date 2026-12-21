@@ -19,6 +19,7 @@ import {
 import { getAllMacros, type AiMacro } from '../../utils/aiMacros';
 import { loadMemory } from '../../utils/aiMemory';
 import { cn } from '../../utils/helpers';
+import { nowMs } from '../../utils/clock';
 
 // ── Tool Execution Step Config ─────────────────────────────────────────
 
@@ -105,7 +106,7 @@ function ToolProgressCard({ state }: { state: ExecutingToolState }) {
     useEffect(() => {
         if (state.done) return;
         const interval = setInterval(() => {
-            setElapsed(Math.floor((Date.now() - state.startTime) / 1000));
+            setElapsed(Math.floor((nowMs() - state.startTime) / 1000));
         }, 100);
         return () => clearInterval(interval);
     }, [state.done, state.startTime]);
@@ -399,7 +400,7 @@ export default function ASEAIAssistant() {
                             id: generateMessageId(),
                             role: 'assistant',
                             content: prev,
-                            timestamp: Date.now()
+                            timestamp: nowMs()
                         });
                     }
                     return '';
@@ -432,7 +433,7 @@ export default function ASEAIAssistant() {
             id: generateMessageId(),
             role: 'user',
             content: text,
-            timestamp: Date.now(),
+            timestamp: nowMs(),
         });
 
         setStreaming(true);
@@ -459,7 +460,7 @@ export default function ASEAIAssistant() {
                     id: generateMessageId(),
                     role: 'assistant',
                     content: response.content,
-                    timestamp: Date.now()
+                    timestamp: nowMs()
                 });
             }
 
@@ -476,7 +477,7 @@ export default function ASEAIAssistant() {
                 id: generateMessageId(),
                 role: 'assistant',
                 content: `⚠️ ${t('ase.aiAssistant.commError', { defaultValue: 'Error communicating with AI: {{error}}', error: error.message || String(error), interpolation: { escapeValue: false } })}`,
-                timestamp: Date.now()
+                timestamp: nowMs()
             });
             setStreaming(false);
         }
@@ -516,7 +517,7 @@ export default function ASEAIAssistant() {
                         id: generateMessageId(),
                         role: 'assistant',
                         content: nextResponse.content,
-                        timestamp: Date.now()
+                        timestamp: nowMs()
                     });
                 }
 
@@ -530,7 +531,7 @@ export default function ASEAIAssistant() {
                 id: generateMessageId(),
                 role: 'assistant',
                 content: `⚠️ ${t('ase.aiAssistant.safetyLimit', 'Tool execution safety limit reached (5 turns).')}`,
-                timestamp: Date.now()
+                timestamp: nowMs()
             });
             setStreaming(false);
         }
@@ -545,7 +546,7 @@ export default function ASEAIAssistant() {
             label: toolDef?.label || call.name,
             steps: steps.map((s, i) => ({ label: t(`ase.aiAssistant.steps.${TOOL_STEPS[call.name] ? call.name : 'default'}.${i}`, s), icon: null, status: 'pending' })),
             currentStep: 0,
-            startTime: Date.now(),
+            startTime: nowMs(),
             done: false,
         };
 
@@ -592,7 +593,7 @@ export default function ASEAIAssistant() {
                 role: 'tool',
                 content: JSON.stringify({ success: result.success, toolName: call.name }),
                 toolCallId: call.id,
-                timestamp: Date.now(),
+                timestamp: nowMs(),
             });
 
             return result;
@@ -605,7 +606,7 @@ export default function ASEAIAssistant() {
                 role: 'tool',
                 content: JSON.stringify({ success: false, toolName: call.name }),
                 toolCallId: call.id,
-                timestamp: Date.now(),
+                timestamp: nowMs(),
             });
 
             throw error;
@@ -637,7 +638,7 @@ export default function ASEAIAssistant() {
                     id: generateMessageId(),
                     role: 'assistant',
                     content: nextResponse.content,
-                    timestamp: Date.now()
+                    timestamp: nowMs()
                 });
             }
 
@@ -662,7 +663,7 @@ export default function ASEAIAssistant() {
             id: generateMessageId(),
             role: 'assistant',
             content: `❌ ${t('ase.aiAssistant.deniedExecution', 'Denied execution of:')} **${TOOL_REGISTRY[call.name]?.label || call.name}**`,
-            timestamp: Date.now()
+            timestamp: nowMs()
         });
     };
 

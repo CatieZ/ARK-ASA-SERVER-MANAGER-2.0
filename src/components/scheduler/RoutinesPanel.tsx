@@ -11,6 +11,7 @@ import { useTauriEvent } from '../../hooks/useTauriEvent';
 import { NumberInput } from '../ui/NumberInput';
 import { getAllCategories } from '../../data/configMappings';
 import { cn } from '../../utils/helpers';
+import { dateStringFromNow } from '../../utils/clock';
 import { getEngineTheme } from '../../utils/gameTheme';
 import {
     Routine, RoutineStep, RoutineStepType, RunningRoutine, RoutineProgressEvent, RoutineSchedule,
@@ -809,14 +810,14 @@ function TemplateWizard({ serverId, serverType = 'ASA', onCancel, onCreate }: { 
     const [warnings, setWarnings] = useState('15, 10, 5, 1');
     const [withBackup, setWithBackup] = useState(true);
     const [withUpdate, setWithUpdate] = useState(true);
-    const [wipeDate, setWipeDate] = useState(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+    const [wipeDate, setWipeDate] = useState(() => dateStringFromNow(7));
     const [wipeClusterToo, setWipeClusterToo] = useState(false);
     const [eventName, setEventName] = useState('');
     const [eventMode, setEventMode] = useState<'weekly' | 'date'>('weekly');
     const [startDays, setStartDays] = useState<number[]>([5]);
     const [endDays, setEndDays] = useState<number[]>([1]);
-    const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
-    const [endDate, setEndDate] = useState(new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));
+    const [startDate, setStartDate] = useState(() => dateStringFromNow());
+    const [endDate, setEndDate] = useState(() => dateStringFromNow(2));
     const [changes, setChanges] = useState<ConfigChange[]>([
         { key: 'XPMultiplier', section: 'ServerSettings', file: 'GameUserSettings', eventValue: '3', normalValue: '1' },
     ]);

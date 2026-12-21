@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Heart, X } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { nowMs } from '../../utils/clock';
 import kofiIcon from '../../assets/sponsor/9148201.webp';
 import paypalIcon from '../../assets/sponsor/paypal.webp';
 
@@ -156,7 +157,7 @@ export default function DonationAlert() {
 
     const handleClose = () => {
         setIsOpen(false);
-        localStorage.setItem('lastDonationAlertTime', Date.now().toString());
+        localStorage.setItem('lastDonationAlertTime', nowMs().toString());
     };
 
     useEffect(() => {
