@@ -15,7 +15,11 @@ export function useTauriEvent<T = any>(
     enabled: boolean = true
 ) {
     const handlerRef = useRef(handler);
-    handlerRef.current = handler;
+
+    // Keep the latest handler without writing a ref during render.
+    useEffect(() => {
+        handlerRef.current = handler;
+    }, [handler]);
 
     useEffect(() => {
         if (!enabled) return;

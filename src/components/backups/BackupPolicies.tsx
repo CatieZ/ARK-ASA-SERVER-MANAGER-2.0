@@ -45,6 +45,20 @@ export default function BackupPolicies({ serverId }: BackupPoliciesProps) {
         }).catch(console.error);
     }, []);
 
+    const detectPreset = (p: BackupPolicy) => {
+        if (p.intervalHours === 1 && p.retentionDays >= 30 && p.backupBeforeUpdate && p.backupBeforeRestart) {
+            setActivePreset('high_protection');
+        } else if (p.intervalHours === 6 && p.retentionDays === 14 && p.backupBeforeUpdate && p.backupBeforeRestart) {
+            setActivePreset('balanced');
+        } else if (p.intervalHours === 24 && p.retentionDays <= 7 && !p.backupBeforeUpdate) {
+            setActivePreset('storage_saver');
+        } else if (p.backupBeforeUpdate && p.backupBeforeRestart && p.intervalHours >= 12) {
+            setActivePreset('on_event');
+        } else {
+            setActivePreset('custom');
+        }
+    };
+
     useEffect(() => {
         if (!serverId) return;
 
@@ -63,20 +77,6 @@ export default function BackupPolicies({ serverId }: BackupPoliciesProps) {
         };
         fetchPolicy();
     }, [serverId]);
-
-    const detectPreset = (p: BackupPolicy) => {
-        if (p.intervalHours === 1 && p.retentionDays >= 30 && p.backupBeforeUpdate && p.backupBeforeRestart) {
-            setActivePreset('high_protection');
-        } else if (p.intervalHours === 6 && p.retentionDays === 14 && p.backupBeforeUpdate && p.backupBeforeRestart) {
-            setActivePreset('balanced');
-        } else if (p.intervalHours === 24 && p.retentionDays <= 7 && !p.backupBeforeUpdate) {
-            setActivePreset('storage_saver');
-        } else if (p.backupBeforeUpdate && p.backupBeforeRestart && p.intervalHours >= 12) {
-            setActivePreset('on_event');
-        } else {
-            setActivePreset('custom');
-        }
-    };
 
     const applyPreset = (preset: PresetType) => {
         if (!policy) return;

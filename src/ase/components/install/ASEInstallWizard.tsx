@@ -158,6 +158,25 @@ export default function ASEInstallWizard({ onClose }: Props) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isInstalling]);
 
+  const handleClose = () => {
+    if (step === 'progress') {
+      if (isInstalling) {
+        const confirm = window.confirm(t('ase.installWizard.confirmMinimize', 'An installation is currently in progress. Closing this window will minimize it to the background. Do you want to proceed?'));
+        if (!confirm) return;
+      }
+      setDraftSetup(null);
+    } else {
+      const hasData = name || adminPassword || installPath;
+      if (hasData) {
+        const confirm = window.confirm(t('ase.installWizard.confirmDiscard', 'Are you sure you want to close? Your current setup details will be discarded.'));
+        if (!confirm) return;
+      }
+      setDraftSetup(null);
+    }
+    onClose();
+    setViewingPath(null);
+  };
+
   // Keyboard accessibility
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -295,25 +314,6 @@ export default function ASEInstallWizard({ onClose }: Props) {
         }, 
         baseDir 
       });
-    }
-    onClose();
-    setViewingPath(null);
-  };
-
-  const handleClose = () => {
-    if (step === 'progress') {
-      if (isInstalling) {
-        const confirm = window.confirm(t('ase.installWizard.confirmMinimize', 'An installation is currently in progress. Closing this window will minimize it to the background. Do you want to proceed?'));
-        if (!confirm) return;
-      }
-      setDraftSetup(null);
-    } else {
-      const hasData = name || adminPassword || installPath;
-      if (hasData) {
-        const confirm = window.confirm(t('ase.installWizard.confirmDiscard', 'Are you sure you want to close? Your current setup details will be discarded.'));
-        if (!confirm) return;
-      }
-      setDraftSetup(null);
     }
     onClose();
     setViewingPath(null);

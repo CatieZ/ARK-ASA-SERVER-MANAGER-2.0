@@ -98,6 +98,20 @@ export default function Wiki() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
+    const handleSelectFile = async (file: DocFile) => {
+        setSelectedFile(file);
+        try {
+            const rawContent = await readFileContent(file.path);
+            setContent(rawContent);
+            if (window.innerWidth < 1024) {
+                setIsSidebarOpen(false);
+            }
+        } catch (err) {
+            console.error('Failed to read file content:', err);
+            setContent(`# ${t('wiki.errorTitle', 'Error')}\n${t('wiki.loadContentFailed', 'Failed to load documentation content.')}`);
+        }
+    };
+
     useEffect(() => {
         const loadDocFiles = async () => {
             try {
@@ -131,20 +145,6 @@ export default function Wiki() {
 
         loadDocFiles();
     }, []);
-
-    const handleSelectFile = async (file: DocFile) => {
-        setSelectedFile(file);
-        try {
-            const rawContent = await readFileContent(file.path);
-            setContent(rawContent);
-            if (window.innerWidth < 1024) {
-                setIsSidebarOpen(false);
-            }
-        } catch (err) {
-            console.error('Failed to read file content:', err);
-            setContent(`# ${t('wiki.errorTitle', 'Error')}\n${t('wiki.loadContentFailed', 'Failed to load documentation content.')}`);
-        }
-    };
 
     const filteredFiles = useMemo(() => {
         return files.filter(f => {

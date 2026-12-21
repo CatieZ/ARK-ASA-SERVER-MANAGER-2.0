@@ -351,6 +351,38 @@ export default function ASEModManager() {
     fetchStorefrontMods('Featured');
   }, []);
 
+  const runQueueDownload = async (workshopId: string, modName: string) => {
+    if (!selectedServer) return;
+
+    updateQueueStatus(workshopId, 'downloading');
+    setIsInstalling(workshopId); // Keep for backwards compatibility
+
+    try {
+      await downloadWorkshopMod(selectedServer, workshopId, modName);
+      updateQueueStatus(workshopId, 'completed');
+      toast.success(t('ase.modManager.installed', { defaultValue: 'Mod "{{name}}" installed', name: modName }));
+      refreshInstalledMods(selectedServer);
+    } catch (e) {
+      updateQueueStatus(workshopId, 'failed', String(e));
+      toast.error(t('ase.modManager.installFailed', { defaultValue: 'Failed to install "{{name}}": {{error}}', name: modName, error: String(e) }));
+    } finally {
+      setIsInstalling(null);
+    }
+  };
+
+  const handleSearch = async () => {
+    if (!query.trim()) return;
+    setIsSearching(true);
+    try {
+      const results = await searchWorkshop(query);
+      setSearchResults(results);
+    } catch (e) {
+      toast.error(t('ase.modManager.searchFailed', { defaultValue: 'Search failed: {{error}}', error: String(e) }));
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
   // Real-time debounced workshop search
   useEffect(() => {
     if (!query.trim() || query.trim().length < 2) {
@@ -376,7 +408,7 @@ export default function ASEModManager() {
     const queueItems = Object.values(installingQueue);
     const hasQueued = queueItems.some(item => item.status === 'queued');
     const isCurrentlyProcessing = queueItems.some(item => item.status === 'downloading' || item.status === 'extracting');
-    
+
     if (hasQueued && !isCurrentlyProcessing) {
       const nextMod = queueItems.find(item => item.status === 'queued');
       if (nextMod) {
@@ -384,38 +416,6 @@ export default function ASEModManager() {
       }
     }
   }, [installingQueue, selectedServer]);
-
-  const runQueueDownload = async (workshopId: string, modName: string) => {
-    if (!selectedServer) return;
-    
-    updateQueueStatus(workshopId, 'downloading');
-    setIsInstalling(workshopId); // Keep for backwards compatibility
-    
-    try {
-      await downloadWorkshopMod(selectedServer, workshopId, modName);
-      updateQueueStatus(workshopId, 'completed');
-      toast.success(t('ase.modManager.installed', { defaultValue: 'Mod "{{name}}" installed', name: modName }));
-      refreshInstalledMods(selectedServer);
-    } catch (e) {
-      updateQueueStatus(workshopId, 'failed', String(e));
-      toast.error(t('ase.modManager.installFailed', { defaultValue: 'Failed to install "{{name}}": {{error}}', name: modName, error: String(e) }));
-    } finally {
-      setIsInstalling(null);
-    }
-  };
-
-  const handleSearch = async () => {
-    if (!query.trim()) return;
-    setIsSearching(true);
-    try { 
-      const results = await searchWorkshop(query); 
-      setSearchResults(results); 
-    } catch (e) { 
-      toast.error(t('ase.modManager.searchFailed', { defaultValue: 'Search failed: {{error}}', error: String(e) })); 
-    } finally { 
-      setIsSearching(false); 
-    }
-  };
 
   const handleInstallSingle = (workshopId: string, modName: string, modImage?: string) => {
     if (!selectedServer) { toast.error(t('ase.modManager.selectServer', 'Select a server first')); return; }

@@ -9,7 +9,7 @@ pub async fn get_public_ip() -> Result<String, String> {
         .map_err(|e| e.to_string())?;
 
     let ip = client
-        .get("https://api.ipify.org")
+        .get("https://api.ip.sb/ip")
         .send()
         .await
         .map_err(|e| e.to_string())?
@@ -17,6 +17,10 @@ pub async fn get_public_ip() -> Result<String, String> {
         .await
         .map_err(|e| e.to_string())?;
 
+    let ip = ip.trim().to_string();
+    if ip.parse::<std::net::IpAddr>().is_err() {
+        return Err(format!("Unexpected public IP response: {}", ip));
+    }
     Ok(ip)
 }
 

@@ -44,21 +44,6 @@ export default function AntiCheatDashboard({ serverId }: { serverId: number | nu
     const [isSyncing, setIsSyncing] = useState(false);
     const [lastSyncResult, setLastSyncResult] = useState<BanlistSyncResult | null>(null);
 
-    useEffect(() => {
-        if (!serverId) return;
-        loadData();
-    }, [serverId]);
-
-    useTauriEvent<ViolationEvent>(
-        'anti-cheat://new-violation',
-        useCallback((payload) => {
-            if (payload.server_id === serverId) {
-                setLogs(prev => [payload, ...prev].slice(0, 50));
-            }
-        }, [serverId]),
-        Boolean(serverId)
-    );
-
     const loadData = async () => {
         if (!serverId) return;
         setIsLoading(true);
@@ -76,6 +61,21 @@ export default function AntiCheatDashboard({ serverId }: { serverId: number | nu
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (!serverId) return;
+        loadData();
+    }, [serverId]);
+
+    useTauriEvent<ViolationEvent>(
+        'anti-cheat://new-violation',
+        useCallback((payload) => {
+            if (payload.server_id === serverId) {
+                setLogs(prev => [payload, ...prev].slice(0, 50));
+            }
+        }, [serverId]),
+        Boolean(serverId)
+    );
 
     const handleSave = async () => {
         if (!serverId) return;

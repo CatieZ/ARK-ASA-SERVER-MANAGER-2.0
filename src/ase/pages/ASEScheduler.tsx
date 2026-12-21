@@ -93,6 +93,25 @@ export default function ASEScheduler() {
         }
     }, [activeServer, servers, selectedServer]);
 
+    const loadSettings = async (id: number) => {
+        try {
+            const s = await getAseSchedulerSettings(id);
+            setSettings(s);
+            setIsDirty(false);
+        } catch (e) {
+            toast.error(t('ase.scheduler.loadFailed', { defaultValue: 'Failed to load settings: {{error}}', error: String(e) }));
+        }
+    };
+
+    const loadTasks = async (id: number) => {
+        try {
+            const task = await getAseScheduledTasks(id);
+            setTasks(task);
+        } catch {
+            setTasks([]);
+        }
+    };
+
     useEffect(() => {
         if (selectedServer) {
             loadSettings(selectedServer);
@@ -178,25 +197,6 @@ export default function ASEScheduler() {
 
         return () => clearInterval(timer);
     }, [settings]);
-
-    const loadSettings = async (id: number) => {
-        try {
-            const s = await getAseSchedulerSettings(id);
-            setSettings(s);
-            setIsDirty(false);
-        } catch (e) {
-            toast.error(t('ase.scheduler.loadFailed', { defaultValue: 'Failed to load settings: {{error}}', error: String(e) }));
-        }
-    };
-
-    const loadTasks = async (id: number) => {
-        try {
-            const task = await getAseScheduledTasks(id);
-            setTasks(task);
-        } catch {
-            setTasks([]);
-        }
-    };
 
     const handleUpdateSettings = (updates: Partial<AseSchedulerSettings>) => {
         if (!settings) return;

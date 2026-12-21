@@ -1254,6 +1254,62 @@ const ConfigInput = memo(({
     const fieldInputClass =
         'w-full h-10 px-3 bg-[var(--input-background)] border border-[var(--input-border)] hover:border-[var(--border-hover)] rounded-[8px] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors duration-150 ease-unslop';
 
+    // Dropdown helpers. These hooks must run unconditionally (before the switch on
+    // field.type) so the hook order stays stable when a field changes type.
+    const isMapField = field.key === 'MapName';
+    const hasCustomOption = field.options?.some(o => o.value === '__CUSTOM__') ?? false;
+
+    // Collect all known/recognized values for this dropdown (supporting case-insensitivity)
+    const allKnownValues = useMemo(() => {
+        const values = new Set<string>();
+        field.options?.forEach(o => {
+            if (o.value !== '__CUSTOM__') {
+                values.add(o.value.toLowerCase().trim());
+            }
+        });
+        if (isMapField) {
+            (installedMods || []).forEach(m => {
+                const arg = detectMapArgumentFromMod(m);
+                if (arg) values.add(arg.toLowerCase().trim());
+                if (m.id) values.add(m.id.toLowerCase().trim());
+                if (m.name) values.add(m.name.toLowerCase().trim());
+            });
+            ASA_MODDED_MAP_PRESETS.forEach(p => {
+                if (p.mapArgument) values.add(p.mapArgument.toLowerCase().trim());
+                if (p.mapModId) values.add(p.mapModId.toLowerCase().trim());
+            });
+            Object.keys(resolvedMapMetadata).forEach(k => {
+                values.add(k.toLowerCase().trim());
+            });
+            liveOfficialMaps.forEach(m => {
+                values.add(m.id.toLowerCase().trim());
+                m.aliases.forEach(a => values.add(a.toLowerCase().trim()));
+            });
+        }
+        return values;
+    }, [isMapField, field.options, installedMods, resolvedMapMetadata, liveOfficialMaps]);
+
+    const isValueKnown = useCallback((val: string) => {
+        if (!val) return false;
+        return allKnownValues.has(val.toLowerCase().trim());
+    }, [allKnownValues]);
+
+    const [isCustomMode, setIsCustomMode] = useState<boolean>(() => {
+        return hasCustomOption && !isValueKnown(value);
+    });
+
+    const lastKnownValueRef = useRef(value);
+    useEffect(() => {
+        if (hasCustomOption && value !== lastKnownValueRef.current) {
+            lastKnownValueRef.current = value;
+            if (isValueKnown(value)) {
+                setIsCustomMode(false);
+            } else if (value !== '') {
+                setIsCustomMode(true);
+            }
+        }
+    }, [value, hasCustomOption, isValueKnown]);
+
     switch (field.type) {
         case 'slider':
             return (
@@ -1330,60 +1386,6 @@ const ConfigInput = memo(({
                 </div>
             );
         case 'dropdown': {
-            const isMapField = field.key === 'MapName';
-            const hasCustomOption = field.options?.some(o => o.value === '__CUSTOM__') ?? false;
-
-            // Collect all known/recognized values for this dropdown (supporting case-insensitivity)
-            const allKnownValues = useMemo(() => {
-                const values = new Set<string>();
-                field.options?.forEach(o => {
-                    if (o.value !== '__CUSTOM__') {
-                        values.add(o.value.toLowerCase().trim());
-                    }
-                });
-                if (isMapField) {
-                    (installedMods || []).forEach(m => {
-                        const arg = detectMapArgumentFromMod(m);
-                        if (arg) values.add(arg.toLowerCase().trim());
-                        if (m.id) values.add(m.id.toLowerCase().trim());
-                        if (m.name) values.add(m.name.toLowerCase().trim());
-                    });
-                    ASA_MODDED_MAP_PRESETS.forEach(p => {
-                        if (p.mapArgument) values.add(p.mapArgument.toLowerCase().trim());
-                        if (p.mapModId) values.add(p.mapModId.toLowerCase().trim());
-                    });
-                    Object.keys(resolvedMapMetadata).forEach(k => {
-                        values.add(k.toLowerCase().trim());
-                    });
-                    liveOfficialMaps.forEach(m => {
-                        values.add(m.id.toLowerCase().trim());
-                        m.aliases.forEach(a => values.add(a.toLowerCase().trim()));
-                    });
-                }
-                return values;
-            }, [isMapField, field.options, installedMods, resolvedMapMetadata, liveOfficialMaps]);
-
-            const isValueKnown = useCallback((val: string) => {
-                if (!val) return false;
-                return allKnownValues.has(val.toLowerCase().trim());
-            }, [allKnownValues]);
-
-            const [isCustomMode, setIsCustomMode] = useState<boolean>(() => {
-                return hasCustomOption && !isValueKnown(value);
-            });
-
-            const lastKnownValueRef = useRef(value);
-            useEffect(() => {
-                if (hasCustomOption && value !== lastKnownValueRef.current) {
-                    lastKnownValueRef.current = value;
-                    if (isValueKnown(value)) {
-                        setIsCustomMode(false);
-                    } else if (value !== '') {
-                        setIsCustomMode(true);
-                    }
-                }
-            }, [value, hasCustomOption, isValueKnown]);
-
             const isCustomValue = hasCustomOption && (isCustomMode || !isValueKnown(value));
             const dropdownValue = isCustomValue ? '__CUSTOM__' : value;
 
@@ -2040,8 +2042,36 @@ export default function ConfigEditor() {
     // Server whose INI files are currently held in `configs`. Saving is only allowed into this server,
     // so a load that failed or is still in flight can never write one server's settings into another.
     const loadedServerIdRef = useRef<number | null>(null);
-    const viewModeRef = useRef(viewMode);
-    viewModeRef.current = viewMode;
+
+    // Check for modifications against defaults
+    const checkModifications = (
+        currentConfigs: { GameUserSettings: Map<string, Map<string, string>> | CaseInsensitiveMap<CaseInsensitiveMap<string>>, Game: Map<string, Map<string, string>> | CaseInsensitiveMap<CaseInsensitiveMap<string>> }
+    ) => {
+        const modified = new Set<string>();
+        const allCats = getAllCategories();
+
+        allCats.forEach(cat => {
+            cat.groups.forEach(group => {
+                group.fields.forEach(field => {
+                    const sourceMap = currentConfigs[group.source as 'GameUserSettings' | 'Game'];
+                    const currentVal = sourceMap?.get(field.section)?.get(field.key);
+
+                    // Normalize for comparison (handle float strings "1.0" == "1")
+                    // String comparison fallback if parse fails or distinct string values
+                    const isStrictDiff = currentVal !== undefined && currentVal !== field.defaultValue;
+
+                    if (field.type === 'slider' || field.type === 'number') {
+                        if (parseFloat(currentVal || '0') !== parseFloat(field.defaultValue || '0')) {
+                            modified.add(`${field.section}.${field.key}`);
+                        }
+                    } else if (isStrictDiff) {
+                        modified.add(`${field.section}.${field.key}`);
+                    }
+                });
+            });
+        });
+        setModifiedSettings(modified);
+    };
 
     // Load configs
     useEffect(() => {
@@ -2145,36 +2175,6 @@ export default function ConfigEditor() {
     }, [selectedServerId, configReloadTrigger]);
 
 
-
-    // Check for modifications against defaults
-    const checkModifications = (
-        currentConfigs: { GameUserSettings: Map<string, Map<string, string>> | CaseInsensitiveMap<CaseInsensitiveMap<string>>, Game: Map<string, Map<string, string>> | CaseInsensitiveMap<CaseInsensitiveMap<string>> }
-    ) => {
-        const modified = new Set<string>();
-        const allCats = getAllCategories();
-
-        allCats.forEach(cat => {
-            cat.groups.forEach(group => {
-                group.fields.forEach(field => {
-                    const sourceMap = currentConfigs[group.source as 'GameUserSettings' | 'Game'];
-                    const currentVal = sourceMap?.get(field.section)?.get(field.key);
-
-                    // Normalize for comparison (handle float strings "1.0" == "1")
-                    // String comparison fallback if parse fails or distinct string values
-                    const isStrictDiff = currentVal !== undefined && currentVal !== field.defaultValue;
-
-                    if (field.type === 'slider' || field.type === 'number') {
-                        if (parseFloat(currentVal || '0') !== parseFloat(field.defaultValue || '0')) {
-                            modified.add(`${field.section}.${field.key}`);
-                        }
-                    } else if (isStrictDiff) {
-                        modified.add(`${field.section}.${field.key}`);
-                    }
-                });
-            });
-        });
-        setModifiedSettings(modified);
-    };
 
     // Switch between editor modes, keeping `configs` (structured modes) and `rawText` (raw modes)
     // in sync without discarding raw edits, deletions, comments, or formatting across tab switches.

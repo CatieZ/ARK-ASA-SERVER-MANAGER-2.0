@@ -85,8 +85,6 @@ export default function AdvancedConfigDashboard({ serverId }: AdvancedConfigDash
         structure_resistance: 1.0, structure_damage: 1.0, is_active: false
     });
 
-    useEffect(() => { if (serverId) loadData(); }, [serverId]);
-
     const loadData = async () => {
         if (!serverId) return;
         setIsLoading(true);
@@ -104,6 +102,8 @@ export default function AdvancedConfigDashboard({ serverId }: AdvancedConfigDash
             toast.error(t('advancedConfig.toasts.loadFailed', 'Failed to load configuration'));
         } finally { setIsLoading(false); }
     };
+
+    useEffect(() => { if (serverId) loadData(); }, [serverId]);
 
     const handleSavePolicy = async () => {
         if (!transferPolicy) return;

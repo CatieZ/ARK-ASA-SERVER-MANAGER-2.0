@@ -30,17 +30,6 @@ export default function ASEPluginManager() {
         }
     }, [activeServer, servers, selectedServerId]);
 
-    // Load plugins when server selection changes
-    useEffect(() => {
-        if (selectedServerId) {
-            loadPlugins();
-            checkApiInstallation();
-        } else {
-            setPlugins([]);
-            setApiInstalled(null);
-        }
-    }, [selectedServerId]);
-
     const loadPlugins = async () => {
         if (!selectedServerId) return;
 
@@ -66,6 +55,17 @@ export default function ASEPluginManager() {
             setApiInstalled(false);
         }
     };
+
+    // Load plugins when server selection changes
+    useEffect(() => {
+        if (selectedServerId) {
+            loadPlugins();
+            checkApiInstallation();
+        } else {
+            setPlugins([]);
+            setApiInstalled(null);
+        }
+    }, [selectedServerId]);
 
     const handleOpenRepository = (url: string) => {
         openUrl(url).catch(err => {

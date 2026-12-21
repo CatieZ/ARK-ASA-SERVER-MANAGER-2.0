@@ -66,12 +66,14 @@ impl AseLauncher {
     }
 
     pub async fn resolve_public_ip() -> Option<String> {
-        reqwest::get("https://api.ipify.org")
+        reqwest::get("https://api.ip.sb/ip")
             .await
             .ok()?
             .text()
             .await
             .ok()
+            .map(|ip| ip.trim().to_string())
+            .filter(|ip| !ip.is_empty())
     }
 
     pub fn fetch_active_mod_ids(

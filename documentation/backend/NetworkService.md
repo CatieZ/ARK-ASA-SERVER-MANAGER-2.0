@@ -10,7 +10,7 @@ The Network service provides critical connectivity diagnostics, port management,
 ## 🚀 Key Features
 
 ### 1. External Connectivity Testing (📡)
-- **Public IP Resolution**: Automatically fetches the host's WAN IP address via `ipify.org`, allowing the manager to provide ready-to-use "Copy IP" buttons for cluster members.
+- **Public IP Resolution**: Automatically fetches the host's WAN IP address via `api.ip.sb`, allowing the manager to provide ready-to-use "Copy IP" buttons for cluster members.
 - **Inbound Port Audit**: Attempts to establish a remote connection to the server's Query and Game ports to verify that Port Forwarding and Firewall rules are correctly configured.
 
 ### 2. Smart Port Management

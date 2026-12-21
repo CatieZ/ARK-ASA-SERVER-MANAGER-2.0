@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useBlocker, useSearchParams } from 'react-router-dom';
 import { Save, Key, Lock, CheckCircle, AlertCircle, ExternalLink, RefreshCw, Download, Clock, History, Undo2, Globe, Trash2, Bot, FolderOpen, FileText, Search, Copy, Check, Terminal, X, Cpu, Loader2, Eye, EyeOff, Shield, Zap, Palette, Bell, Settings as SettingsIcon } from 'lucide-react';
@@ -43,6 +43,8 @@ export default function Settings() {
     const [showSteamKey, setShowSteamKey] = useState(false);
     const [nvidiaApiKey, setNvidiaApiKey] = useState('');
     const [showNvidiaKey, setShowNvidiaKey] = useState(false);
+    // Snapshot of Save-button-backed settings used for unsaved-changes detection.
+    const [baseline, setBaseline] = useState<string>('');
 
     // AI Provider state (NVIDIA cloud vs. local LM Studio)
     const [aiProvider, setAiProvider] = useState<'nvidia' | 'lmstudio'>('nvidia');
@@ -242,6 +244,24 @@ export default function Settings() {
             if (ucf) setUserConfigFolder(ucf);
             if (csp) setCustomSteamcmdPath(csp);
 
+            // Baseline for unsaved-changes detection, built from the values just loaded
+            // (mirrors persistedSnapshot() once the state updates above are applied).
+            setBaseline(JSON.stringify([
+                curseforgeKey || '',
+                steamKey || '',
+                nvidiaKey || '',
+                timeout || '1800',
+                gasEnabled === 'true',
+                gbDelay || '0',
+                minTray === 'true',
+                maxCrash || '3',
+                timeWindow || '15',
+                winShortcut === 'true',
+                headless === 'true',
+                ucf || '',
+                csp || '',
+            ]));
+
             // Load update settings
             setUpdateSettingsState(getUpdateSettings());
             setUpdateHistoryState(getUpdateHistory());
@@ -279,15 +299,75 @@ export default function Settings() {
         loopPreventionMaxCrashes, loopPreventionTimeWindowMins,
         windowsStartupShortcut, silentHeadlessStartup, userConfigFolder, customSteamcmdPath,
     ]);
-    const baselineRef = useRef<string>('');
+    const isDirty = !isLoading && baseline !== '' && baseline !== persistedSnapshot();
 
-    // Capture the baseline once the initial load has populated state.
-    useEffect(() => {
-        if (!isLoading) baselineRef.current = persistedSnapshot();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isLoading]);
+    /**
+     * Persists all Save-button-backed settings to the backend DB, synchronizes
+     * the OS startup hooks (registry run key / Task Scheduler) with the current
+     * options, and resets the unsaved-changes baseline.
+     * @returns `true` if the save succeeded, `false` otherwise.
+     */
+    const handleSave = async (options?: { silent?: boolean }) => {
+        setIsSaving(true);
+        try {
+            await Promise.all([
+                setSetting('curseforge_api_key', curseforgeApiKey),
+                setSetting('steam_api_key', steamApiKey),
+                setSetting('startup_timeout', startupTimeout),
+                setSetting('nvidia_api_key', nvidiaApiKey),
+                setSetting('ai_provider', aiProvider),
+                setSetting('lmstudio_base_url', lmStudioBaseUrl),
+                setSetting('lmstudio_model', lmStudioModel),
+                setSetting('lmstudio_api_key', lmStudioApiKey),
+                setSetting('global_auto_start_enabled', globalAutoStartEnabled ? 'true' : 'false'),
+                setSetting('global_boot_delay', globalBootDelay),
+                setSetting('start_minimized_to_tray', startMinimizedToTray ? 'true' : 'false'),
+                setSetting('loop_prevention_max_crashes', loopPreventionMaxCrashes),
+                setSetting('loop_prevention_time_window_mins', loopPreventionTimeWindowMins),
+                setSetting('windows_startup_shortcut', windowsStartupShortcut ? 'true' : 'false'),
+                setSetting('silent_headless_startup', silentHeadlessStartup ? 'true' : 'false'),
+                setSetting('user_config_folder', userConfigFolder),
+                setSetting('custom_steamcmd_path', customSteamcmdPath),
+            ]);
 
-    const isDirty = !isLoading && baselineRef.current !== '' && baselineRef.current !== persistedSnapshot();
+            // Sync OS startup configuration
+            try {
+                if (windowsStartupShortcut) {
+                    if (silentHeadlessStartup) {
+                        // Headless: Disable registry run key, enable elevated Task Scheduler task
+                        await invoke('set_startup_shortcut', { enabled: false, minimized: false });
+                        await invoke('set_startup_task_scheduler', { enabled: true });
+                    } else {
+                        // Standard: Enable registry run key, disable Task Scheduler task
+                        await invoke('set_startup_shortcut', { enabled: true, minimized: startMinimizedToTray });
+                        await invoke('set_startup_task_scheduler', { enabled: false });
+                    }
+                } else {
+                    // Disable all OS boot shortcuts/tasks
+                    await invoke('set_startup_shortcut', { enabled: false, minimized: false });
+                    await invoke('set_startup_task_scheduler', { enabled: false });
+                }
+            } catch (systemErr) {
+                console.error("Failed to synchronize OS boot hooks:", systemErr);
+            }
+
+            setBaseline(persistedSnapshot());
+            if (!options?.silent) {
+                toast.success(t('settings.saved', 'Settings saved successfully'));
+            }
+            return true;
+        } catch (error) {
+            console.error('Failed to save settings:', error);
+            if (!options?.silent) {
+                toast.error(t('settings.saveFailed', 'Failed to save settings'));
+            }
+            return false;
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+
 
     // ── Debounced Auto-Save ─────────────────────────────────────────────
     useEffect(() => {
@@ -497,74 +577,6 @@ export default function Settings() {
             setLmStudioProbing(false);
         }
     };
-
-    /**
-     * Persists all Save-button-backed settings to the backend DB, synchronizes
-     * the OS startup hooks (registry run key / Task Scheduler) with the current
-     * options, and resets the unsaved-changes baseline.
-     * @returns `true` if the save succeeded, `false` otherwise.
-     */
-    const handleSave = async (options?: { silent?: boolean }) => {
-        setIsSaving(true);
-        try {
-            await Promise.all([
-                setSetting('curseforge_api_key', curseforgeApiKey),
-                setSetting('steam_api_key', steamApiKey),
-                setSetting('startup_timeout', startupTimeout),
-                setSetting('nvidia_api_key', nvidiaApiKey),
-                setSetting('ai_provider', aiProvider),
-                setSetting('lmstudio_base_url', lmStudioBaseUrl),
-                setSetting('lmstudio_model', lmStudioModel),
-                setSetting('lmstudio_api_key', lmStudioApiKey),
-                setSetting('global_auto_start_enabled', globalAutoStartEnabled ? 'true' : 'false'),
-                setSetting('global_boot_delay', globalBootDelay),
-                setSetting('start_minimized_to_tray', startMinimizedToTray ? 'true' : 'false'),
-                setSetting('loop_prevention_max_crashes', loopPreventionMaxCrashes),
-                setSetting('loop_prevention_time_window_mins', loopPreventionTimeWindowMins),
-                setSetting('windows_startup_shortcut', windowsStartupShortcut ? 'true' : 'false'),
-                setSetting('silent_headless_startup', silentHeadlessStartup ? 'true' : 'false'),
-                setSetting('user_config_folder', userConfigFolder),
-                setSetting('custom_steamcmd_path', customSteamcmdPath),
-            ]);
-
-            // Sync OS startup configuration
-            try {
-                if (windowsStartupShortcut) {
-                    if (silentHeadlessStartup) {
-                        // Headless: Disable registry run key, enable elevated Task Scheduler task
-                        await invoke('set_startup_shortcut', { enabled: false, minimized: false });
-                        await invoke('set_startup_task_scheduler', { enabled: true });
-                    } else {
-                        // Standard: Enable registry run key, disable Task Scheduler task
-                        await invoke('set_startup_shortcut', { enabled: true, minimized: startMinimizedToTray });
-                        await invoke('set_startup_task_scheduler', { enabled: false });
-                    }
-                } else {
-                    // Disable all OS boot shortcuts/tasks
-                    await invoke('set_startup_shortcut', { enabled: false, minimized: false });
-                    await invoke('set_startup_task_scheduler', { enabled: false });
-                }
-            } catch (systemErr) {
-                console.error("Failed to synchronize OS boot hooks:", systemErr);
-            }
-
-            baselineRef.current = persistedSnapshot();
-            if (!options?.silent) {
-                toast.success(t('settings.saved', 'Settings saved successfully'));
-            }
-            return true;
-        } catch (error) {
-            console.error('Failed to save settings:', error);
-            if (!options?.silent) {
-                toast.error(t('settings.saveFailed', 'Failed to save settings'));
-            }
-            return false;
-        } finally {
-            setIsSaving(false);
-        }
-    };
-
-
 
     return (
         <div className="space-y-6 pb-20">

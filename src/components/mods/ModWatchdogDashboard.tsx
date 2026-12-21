@@ -22,14 +22,6 @@ export function ModWatchdogDashboard({ serverId }: ModWatchdogDashboardProps) {
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
-    useEffect(() => {
-        if (serverId) {
-            loadConfig(serverId);
-        } else {
-            setConfig(null);
-        }
-    }, [serverId]);
-
     const loadConfig = async (id: number) => {
         setIsLoading(true);
         try {
@@ -42,6 +34,14 @@ export function ModWatchdogDashboard({ serverId }: ModWatchdogDashboardProps) {
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (serverId) {
+            loadConfig(serverId);
+        } else {
+            setConfig(null);
+        }
+    }, [serverId]);
 
     const persistConfig = async (nextConfig: WatchdogConfig) => {
         if (!serverId) return;

@@ -207,12 +207,6 @@ export default function Scheduler() {
     }, [setServers]);
 
     useEffect(() => {
-        if (!selectedServerId) return;
-        fetchSettings();
-        fetchTasks();
-    }, [selectedServerId]);
-
-    useEffect(() => {
         if (!isTaskModalOpen) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -279,6 +273,13 @@ export default function Scheduler() {
         }
     };
 
+    // Fetch data when server changes
+    useEffect(() => {
+        if (!selectedServerId) return;
+        fetchSettings();
+        fetchTasks();
+    }, [selectedServerId]);
+
     const calculateNextBasicRun = (intervalHours: number = 6) => {
         const now = new Date();
         const midnight = new Date(now);
@@ -293,26 +294,6 @@ export default function Scheduler() {
         }
         return new Date(targetMs);
     };
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            if (settings?.mode === 'basic') {
-                if (settings.nextRunBasic) {
-                    updateCountdown(settings.nextRunBasic);
-                } else {
-                    const fallback = calculateNextBasicRun(settings.basicIntervalHours);
-                    updateCountdown(fallback.toISOString());
-                }
-            } else if (settings?.mode === 'advanced') {
-                const next = calculateNextAdvancedRun();
-                if (next) updateCountdown(next.toISOString());
-                else setNextRunCountdown(t('scheduler.notScheduled'));
-            } else {
-                setNextRunCountdown(t('scheduler.notScheduled'));
-            }
-        }, 1000);
-        return () => clearInterval(interval);
-    }, [settings]);
 
     const updateCountdown = (targetIso: string) => {
         const now = new Date().getTime();
@@ -346,6 +327,27 @@ export default function Scheduler() {
         }
         return null;
     };
+
+    // Countdown Timer logic
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (settings?.mode === 'basic') {
+                if (settings.nextRunBasic) {
+                    updateCountdown(settings.nextRunBasic);
+                } else {
+                    const fallback = calculateNextBasicRun(settings.basicIntervalHours);
+                    updateCountdown(fallback.toISOString());
+                }
+            } else if (settings?.mode === 'advanced') {
+                const next = calculateNextAdvancedRun();
+                if (next) updateCountdown(next.toISOString());
+                else setNextRunCountdown(t('scheduler.notScheduled'));
+            } else {
+                setNextRunCountdown(t('scheduler.notScheduled'));
+            }
+        }, 1000);
+        return () => clearInterval(interval);
+    }, [settings]);
 
     const handleSave = async (newSettings: SchedulerSettings) => {
         setIsSaving(true);

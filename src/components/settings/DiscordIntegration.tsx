@@ -39,10 +39,6 @@ export default function DiscordIntegration() {
     const [alerts, setAlerts] = useState<AlertConfig[]>(DEFAULT_ALERTS);
     const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
 
-    useEffect(() => {
-        loadSettings();
-    }, []);
-
     const loadSettings = async () => {
         try {
             const [webhook, alertConfig] = await Promise.all([
@@ -72,6 +68,10 @@ export default function DiscordIntegration() {
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        loadSettings();
+    }, []);
 
     const saveSettings = async () => {
         setIsSaving(true);

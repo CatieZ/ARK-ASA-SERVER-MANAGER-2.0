@@ -685,86 +685,6 @@ export default function AIAssistant() {
         return () => clearTimeout(safetyTimer);
     }, [isStreaming, isThinking, streamingContent, setStreaming, setStreamingContent]);
 
-    // Send message handler
-    const handleSend = useCallback(async () => {
-        const trimmed = input.trim();
-        if (!trimmed || isStreaming) return;
-
-        const userMsg: AiMessage = {
-            id: generateMessageId(),
-            role: 'user',
-            content: trimmed,
-            timestamp: Date.now(),
-        };
-        addMessage(userMsg);
-        setInput('');
-
-        // Build messages for API (without tool result messages, keep it simple)
-        const apiMessages = [
-            { role: 'system', content: buildSystemPrompt() },
-            ...useAiStore.getState().messages
-                .filter(m => m.role === 'user' || m.role === 'assistant')
-                .map(m => ({ role: m.role, content: m.content })),
-        ];
-
-        setStreaming(true);
-        setStreamingContent('');
-        setIsThinking(true);
-
-        try {
-            // Try non-streaming first (for tool calls)
-            const response = await sendAiMessage(apiMessages, model);
-
-            // Handle tool calls
-            if (response.tool_calls && response.tool_calls.length > 0) {
-                const tc = response.tool_calls[0];
-                const tool = TOOL_REGISTRY[tc.name];
-
-                // Add AI's explanation if present (instant for tool calls)
-                if (response.content) {
-                    setIsThinking(false);
-                    addMessage({
-                        id: generateMessageId(),
-                        role: 'assistant',
-                        content: response.content,
-                        toolCalls: response.tool_calls,
-                        timestamp: Date.now(),
-                    });
-                }
-
-                if (tool?.requiresConfirmation) {
-                    setPendingToolCall({ ...tc, messageId: generateMessageId() });
-                    setStreaming(false);
-                    setStreamingContent('');
-                    setIsThinking(false);
-                } else {
-                    // Auto-execute safe tools
-                    setStreaming(false);
-                    setStreamingContent('');
-                    setIsThinking(false);
-                    await executeAndReport(tc, apiMessages);
-                }
-            } else {
-                // Regular text response → typewriter effect
-                setStreaming(false);
-                setStreamingContent('');
-                startTypewriter(response.content || t('aiAssistant.noResponse', 'No response from AI.'));
-            }
-        } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : String(err);
-            setIsThinking(false);
-            addMessage({
-                id: generateMessageId(),
-                role: 'assistant',
-                content: `**${t('aiAssistant.errorLabel', 'Error')}**: ${errorMsg}`,
-                timestamp: Date.now(),
-            });
-            setStreaming(false);
-            setStreamingContent('');
-        }
-    }, [input, isStreaming, model, addMessage, setStreaming, setStreamingContent, setPendingToolCall]);
-
-    // Execute tool and send result back to AI — with agentic multi-turn loop
     const executeAndReport = async (tc: AiToolCall, apiMessages: { role: string; content: string }[], turnNumber = 1) => {
         setStreaming(true);
         setIsThinking(false);
@@ -885,6 +805,86 @@ export default function AIAssistant() {
         }
     };
 
+    // Send message handler
+    const handleSend = useCallback(async () => {
+        const trimmed = input.trim();
+        if (!trimmed || isStreaming) return;
+
+        const userMsg: AiMessage = {
+            id: generateMessageId(),
+            role: 'user',
+            content: trimmed,
+            timestamp: Date.now(),
+        };
+        addMessage(userMsg);
+        setInput('');
+
+        // Build messages for API (without tool result messages, keep it simple)
+        const apiMessages = [
+            { role: 'system', content: buildSystemPrompt() },
+            ...useAiStore.getState().messages
+                .filter(m => m.role === 'user' || m.role === 'assistant')
+                .map(m => ({ role: m.role, content: m.content })),
+        ];
+
+        setStreaming(true);
+        setStreamingContent('');
+        setIsThinking(true);
+
+        try {
+            // Try non-streaming first (for tool calls)
+            const response = await sendAiMessage(apiMessages, model);
+
+            // Handle tool calls
+            if (response.tool_calls && response.tool_calls.length > 0) {
+                const tc = response.tool_calls[0];
+                const tool = TOOL_REGISTRY[tc.name];
+
+                // Add AI's explanation if present (instant for tool calls)
+                if (response.content) {
+                    setIsThinking(false);
+                    addMessage({
+                        id: generateMessageId(),
+                        role: 'assistant',
+                        content: response.content,
+                        toolCalls: response.tool_calls,
+                        timestamp: Date.now(),
+                    });
+                }
+
+                if (tool?.requiresConfirmation) {
+                    setPendingToolCall({ ...tc, messageId: generateMessageId() });
+                    setStreaming(false);
+                    setStreamingContent('');
+                    setIsThinking(false);
+                } else {
+                    // Auto-execute safe tools
+                    setStreaming(false);
+                    setStreamingContent('');
+                    setIsThinking(false);
+                    await executeAndReport(tc, apiMessages);
+                }
+            } else {
+                // Regular text response → typewriter effect
+                setStreaming(false);
+                setStreamingContent('');
+                startTypewriter(response.content || t('aiAssistant.noResponse', 'No response from AI.'));
+            }
+        } catch (err) {
+            const errorMsg = err instanceof Error ? err.message : String(err);
+            setIsThinking(false);
+            addMessage({
+                id: generateMessageId(),
+                role: 'assistant',
+                content: `**${t('aiAssistant.errorLabel', 'Error')}**: ${errorMsg}`,
+                timestamp: Date.now(),
+            });
+            setStreaming(false);
+            setStreamingContent('');
+        }
+    }, [input, isStreaming, model, addMessage, setStreaming, setStreamingContent, setPendingToolCall]);
+
+    // Execute tool and send result back to AI — with agentic multi-turn loop
     // Confirm pending tool call
     const handleConfirmTool = async () => {
         if (!pendingToolCall) return;

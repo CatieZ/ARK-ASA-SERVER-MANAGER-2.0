@@ -32,13 +32,9 @@ export default function PortValidator() {
     const [publicIp, setPublicIp] = useState<string | null>(null);
     const [localIp, setLocalIp] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchIpAddresses();
-    }, []);
-
     const fetchIpAddresses = async () => {
         try {
-            const response = await fetch('https://api.ipify.org?format=json');
+            const response = await fetch('https://api.ip.sb/geoip');
             const data = await response.json();
             setPublicIp(data.ip);
         } catch (err) {
@@ -52,6 +48,10 @@ export default function PortValidator() {
             console.error('Failed to get local IP:', err);
         }
     };
+
+    useEffect(() => {
+        fetchIpAddresses();
+    }, []);
 
     const checkPort = async (port: number, protocol: string): Promise<'open' | 'closed' | 'unknown'> => {
         try {

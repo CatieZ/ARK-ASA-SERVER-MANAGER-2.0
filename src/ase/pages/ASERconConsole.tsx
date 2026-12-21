@@ -601,6 +601,34 @@ export default function ASERconConsole() {
 
   const selectedServerObj = useMemo(() => servers.find(s => s.id === selectedServerId), [servers, selectedServerId]);
 
+  const parsePlayers = (response: string) => {
+    if (response.toLowerCase().includes('no players')) {
+      if (selectedServerId) rconStore.setOnlinePlayers(selectedServerId, []);
+      return;
+    }
+    const lines = response.split('\n');
+    const parsed = [];
+    for (const line of lines) {
+      const match = line.match(/\d+\.\s+(.+),\s+([a-zA-Z0-9_-]+)/);
+      if (match) {
+        parsed.push({ name: match[1].trim(), steamId: match[2].trim() });
+      }
+    }
+    if (parsed.length > 0 || lines.length > 1) {
+      if (selectedServerId) rconStore.setOnlinePlayers(selectedServerId, parsed);
+    }
+  };
+
+  const refreshPlayers = async () => {
+    if (!selectedServerId) return;
+    try {
+      const resp = await sendAseRcon(selectedServerId, 'listplayers');
+      if (resp) parsePlayers(resp);
+    } catch (e) {
+      // Silently fail auto-refresh
+    }
+  };
+
   useEffect(() => {
     if (isConnected && showPlayers && selectedServerId) {
       refreshPlayers();
@@ -712,34 +740,6 @@ export default function ASERconConsole() {
     }, [selectedServerId, rconStore]),
     Boolean(selectedServerId && isStreamingLogs)
   );
-
-  const parsePlayers = (response: string) => {
-    if (response.toLowerCase().includes('no players')) {
-      if (selectedServerId) rconStore.setOnlinePlayers(selectedServerId, []);
-      return;
-    }
-    const lines = response.split('\n');
-    const parsed = [];
-    for (const line of lines) {
-      const match = line.match(/\d+\.\s+(.+),\s+([a-zA-Z0-9_-]+)/);
-      if (match) {
-        parsed.push({ name: match[1].trim(), steamId: match[2].trim() });
-      }
-    }
-    if (parsed.length > 0 || lines.length > 1) {
-      if (selectedServerId) rconStore.setOnlinePlayers(selectedServerId, parsed);
-    }
-  };
-
-  const refreshPlayers = async () => {
-    if (!selectedServerId) return;
-    try {
-      const resp = await sendAseRcon(selectedServerId, 'listplayers');
-      if (resp) parsePlayers(resp);
-    } catch (e) {
-      // Silently fail auto-refresh
-    }
-  };
 
   const addLog = (entry: LogEntry) => {
     if (selectedServerId) {

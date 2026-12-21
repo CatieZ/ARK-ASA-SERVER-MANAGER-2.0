@@ -457,8 +457,14 @@ pub async fn generate_diagnostics_report(
         .ok();
         
     let public_ip = if let Some(ref c) = client {
-        match c.get("https://api.ipify.org").send().await {
-            Ok(resp) => resp.text().await.unwrap_or_else(|_| "Unknown".to_string()),
+        match c.get("https://api.ip.sb/ip").send().await {
+            Ok(resp) => match resp.text().await {
+                Ok(text) => {
+                    let ip = text.trim().to_string();
+                    if ip.is_empty() { "Unknown".to_string() } else { ip }
+                }
+                Err(_) => "Unknown".to_string(),
+            },
             Err(_) => "Unknown".to_string(),
         }
     } else {
