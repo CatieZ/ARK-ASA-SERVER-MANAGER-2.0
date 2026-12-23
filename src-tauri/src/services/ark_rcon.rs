@@ -49,14 +49,27 @@ impl ArkRconClient {
         let clean = address.trim();
         let target_address = if clean.starts_with("0.0.0.0:") {
             format!("127.0.0.1:{}", &clean[8..])
-        } else if clean.starts_with(":") {
+        } else if clean.starts_with("[::]:") {
+            format!("[::1]:{}", &clean[5..])
+        } else if clean.starts_with(":") && !clean.starts_with("::") {
             format!("127.0.0.1{}", clean)
         } else if clean.starts_with("localhost:") {
             format!("127.0.0.1:{}", &clean[10..])
-        } else if clean == "0.0.0.0" || clean.is_empty() {
+        } else if clean == "0.0.0.0" || clean == "::" {
+            "127.0.0.1:27020".to_string()
+        } else if clean.is_empty() {
             "127.0.0.1:27020".to_string()
         } else {
-            clean.to_string()
+            // Accept a bracketed IPv6 host:port as-is, and also tolerate a bare
+            // IPv6 literal without a port by connecting to the default RCON port.
+            if clean.contains(':')
+                && !clean.contains(']')
+                && clean.parse::<std::net::Ipv6Addr>().is_ok()
+            {
+                crate::services::network::format_host_port(clean, 27020)
+            } else {
+                clean.to_string()
+            }
         };
 
         let stream = match timeout(Duration::from_secs(4), TcpStream::connect(&target_address)).await {

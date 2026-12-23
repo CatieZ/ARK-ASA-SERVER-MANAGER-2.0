@@ -2206,12 +2206,23 @@ impl ProcessManager {
             args.push(format!("-RCONPort={}", rcon_port));
         }
 
-        // Add MultiHome for IP binding only if a specific local IP is provided
+        // Add MultiHome for IP binding only if a specific local IP is provided.
+        // IPv4 and IPv6 literals are both accepted; wildcard/loopback values are skipped.
         if let Some(ip) = ip_address {
             let trimmed_ip = ip.trim();
-            if !trimmed_ip.is_empty() && trimmed_ip != "0.0.0.0" && trimmed_ip != "127.0.0.1" {
-                if crate::services::network::is_local_interface_ip(trimmed_ip) {
-                    args.push(format!("-MultiHome={}", trimmed_ip));
+            let bind_ip = trimmed_ip
+                .strip_prefix('[')
+                .and_then(|s| s.strip_suffix(']'))
+                .unwrap_or(trimmed_ip);
+            let is_wildcard_or_loopback = bind_ip.is_empty()
+                || bind_ip == "0.0.0.0"
+                || bind_ip == "127.0.0.1"
+                || bind_ip == "::"
+                || bind_ip == "::1"
+                || bind_ip.eq_ignore_ascii_case("localhost");
+            if !is_wildcard_or_loopback {
+                if crate::services::network::is_local_interface_ip(bind_ip) {
+                    args.push(format!("-MultiHome={}", bind_ip));
                 } else {
                     println!(
                         "  ⚠️ [IP BINDING GUARD] '{}' is NOT a local network adapter IP on this machine! Omitting -MultiHome to prevent UE5 socket bind crash (WSAEADDRNOTAVAIL).",

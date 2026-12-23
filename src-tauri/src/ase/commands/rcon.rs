@@ -57,7 +57,7 @@ fn read_rcon_packet(stream: &mut TcpStream) -> Result<(i32, i32, String), String
 
 /// Connect and authenticate with the RCON server, then send a command
 fn rcon_exec(host: &str, port: u16, password: &str, command: &str) -> Result<String, String> {
-    let addr = format!("{}:{}", host, port);
+    let addr = crate::services::network::format_host_port(host, port);
     let mut stream = TcpStream::connect_timeout(
         &addr.parse().map_err(|e| format!("Invalid address: {}", e))?,
         Duration::from_secs(5),

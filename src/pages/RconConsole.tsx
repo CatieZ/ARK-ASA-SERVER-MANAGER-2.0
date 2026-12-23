@@ -40,6 +40,7 @@ import {
     Key
 } from 'lucide-react';
 import { cn } from '../utils/helpers';
+import { formatHostPort } from '../utils/net';
 import { invoke } from '@tauri-apps/api/core';
 import { useTauriEvent } from '../hooks/useTauriEvent';
 import toast from 'react-hot-toast';
@@ -766,7 +767,7 @@ export default function RconConsole() {
                 ? '127.0.0.1'
                 : rawAddress;
             const port = selectedServer.ports?.rconPort || 27020;
-            console.log(`[RCON] Connecting to ${address}:${port}...`);
+            console.log(`[RCON] Connecting to ${formatHostPort(address, port)}...`);
             const response = await invoke<RconResponse>('rcon_connect', {
                 serverId: selectedServer.id,
                 address,
@@ -929,7 +930,7 @@ export default function RconConsole() {
                     const target = servers.find(s => s.id === selectedServerId);
                     if (target) {
                         const rawAddress = target.ipAddress?.trim();
-                        const address = (!rawAddress || rawAddress === '0.0.0.0' || rawAddress.toLowerCase() === 'localhost') ? '127.0.0.1' : rawAddress;
+                        const address = (!rawAddress || rawAddress === '0.0.0.0' || rawAddress === '::' || rawAddress.toLowerCase() === 'localhost') ? '127.0.0.1' : rawAddress;
                         const port = target.ports?.rconPort || 27020;
                         setConnectionInfo(selectedServerId, {
                             address,
@@ -965,7 +966,7 @@ export default function RconConsole() {
                         const target = servers.find(s => s.id === selectedServerId);
                         if (target) {
                             const rawAddress = target.ipAddress?.trim();
-                            const address = (!rawAddress || rawAddress === '0.0.0.0' || rawAddress.toLowerCase() === 'localhost') ? '127.0.0.1' : rawAddress;
+                            const address = (!rawAddress || rawAddress === '0.0.0.0' || rawAddress === '::' || rawAddress.toLowerCase() === 'localhost') ? '127.0.0.1' : rawAddress;
                             const port = target.ports?.rconPort || 27020;
                             setConnectionInfo(selectedServerId, {
                                 address,
@@ -1472,7 +1473,7 @@ export default function RconConsole() {
                                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-4 py-3 bg-cyan-950/20 border border-cyan-800/30 rounded-xl text-xs font-mono text-cyan-400">
                                     <div className="flex items-center gap-2.5">
                                         <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-                                        <span>{t('rcon.connectedTo', { address: connectionInfo.address, port: connectionInfo.port, defaultValue: `Connected to ${connectionInfo.address}:${connectionInfo.port}` })}</span>
+                                        <span>{t('rcon.connectedTo', { address: formatHostPort(connectionInfo.address, connectionInfo.port), port: connectionInfo.port, defaultValue: `Connected to ${formatHostPort(connectionInfo.address, connectionInfo.port)}` })}</span>
                                     </div>
                                     {connectionInfo.connectedSince && (
                                         <span className="text-cyan-500/60 font-sans">
@@ -1855,7 +1856,7 @@ export default function RconConsole() {
                                             />
                                             <div className="truncate">
                                                 <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{server.name}</p>
-                                                <p className="text-[10px] text-[var(--text-muted)] font-mono">{(!server.ipAddress || server.ipAddress === '0.0.0.0' || server.ipAddress.toLowerCase() === 'localhost') ? '127.0.0.1' : server.ipAddress}:{server.ports?.rconPort || 27020}</p>
+                                                <p className="text-[10px] text-[var(--text-muted)] font-mono">{formatHostPort((!server.ipAddress || server.ipAddress === '0.0.0.0' || server.ipAddress === '::' || server.ipAddress.toLowerCase() === 'localhost') ? '127.0.0.1' : server.ipAddress, server.ports?.rconPort || 27020)}</p>
                                             </div>
                                         </label>
                                     ))}

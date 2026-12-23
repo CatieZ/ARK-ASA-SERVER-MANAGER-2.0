@@ -203,7 +203,8 @@ impl RconService {
         };
 
         if let Some((conn, addr, existing_port, existing_pwd)) = existing_session {
-            if existing_port == port && existing_pwd == password && (addr == clean_address || (addr == "127.0.0.1" && matches!(clean_address,""|"0.0.0.0"|"localhost"))) {
+
+            if existing_port == port && existing_pwd == password && (addr == clean_address || (addr == "127.0.0.1" && matches!(clean_address,""|"0.0.0.0"|"::"|"localhost"))) {
                 // Wait briefly for any in-flight command to finish instead of opening a
                 // second colliding TCP socket to Unreal Engine's single-threaded RCON listener.
                 let mut client = match tokio::time::timeout(RCON_REUSE_LOCK_TIMEOUT, conn.lock()).await {
@@ -252,8 +253,7 @@ impl RconService {
                         let _ = tokio::time::timeout(RCON_CLOSE_TIMEOUT, client.close()).await;
                         drop(client);
                         let mut sessions = self.sessions.lock().await;
-                        sessions.remove(&server_id);
-                    }
+                        sessions.remove(&server_id);                    }
                 }
             } else {
                 // Port or password changed: remove session first, drop global map lock, then close socket.
@@ -269,14 +269,23 @@ impl RconService {
             }
         }
 
-        let is_unspecified_or_loopback = clean_address.is_empty()
+        let clean_bare = clean_address
+            .trim_start_matches('[')
+            .trim_end_matches(']');
+        let is_unspecified = clean_address.is_empty()
             || clean_address == "0.0.0.0"
-            || clean_address == "127.0.0.1"
+            || clean_address == "::"
             || clean_address.eq_ignore_ascii_case("localhost");
-
         // Never send credentials or commands to a different interface on failure.
-        let host = if is_unspecified_or_loopback {"127.0.0.1"} else {clean_address};
-        let targets = [format!("{host}:{port}")];
+        // Unspecified bindings are probed on both loopback families.
+        let targets: Vec<String> = if is_unspecified {
+            vec![
+                crate::services::network::format_host_port("127.0.0.1", port),
+                crate::services::network::format_host_port("::1", port),
+            ]
+        } else {
+            vec![crate::services::network::format_host_port(clean_bare, port)]
+        };
 
         log::info!(
             "[RCON] Attempting to connect to server {} at targets {:?}",
@@ -308,7 +317,7 @@ impl RconService {
                             server_id,
                             RconSession {
                                 connection: Arc::new(Mutex::new(conn)),
-                                address: if is_unspecified_or_loopback {
+                                address: if is_unspecified {
                                     "127.0.0.1".to_string()
                                 } else {
                                     clean_address.to_string()
@@ -581,7 +590,7 @@ impl RconService {
                         self.sessions.lock().await.remove(&server_id);
                         return Err(e);
                     }
-                    let addr = format!("{}:{}", address, port);
+                    let addr = crate::services::network::format_host_port(&address, port);
                     self.try_reconnect_and_retry(server_id, &addr, &password, &command_owned)
                         .await
                 }

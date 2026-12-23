@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useTauriEvent } from '../../hooks/useTauriEvent';
 import { Globe, Wifi, Terminal, AlertTriangle, Loader2, Copy, Check, Activity, Cpu, HelpCircle, GraduationCap } from 'lucide-react';
 import { cn } from '../../utils/helpers';
+import { formatHostPort } from '../../utils/net';
 import StatusBadge from '../ui/StatusBadge';
 import { getEngineTheme } from '../../utils/gameTheme';
 
@@ -16,7 +17,9 @@ interface VisibilityReport {
     status: string;
     availability: string;
     localIp: string;
+    localIpv6?: string | null;
     publicIp: string | null;
+    publicIpv6?: string | null;
     queryPort: number;
     processRunning?: boolean;
     startupConfirmed?: boolean;
@@ -33,7 +36,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
     const [report, setReport] = useState<VisibilityReport | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [copiedType, setCopiedType] = useState<'lan' | 'wan' | null>(null);
+    const [copiedType, setCopiedType] = useState<'lan' | 'lan6' | 'wan' | 'wan6' | null>(null);
     const [showGuide, setShowGuide] = useState(false);
     const inFlightRef = useRef(false);
     const mountedRef = useRef(true);
@@ -86,7 +89,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
         }, [serverId, serverType, fetchStatus])
     );
 
-    const handleCopy = async (text: string, type: 'lan' | 'wan') => {
+    const handleCopy = async (text: string, type: 'lan' | 'lan6' | 'wan' | 'wan6') => {
         try {
             await navigator.clipboard.writeText(text);
             setCopiedType(type);
@@ -256,17 +259,34 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                             <div className="flex items-center bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] h-8 px-2.5 gap-2">
                                 <span className="text-xs text-[var(--text-muted)]">{t('serverManager.statusBar.lanLabel', 'LAN')}</span>
                                 <span className="text-xs font-mono tabular-nums text-[var(--text-primary)] select-text">
-                                    {report.localIp}:{report.queryPort}
+                                    {formatHostPort(report.localIp, report.queryPort)}
                                 </span>
                                 <button
                                     type="button"
-                                    onClick={() => handleCopy(`${report.localIp}:${report.queryPort}`, 'lan')}
+                                    onClick={() => handleCopy(formatHostPort(report.localIp, report.queryPort), 'lan')}
                                     className="p-1 hover:bg-[var(--surface-hover)] rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                     title={t('serverManager.statusBar.copyLan', 'Copy LAN address')}
                                 >
                                     {copiedType === 'lan' ? <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
                                 </button>
                             </div>
+
+                            {report.localIpv6 && (
+                                <div className="flex items-center bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] h-8 px-2.5 gap-2">
+                                    <span className="text-xs text-[var(--text-muted)]">LAN IPv6</span>
+                                    <span className="text-xs font-mono tabular-nums text-[var(--text-primary)] select-text max-w-[280px] truncate" title={formatHostPort(report.localIpv6, report.queryPort)}>
+                                        {formatHostPort(report.localIpv6, report.queryPort)}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleCopy(formatHostPort(report.localIpv6, report.queryPort), 'lan6')}
+                                        className="p-1 hover:bg-[var(--surface-hover)] rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                                        title={t('serverManager.statusBar.copyLan', 'Copy LAN address')}
+                                    >
+                                        {copiedType === 'lan6' ? <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                                    </button>
+                                </div>
+                            )}
 
                             {report.publicIp && (
                                 <div className="flex items-center bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] h-8 px-2.5 gap-2">
@@ -277,16 +297,40 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                                             isWanVisible ? tokens.accentText : 'text-[var(--text-muted)] line-through'
                                         )}
                                     >
-                                        {report.publicIp}:{report.queryPort}
+                                        {formatHostPort(report.publicIp, report.queryPort)}
                                     </span>
                                     <button
                                         type="button"
-                                        onClick={() => isWanVisible && handleCopy(`${report.publicIp}:${report.queryPort}`, 'wan')}
+                                        onClick={() => isWanVisible && handleCopy(formatHostPort(report.publicIp, report.queryPort), 'wan')}
                                         disabled={!isWanVisible}
                                         className="p-1 hover:bg-[var(--surface-hover)] rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors"
                                         title={isWanVisible ? t('serverManager.statusBar.copyWan', 'Copy WAN address') : t('serverManager.statusBar.wanUnavailable', 'Public IP queries blocked')}
                                     >
                                         {copiedType === 'wan' ? <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                                    </button>
+                                </div>
+                            )}
+
+                            {report.publicIpv6 && (
+                                <div className="flex items-center bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] h-8 px-2.5 gap-2">
+                                    <span className="text-xs text-[var(--text-muted)]">WAN IPv6</span>
+                                    <span
+                                        className={cn(
+                                            'text-xs font-mono tabular-nums select-text max-w-[280px] truncate',
+                                            isWanVisible ? tokens.accentText : 'text-[var(--text-muted)] line-through'
+                                        )}
+                                        title={formatHostPort(report.publicIpv6, report.queryPort)}
+                                    >
+                                        {formatHostPort(report.publicIpv6, report.queryPort)}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => isWanVisible && handleCopy(formatHostPort(report.publicIpv6, report.queryPort), 'wan6')}
+                                        disabled={!isWanVisible}
+                                        className="p-1 hover:bg-[var(--surface-hover)] rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                        title={isWanVisible ? t('serverManager.statusBar.copyWan', 'Copy WAN address') : t('serverManager.statusBar.wanUnavailable', 'Public IP queries blocked')}
+                                    >
+                                        {copiedType === 'wan6' ? <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
                                     </button>
                                 </div>
                             )}

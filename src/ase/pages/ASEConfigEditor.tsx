@@ -654,7 +654,7 @@ export default function ASEConfigEditor() {
         let totalConversionId = '';
 
         if (serverObj.extraArgs) {
-          const multihomeMatch = serverObj.extraArgs.match(/-MultiHome=([\d.]+)/);
+          const multihomeMatch = serverObj.extraArgs.match(/-MultiHome=(\[[0-9a-fA-F:]+\]|[^\s]+)/);
           if (multihomeMatch) localIp = multihomeMatch[1];
 
           const peerPortMatch = serverObj.extraArgs.match(/\?PeerPort=(\d+)/);
@@ -837,7 +837,7 @@ export default function ASEConfigEditor() {
         if (server) {
           let extraArgs = server.extraArgs || '';
 
-          extraArgs = extraArgs.replace(/-MultiHome=[\d.]+\s*/g, '');
+          extraArgs = extraArgs.replace(/-MultiHome=(\[[0-9a-fA-F:]+\]|[^\s]+)\s*/g, '');
           if (adminState.localIp) {
             extraArgs += ` -MultiHome=${adminState.localIp.trim()}`;
           }

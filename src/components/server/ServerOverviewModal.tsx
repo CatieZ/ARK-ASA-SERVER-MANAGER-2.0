@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils/helpers';
+import { formatHostPort } from '../../utils/net';
 import { toast } from 'react-hot-toast';
 import { openInExplorer } from '../../utils/tauri';
 import { useServerStore } from '../../stores/serverStore';
@@ -194,11 +195,11 @@ export default function ServerOverviewModal({
                             <div className="flex items-center gap-2 truncate">
                                 <Globe className={cn("w-4 h-4 flex-shrink-0", isASE ? "text-amber-400" : "text-sky-400")} />
                                 <span className="text-xs font-mono text-[var(--text-secondary)] truncate tabular-nums">
-                                    {t('serverOverview.directConnect', 'Direct Connect')}: <strong className="text-[var(--text-primary)] font-mono">{displayIp}:{gamePort}</strong>
+                                    {t('serverOverview.directConnect', 'Direct Connect')}: <strong className="text-[var(--text-primary)] font-mono">{formatHostPort(displayIp, gamePort)}</strong>
                                 </span>
                             </div>
                             <button
-                                onClick={() => handleCopy(`${displayIp}:${gamePort}`, t('serverOverview.directConnectIp', 'Direct Connect IP'))}
+                                onClick={() => handleCopy(formatHostPort(displayIp, gamePort), t('serverOverview.directConnectIp', 'Direct Connect IP'))}
                                 className={cn(
                                     "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0 border",
                                     isASE

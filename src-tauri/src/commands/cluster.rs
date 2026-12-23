@@ -1986,7 +1986,7 @@ pub async fn test_mysql_connection(
     if trimmed_host.is_empty() || port == 0 {
         return Err("MySQL host and valid port are required".to_string());
     }
-    let addr = format!("{}:{}", trimmed_host, port);
+    let addr = crate::services::network::format_host_port(trimmed_host, port);
     let mut stream = tokio::time::timeout(
         std::time::Duration::from_secs(3),
         tokio::net::TcpStream::connect(&addr),

@@ -757,6 +757,8 @@ pub fn run(safe_mode: bool) -> tauri::Result<()> {
             commands::server::transfer_settings,
             commands::server::extract_save_data,
             commands::server::check_server_reachability,
+            commands::server::get_public_ips,
+            commands::server::get_local_ips,
             commands::server::get_server_logs,
             commands::server::import_server,
             commands::server::preview_import_settings,

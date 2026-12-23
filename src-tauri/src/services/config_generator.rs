@@ -826,9 +826,19 @@ impl ConfigGenerator {
         // Add MultiHome for IP binding only if a valid local network adapter IP is provided
         if let Some(ref ip) = config.ip_address {
             let trimmed = ip.trim();
-            if !trimmed.is_empty() && trimmed != "0.0.0.0" && trimmed != "127.0.0.1" {
-                if crate::services::network::is_local_interface_ip(trimmed) {
-                    cmd.push_str(&format!(" -MultiHome={}", trimmed));
+            let bind_ip = trimmed
+                .strip_prefix('[')
+                .and_then(|s| s.strip_suffix(']'))
+                .unwrap_or(trimmed);
+            let skip = bind_ip.is_empty()
+                || bind_ip == "0.0.0.0"
+                || bind_ip == "127.0.0.1"
+                || bind_ip == "::"
+                || bind_ip == "::1"
+                || bind_ip.eq_ignore_ascii_case("localhost");
+            if !skip {
+                if crate::services::network::is_local_interface_ip(bind_ip) {
+                    cmd.push_str(&format!(" -MultiHome={}", bind_ip));
                 } else {
                     log::warn!("[IP BINDING GUARD] Config IP '{}' is not a local adapter IP. Skipping -MultiHome in launch command.", trimmed);
                 }
@@ -1333,19 +1343,29 @@ impl ConfigGenerator {
 
         if let Some(ref ip) = ip_address {
             let trimmed = ip.trim();
-            if !trimmed.is_empty() && trimmed != "0.0.0.0" && trimmed != "127.0.0.1" {
-                if crate::services::network::is_local_interface_ip(trimmed) {
+            let bind_ip = trimmed
+                .strip_prefix('[')
+                .and_then(|s| s.strip_suffix(']'))
+                .unwrap_or(trimmed);
+            let skip = bind_ip.is_empty()
+                || bind_ip == "0.0.0.0"
+                || bind_ip == "127.0.0.1"
+                || bind_ip == "::"
+                || bind_ip == "::1"
+                || bind_ip.eq_ignore_ascii_case("localhost");
+            if !skip {
+                if crate::services::network::is_local_interface_ip(bind_ip) {
                     final_gus = crate::services::ini_parser::IniParser::update_key(
                         &final_gus,
                         "ServerSettings",
                         "IPAddress",
-                        trimmed,
+                        bind_ip,
                     );
                     final_gus = crate::services::ini_parser::IniParser::update_key(
                         &final_gus,
                         "URL",
                         "MultiHome",
-                        trimmed,
+                        bind_ip,
                     );
                 } else {
                     log::warn!("[IP BINDING GUARD] Server IP '{}' is not a local adapter IP. Skipping MultiHome in GameUserSettings.ini.", trimmed);

@@ -14,6 +14,7 @@ import { getEngineTheme } from '../utils/gameTheme';
 import { useServerStore } from '../stores/serverStore';
 import { useInstallStore, getLatestInstallForPath } from '../stores/installStore';
 import { cn, formatInstallStage, isUpdateInProgressError, joinFolderPath, splitInstallPath } from '../utils/helpers';
+import { formatHostPort } from '../utils/net';
 import ImportServerDialog from '../components/server/ImportServerDialog';
 import ImportNonDedicatedDialog from '../components/server/ImportNonDedicatedDialog';
 import ExportProfileModal from '../components/server/ExportProfileModal';
@@ -1951,7 +1952,7 @@ export default function ServerManager() {
                             <span className="font-medium text-[var(--text-secondary)] truncate">{t('serverManager.serverDetails.connection')}</span>
                         </div>
                         <div className="text-[var(--text-secondary)] font-mono tabular-nums text-xs bg-[var(--surface)] px-3 py-2 rounded-[8px] border border-[var(--border)] truncate">
-                            {getServerDisplayIp(server.ipAddress)} : {server.ports.gamePort}
+                            {formatHostPort(getServerDisplayIp(server.ipAddress), server.ports.gamePort)}
                         </div>
                     </div>
                 </div>

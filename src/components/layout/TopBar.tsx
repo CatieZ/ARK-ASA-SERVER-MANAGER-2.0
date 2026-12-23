@@ -10,7 +10,7 @@ import { useAseServerStore } from '../../ase/stores/aseServerStore';
 import { useInstallStore } from '../../stores/installStore';
 import { useGameStore } from '../../stores/gameStore';
 import { useNotificationStore } from '../../stores/notificationStore';
-import { usePublicIP } from '../../hooks/usePublicIP';
+import { usePublicIPs } from '../../hooks/usePublicIP';
 import { UpdateInfo, manualCheckForUpdates } from '../UpdateChecker';
 import { useTauriEvent } from '../../hooks/useTauriEvent';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -58,7 +58,8 @@ export default function TopBar() {
         (l) => l.code === i18n.language || i18n.language?.startsWith(l.code)
     ) || supportedLanguages[0];
 
-    const { data: publicIp, isLoading: isLoadingIp, isError: isErrorIp, refetch: refetchIp } = usePublicIP();
+    const { data: publicIps, isLoading: isLoadingIp, isError: isErrorIp, refetch: refetchIp } = usePublicIPs();
+    const publicIp = publicIps?.ipv4 ?? publicIps?.ipv6 ?? undefined;
 
     const getGamePort = (srv: any) => srv?.ports?.gamePort ?? srv?.port ?? 7777;
     const getMapName = (srv: any) => srv?.config?.mapName ?? srv?.mapName ?? 'TheIsland';
@@ -85,10 +86,11 @@ export default function TopBar() {
         }, [])
     );
 
-    const handleCopyIp = () => {
-        if (publicIp) {
-            navigator.clipboard.writeText(publicIp);
-            toast.success(t('dashboard.copiedToClipboard', { address: publicIp, defaultValue: 'Copied {{address}} to clipboard' }));
+    const handleCopyIp = (address?: string | null) => {
+        const ip = address ?? publicIp;
+        if (ip) {
+            navigator.clipboard.writeText(ip);
+            toast.success(t('dashboard.copiedToClipboard', { address: ip, defaultValue: 'Copied {{address}} to clipboard' }));
         }
     };
 
@@ -349,37 +351,59 @@ export default function TopBar() {
 
             {/* Right: Public IP, Version, Discord, Language, Notifications */}
             <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 h-9 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] px-3">
-                    <span className="text-xs text-[var(--text-muted)]">{t('dashboard.publicIpAddress', 'IP')}</span>
-                    <div className="flex items-center">
-                        {isLoadingIp ? (
-                            <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                <span className="text-xs font-mono">{t('topBar.detecting', 'Detecting')}</span>
-                            </div>
-                        ) : isErrorIp ? (
-                            <button
-                                type="button"
-                                className="text-xs font-mono text-[var(--text-secondary)] flex items-center gap-1 cursor-pointer hover:text-[var(--text-primary)]"
-                                onClick={() => refetchIp()}
-                                title={t('topBar.clickToRetry', 'Retry')}
-                            >
-                                <AlertCircle className="w-3.5 h-3.5 text-amber-500" strokeWidth={1.5} />
-                                <span>N/A</span>
-                            </button>
-                        ) : (
-                            <span className="text-xs font-mono tabular-nums font-medium text-[var(--text-primary)]">{publicIp}</span>
-                        )}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={handleCopyIp}
-                        disabled={!publicIp}
-                        className="p-1 hover:bg-[var(--surface-hover)] rounded-[4px] transition-colors text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
-                        title={t('dashboard.copyIp', 'Copy IP address')}
-                    >
-                        <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    </button>
+                <div className="flex flex-col justify-center h-9 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] px-3 gap-0.5">
+                    {isLoadingIp ? (
+                        <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span className="text-xs font-mono">{t('topBar.detecting', 'Detecting')}</span>
+                        </div>
+                    ) : isErrorIp ? (
+                        <button
+                            type="button"
+                            className="text-xs font-mono text-[var(--text-secondary)] flex items-center gap-1 cursor-pointer hover:text-[var(--text-primary)]"
+                            onClick={() => refetchIp()}
+                            title={t('topBar.clickToRetry', 'Retry')}
+                        >
+                            <AlertCircle className="w-3.5 h-3.5 text-amber-500" strokeWidth={1.5} />
+                            <span>N/A</span>
+                        </button>
+                    ) : (
+                        <>
+                            {([
+                                { label: 'IPv4', value: publicIps?.ipv4 ?? null },
+                                { label: 'IPv6', value: publicIps?.ipv6 ?? null },
+                            ] as const).map(({ label, value }) => (
+                                <div key={label} className="flex items-center gap-1.5 leading-none h-[13px]">
+                                    <span className="text-[10px] font-semibold text-[var(--text-muted)] w-7">{label}</span>
+                                    {value ? (
+                                        <>
+                                            <span
+                                                className="text-[10px] font-mono tabular-nums font-medium text-[var(--text-primary)] max-w-[220px] truncate"
+                                                title={value}
+                                            >
+                                                {value}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopyIp(value)}
+                                                className="p-0.5 hover:bg-[var(--surface-hover)] rounded-[4px] transition-colors text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                                title={t('dashboard.copyIp', 'Copy IP address')}
+                                            >
+                                                <Copy className="w-3 h-3" strokeWidth={1.5} />
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <span
+                                            className="text-[10px] font-mono text-[var(--text-muted)]"
+                                            title={label === 'IPv6' ? t('topBar.noIpv6', 'No public IPv6 address detected') : t('topBar.noIpv4', 'No public IPv4 address detected')}
+                                        >
+                                            N/A
+                                        </span>
+                                    )}
+                                </div>
+                            ))}
+                        </>
+                    )}
                 </div>
 
                 {appVersion && (

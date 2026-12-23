@@ -120,6 +120,9 @@ pub fn sync_server_from_ini_if_changed(
             && !s.eq_ignore_ascii_case("false")
             && s != "0.0.0.0"
             && s != "127.0.0.1"
+            && s != "::"
+            && s != "::1"
+            && !s.eq_ignore_ascii_case("localhost")
     });
 
     // 3. RCONEnabled (support [ServerSettings], [/Script/ShooterGame.ShooterGameMode])

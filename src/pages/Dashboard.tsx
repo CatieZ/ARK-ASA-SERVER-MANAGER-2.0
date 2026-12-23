@@ -14,6 +14,7 @@ import { useInstallStore } from '../stores/installStore';
 import { useServerOrganizationStore } from '../stores/serverOrganizationStore';
 import { updateServerCustomization as apiUpdateServerCustomization } from '../utils/serverOrganization';
 import { cn } from '../utils/helpers';
+import { formatHostPort } from '../utils/net';
 import { getAllServers, getSystemInfo, startServer, restartServer, cloneServer, transferSettings, extractSaveData, openInExplorer, moveServer } from '../utils/tauri';
 import { useTauriEvent } from '../hooks/useTauriEvent';
 import { invoke } from '@tauri-apps/api/core';
@@ -263,7 +264,7 @@ export default function Dashboard() {
 
   const handleCopyIp = (serverId: number, serverIp: string | undefined, port: number) => {
     const ip = serverIp || '127.0.0.1';
-    const address = `${ip}:${port}`;
+    const address = formatHostPort(ip, port);
     navigator.clipboard.writeText(address);
     setCopiedServerId(serverId);
     setTimeout(() => {

@@ -2515,20 +2515,38 @@ pub async fn update_server(
 }
 
 #[tauri::command]
+pub async fn get_public_ips() -> crate::services::network::PublicIps {
+    crate::services::network::get_public_ips().await
+}
+
+#[tauri::command]
+pub fn get_local_ips() -> crate::services::network::LocalIps {
+    crate::services::network::get_local_ips()
+}
+
+#[tauri::command]
 pub async fn check_server_reachability(port: u16, protocol: String) -> Result<String, String> {
-    // 1. Get Public IP
-    let public_ip = match network::get_public_ip().await {
-        Ok(ip) => ip,
-        Err(_) => return Ok("LAN".to_string()),
-    };
+    // 1. Detect public IPv4 and IPv6 addresses (either may be unavailable).
+    let public_ips = network::get_public_ips().await;
+    let candidates: Vec<&str> = [public_ips.ipv4.as_deref(), public_ips.ipv6.as_deref()]
+        .into_iter()
+        .flatten()
+        .collect();
+    if candidates.is_empty() {
+        return Ok("LAN".to_string());
+    }
 
     // 2. Check reachability using the correct protocol
-    // UDP ports (game/query) need A2S_INFO query; TCP ports (RCON) use TCP connect
-    let is_open = if protocol.to_uppercase() == "UDP" {
-        network::query_server(&public_ip, port)
-    } else {
-        network::check_port_open(&public_ip, port)
-    };
+    // UDP ports (game/query) need A2S_INFO query; TCP ports (RCON) use TCP connect.
+    // Probe every detected public address; reachable via either family counts as public.
+    let is_udp = protocol.eq_ignore_ascii_case("UDP");
+    let is_open = candidates.iter().any(|ip| {
+        if is_udp {
+            network::query_server(ip, port)
+        } else {
+            network::check_port_open(ip, port)
+        }
+    });
 
     if is_open {
         Ok("Public".to_string())
@@ -4208,7 +4226,9 @@ pub struct ServerVisibilityReport {
     pub status: String,
     pub availability: String,
     pub local_ip: String,
+    pub local_ipv6: Option<String>,
     pub public_ip: Option<String>,
+    pub public_ipv6: Option<String>,
     pub query_port: u16,
     pub process_running: bool,
     pub startup_confirmed: bool,
@@ -4345,13 +4365,16 @@ pub async fn get_server_visibility_status(
     );
     let is_running = running_pid.is_some();
 
-    // Get local and public IPs
-    let local_ip = if let Ok(std::net::IpAddr::V4(v4)) = local_ip_address::local_ip() {
-        v4.to_string()
-    } else {
-        "127.0.0.1".to_string()
-    };
-    let public_ip = crate::services::network::get_public_ip().await.ok();
+    // Get local and public IPs (dual-stack: IPv4 and IPv6 where available)
+    let local_ips = crate::services::network::get_local_ips();
+    let local_ip = local_ips
+        .ipv4
+        .clone()
+        .unwrap_or_else(|| "127.0.0.1".to_string());
+    let local_ipv6 = local_ips.ipv6.clone();
+    let public_ips = crate::services::network::get_public_ips().await;
+    let public_ip = public_ips.ipv4.clone();
+    let public_ipv6 = public_ips.ipv6.clone();
 
     let mut local_query_ok = false;
     let mut public_query_ok = false;
@@ -4360,19 +4383,32 @@ pub async fn get_server_visibility_status(
 
     if is_running {
         local_query_ok = crate::services::network::query_server("127.0.0.1", query_port)
-            || crate::services::network::query_server(&local_ip, query_port);
+            || crate::services::network::query_server(&local_ip, query_port)
+            || local_ipv6
+                .as_deref()
+                .map(|ip| crate::services::network::query_server(ip, query_port))
+                .unwrap_or(false);
 
         startup_confirmed = state.process_manager.is_startup_confirmed(server_id);
 
         if rcon_enabled && rcon_port > 0 {
             rcon_reachable = crate::services::network::check_port_open("127.0.0.1", rcon_port)
-                || crate::services::network::check_port_open(&local_ip, rcon_port);
+                || crate::services::network::check_port_open(&local_ip, rcon_port)
+                || local_ipv6
+                    .as_deref()
+                    .map(|ip| crate::services::network::check_port_open(ip, rcon_port))
+                    .unwrap_or(false);
         }
 
         // Only actual UDP A2S query against the public IP confirms public query reachability.
         // An open TCP RCON port does NOT prove public game-list visibility.
         if let Some(ref pub_ip) = public_ip {
             public_query_ok = crate::services::network::query_server(pub_ip, query_port);
+        }
+        if !public_query_ok {
+            if let Some(ref pub_ip6) = public_ipv6 {
+                public_query_ok = crate::services::network::query_server(pub_ip6, query_port);
+            }
         }
     }
 
@@ -4391,7 +4427,9 @@ pub async fn get_server_visibility_status(
         status: computed_status,
         availability,
         local_ip,
+        local_ipv6,
         public_ip,
+        public_ipv6,
         query_port,
         process_running: is_running,
         startup_confirmed,

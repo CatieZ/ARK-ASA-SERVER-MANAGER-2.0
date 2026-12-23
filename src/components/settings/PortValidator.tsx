@@ -30,20 +30,23 @@ export default function PortValidator() {
     const [isChecking, setIsChecking] = useState(false);
     const [lastCheckTime, setLastCheckTime] = useState<Date | null>(null);
     const [publicIp, setPublicIp] = useState<string | null>(null);
+    const [publicIpv6, setPublicIpv6] = useState<string | null>(null);
     const [localIp, setLocalIp] = useState<string | null>(null);
+    const [localIpv6, setLocalIpv6] = useState<string | null>(null);
 
     const fetchIpAddresses = async () => {
         try {
-            const response = await fetch('https://api.ip.sb/geoip');
-            const data = await response.json();
-            setPublicIp(data.ip);
+            const ips = await invoke<{ ipv4: string | null; ipv6: string | null }>('get_public_ips');
+            setPublicIp(ips.ipv4 ?? null);
+            setPublicIpv6(ips.ipv6 ?? null);
         } catch (err) {
             console.error('Failed to get public IP:', err);
         }
 
         try {
-            const ip = await invoke<string>('get_local_ip').catch(() => null);
-            if (ip) setLocalIp(ip);
+            const locals = await invoke<{ ipv4: string | null; ipv6: string | null }>('get_local_ips');
+            setLocalIp(locals.ipv4 ?? null);
+            setLocalIpv6(locals.ipv6 ?? null);
         } catch (err) {
             console.error('Failed to get local IP:', err);
         }
@@ -145,8 +148,19 @@ export default function PortValidator() {
                         <Globe className="w-3.5 h-3.5" strokeWidth={1.5} />
                         {t('settings.portValidator.publicIp')}
                     </div>
-                    <div className="text-sm text-[var(--text-primary)] font-mono tabular-nums">
-                        {publicIp || t('settings.portValidator.fetching')}
+                    <div className="space-y-1">
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-[10px] text-[var(--text-muted)] w-9 shrink-0">IPv4</span>
+                            <span className="text-sm text-[var(--text-primary)] font-mono tabular-nums break-all">
+                                {publicIp || t('settings.portValidator.fetching')}
+                            </span>
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-[10px] text-[var(--text-muted)] w-9 shrink-0">IPv6</span>
+                            <span className="text-sm text-[var(--text-primary)] font-mono tabular-nums break-all">
+                                {publicIpv6 || '—'}
+                            </span>
+                        </div>
                     </div>
                 </div>
                 <div className="bg-[var(--bg-deep)] rounded-lg p-3.5 border border-[var(--border)]">
@@ -154,8 +168,19 @@ export default function PortValidator() {
                         <Wifi className="w-3.5 h-3.5" strokeWidth={1.5} />
                         {t('settings.portValidator.localIp')}
                     </div>
-                    <div className="text-sm text-[var(--text-primary)] font-mono tabular-nums">
-                        {localIp || t('settings.portValidator.notAvailable')}
+                    <div className="space-y-1">
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-[10px] text-[var(--text-muted)] w-9 shrink-0">IPv4</span>
+                            <span className="text-sm text-[var(--text-primary)] font-mono tabular-nums break-all">
+                                {localIp || t('settings.portValidator.notAvailable')}
+                            </span>
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-[10px] text-[var(--text-muted)] w-9 shrink-0">IPv6</span>
+                            <span className="text-sm text-[var(--text-primary)] font-mono tabular-nums break-all">
+                                {localIpv6 || '—'}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
