@@ -13,6 +13,7 @@ The Network service provides critical connectivity diagnostics, port management,
 - **Public IP Resolution (dual-stack)**: Fetches the host's WAN IPv4 address via `api-ipv4.ip.sb` and its WAN IPv6 address via `api-ipv6.ip.sb` (falling back to `ipv6.icanhazip.com` / `v6.ident.me`, raced concurrently with a quick IPv6 route check). The UI shows both addresses; either may be unavailable.
 - **IPv6-aware addressing**: Host/port pairs are formatted as `host:port` for IPv4/hostnames and `[2001:db8::1]:port` for IPv6. A2S and TCP probes bind the socket of the destination address family; RCON also understands bracketed/shorthand IPv6 targets. Port-in-use checks test both address families.
 - **Server binding**: `-MultiHome=<address>` (and `IPAddress`/`MultiHome` INI keys) accept a local IPv6 adapter address as well as IPv4; the local-interface guard applies to both families.
+- **Client-side NAT64 / 464XLAT (this branch)**: no server-side changes are required. The IPv6-only player's network (NAT64 + DNS64) or device (464XLAT/CLAT) translates the connection to the server's IPv4 endpoint. The UI's "IPv6 / NAT64" panel shows the player-facing IPv4 address and lets the admin store an optional player-facing hostname (DDNS) per server. See `documentation/guides/IPV6_NAT64_464XLAT.md`.
 - **Inbound Port Audit**: Attempts to establish a remote connection to the server's Query and Game ports to verify that Port Forwarding and Firewall rules are correctly configured.
 
 ### 2. Smart Port Management

@@ -1,12 +1,15 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import { useTauriEvent } from '../../hooks/useTauriEvent';
-import { Globe, Wifi, Terminal, AlertTriangle, Loader2, Copy, Check, Activity, Cpu, HelpCircle, GraduationCap } from 'lucide-react';
+import { Globe, Wifi, Terminal, AlertTriangle, Loader2, Copy, Check, Activity, Cpu, HelpCircle, GraduationCap, X, Save } from 'lucide-react';
 import { cn } from '../../utils/helpers';
 import { formatHostPort } from '../../utils/net';
 import StatusBadge from '../ui/StatusBadge';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { getSetting, setSetting } from '../../utils/tauri';
+import toast from 'react-hot-toast';
 
 interface ServerStatusBarProps {
     serverId: number;
@@ -21,6 +24,7 @@ interface VisibilityReport {
     publicIp: string | null;
     publicIpv6?: string | null;
     queryPort: number;
+    gamePort?: number;
     processRunning?: boolean;
     startupConfirmed?: boolean;
     rconReachable?: boolean;
@@ -38,8 +42,27 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
     const [error, setError] = useState<string | null>(null);
     const [copiedType, setCopiedType] = useState<'lan' | 'lan6' | 'wan' | 'wan6' | null>(null);
     const [showGuide, setShowGuide] = useState(false);
+    const [showNat64Guide, setShowNat64Guide] = useState(false);
+    const [hostname, setHostname] = useState('');
+    const [savedHostname, setSavedHostname] = useState('');
+    const [savingHostname, setSavingHostname] = useState(false);
+    const hostnameSettingKey = `ipv6_client_hostname_${serverType.toLowerCase()}_${serverId}`;
     const inFlightRef = useRef(false);
     const mountedRef = useRef(true);
+
+    useEffect(() => {
+        let cancelled = false;
+        getSetting(hostnameSettingKey)
+            .then((value) => {
+                if (cancelled) return;
+                setHostname(value ?? '');
+                setSavedHostname(value ?? '');
+            })
+            .catch(() => { /* hostname is optional */ });
+        return () => {
+            cancelled = true;
+        };
+    }, [hostnameSettingKey]);
 
     const fetchStatus = useCallback(async () => {
         if (inFlightRef.current) return;
@@ -96,6 +119,43 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             setTimeout(() => setCopiedType(null), 2000);
         } catch (err) {
             console.error('Failed to copy to clipboard:', err);
+        }
+    };
+
+    const gamePort = report?.gamePort ?? report?.queryPort ?? 0;
+    const publicGameAddress = report?.publicIp ? formatHostPort(report.publicIp, gamePort) : null;
+    const hostnameAddress = savedHostname.trim() ? formatHostPort(savedHostname.trim(), gamePort) : null;
+
+    const copyToClipboard = async (text: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            toast.success(t('common.copied', 'Copied to clipboard'));
+        } catch (err) {
+            console.error('Failed to copy to clipboard:', err);
+            toast.error(String(err));
+        }
+    };
+
+    const saveHostname = async () => {
+        const raw = hostname.trim().toLowerCase();
+        let clean = raw.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        if (clean && !clean.startsWith('[') && clean.includes(':') && clean.indexOf(':') === clean.lastIndexOf(':')) {
+            clean = clean.slice(0, clean.indexOf(':'));
+        }
+        if (clean && !/^[a-z0-9.-]+$/.test(clean)) {
+            toast.error('请输入有效的主机名（例如 ark.example.com）');
+            return;
+        }
+        setSavingHostname(true);
+        try {
+            await setSetting(hostnameSettingKey, clean);
+            setHostname(clean);
+            setSavedHostname(clean);
+            toast.success(clean ? '玩家连接域名已保存' : '玩家连接域名已清空');
+        } catch (err) {
+            toast.error(String(err));
+        } finally {
+            setSavingHostname(false);
         }
     };
 
@@ -252,6 +312,16 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                     >
                         <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
                         <span>{showGuide ? t('serverManager.statusBar.hideTroubleshoot', 'Hide guide') : t('serverManager.statusBar.troubleshoot', 'Troubleshoot')}</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setShowNat64Guide(true)}
+                        className="flex items-center gap-1.5 px-3 h-8 rounded-[8px] border text-xs font-medium transition-colors cursor-pointer bg-[var(--bg-deep)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        title="IPv6-only 玩家如何通过 NAT64 / 464XLAT 连接这台 IPv4 服务器"
+                    >
+                        <Globe className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        <span>IPv6 / NAT64</span>
                     </button>
 
                     {report && (currentStatus === 'online' || currentStatus === 'starting') && (
@@ -448,6 +518,137 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                         </div>
                     </div>
                 </div>
+            )}
+
+            {showNat64Guide && createPortal(
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+                    onMouseDown={(e) => {
+                        if (e.target === e.currentTarget) setShowNat64Guide(false);
+                    }}
+                >
+                    <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl">
+                        <div className="flex items-center justify-between gap-3 mb-3">
+                            <div className="flex items-center gap-2">
+                                <Globe className={cn('w-4 h-4', tokens.accentText)} strokeWidth={1.5} />
+                                <h3 className="text-sm font-semibold text-[var(--text-primary)]">IPv6 玩家访问指南（NAT64 / 464XLAT）</h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowNat64Guide(false)}
+                                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                                title="Close"
+                            >
+                                <X className="w-4 h-4" strokeWidth={1.5} />
+                            </button>
+                        </div>
+
+                        <div className="space-y-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            <p>
+                                服务器仍然以 IPv4 运行，<strong className="text-[var(--text-primary)]">不需要修改 ARK 或网络</strong>。
+                                IPv6-only 的玩家可以借助其网络的 <strong>NAT64 + DNS64</strong> 或 <strong>464XLAT / CLAT</strong> 连接到这台服务器。
+                            </p>
+
+                            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] p-3 space-y-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-[var(--text-muted)]">玩家 IPv4 连接地址</span>
+                                    <span className="font-mono text-[var(--text-primary)] select-text">{publicGameAddress ?? 'N/A'}</span>
+                                    {publicGameAddress && (
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(publicGameAddress)}
+                                            className="p-1 rounded-[4px] hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                            title="Copy"
+                                        >
+                                            <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="block text-[var(--text-muted)]" htmlFor={`nat64-hostname-${serverId}`}>
+                                        玩家连接域名（可选；指向服务器公网 IPv4 的域名 / DDNS）
+                                    </label>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <input
+                                            id={`nat64-hostname-${serverId}`}
+                                            type="text"
+                                            value={hostname}
+                                            onChange={(e) => setHostname(e.target.value)}
+                                            placeholder="ark.example.com"
+                                            className="flex-1 min-w-[180px] h-8 px-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--input-background)] text-xs font-mono text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={saveHostname}
+                                            disabled={savingHostname}
+                                            className={cn('h-8 px-3 rounded-[8px] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer', tokens.primaryButton)}
+                                        >
+                                            <Save className="w-3.5 h-3.5" strokeWidth={1.5} /> 保存
+                                        </button>
+                                    </div>
+                                    {hostnameAddress && (
+                                        <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+                                            <span>玩家连接地址（域名）</span>
+                                            <span className="font-mono text-[var(--text-primary)] select-text">{hostnameAddress}</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(hostnameAddress)}
+                                                className="p-1 rounded-[4px] hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                                title="Copy"
+                                            >
+                                                <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                            </button>
+                                        </div>
+                                    )}
+                                    <p className="text-[11px] text-[var(--text-muted)]">
+                                        DNS64 只会为域名合成 IPv6 地址（64:ff9b::/96），直接输入 IPv4 字面量不会触发 NAT64。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-1">方式 A：NAT64 / DNS64（由玩家网络提供）</h4>
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li>玩家网络需要 DNS64 把域名解析成 <code className="font-mono">64:ff9b::/96</code> 前缀的 IPv6 地址，并把发往该前缀的流量交给 NAT64。</li>
+                                    <li>
+                                        玩家使用<strong>域名</strong>连接：ARK 控制台执行{' '}
+                                        <code className="font-mono">open {savedHostname || '你的域名'}:{gamePort || 7777}</code>
+                                        （EOS/Steam 服务器列表仍可能只走 IPv4，直接连接更可靠）。
+                                    </li>
+                                    <li>如果域名解析不出 64:ff9b:: 地址，说明玩家侧没有可用的 DNS64/NAT64。</li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-1">方式 B：464XLAT / CLAT（由玩家设备提供本地 IPv4）</h4>
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li>Android / iOS 在 IPv6-only 蜂窝网络通常自带 464XLAT，玩家可直接填服务器 IPv4 地址连接。</li>
+                                    <li>Linux 可用 clatd（配合 Jool/Tayga + DNS64）；Windows 10/11 没有内置 CLAT，需要双栈网络或额外的 CLAT 网关（例如 Linux/WSL 网关）。</li>
+                                    <li>对 ARK 来说客户端就是普通 IPv4 连接，服务器端无需任何改动。</li>
+                                </ul>
+                            </div>
+
+                            <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-deep)] p-3">
+                                <div className="font-semibold text-[var(--text-primary)] mb-1">自建 NAT64 / DNS64 网关（局域网 / IPv6-only 网络）</div>
+                                <p>
+                                    Linux 可用 Jool 或 Tayga 做 NAT64（前缀 <code className="font-mono">64:ff9b::/96</code>），再配 Unbound/BIND 的 DNS64 模块，把玩家 DNS 指向网关即可。
+                                    示例配置和排查步骤见仓库文档 <code className="font-mono">documentation/guides/IPV6_NAT64_464XLAT.md</code>。
+                                </p>
+                            </div>
+
+                            <div>
+                                <div className="font-semibold text-[var(--text-primary)] mb-1">限制</div>
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li>前提是服务器本身有可达的公网 IPv4（或已通过隧道暴露 IPv4）；玩家侧网络没有 NAT64/464XLAT 时此方案无效。</li>
+                                    <li>NAT64 会减少可用 MTU（IPv4→IPv6 多 20 字节），玩家侧如遇断线可尝试调低 MTU。</li>
+                                    <li>本分支（方案二）不含服务器侧 IPv6→IPv4 中继；如需玩家完全无需客户端/网络支持，请使用主分支的 IPv6 Relay 功能。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>,
+                document.body
             )}
         </div>
     );
