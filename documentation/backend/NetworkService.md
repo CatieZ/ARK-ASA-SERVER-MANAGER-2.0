@@ -10,7 +10,9 @@ The Network service provides critical connectivity diagnostics, port management,
 ## 🚀 Key Features
 
 ### 1. External Connectivity Testing (📡)
-- **Public IP Resolution**: Automatically fetches the host's WAN IP address via `api.ip.sb`, allowing the manager to provide ready-to-use "Copy IP" buttons for cluster members.
+- **Public IP Resolution (dual-stack)**: Fetches the host's WAN IPv4 address via `api-ipv4.ip.sb` and its WAN IPv6 address via `api-ipv6.ip.sb` (falling back to `ipv6.icanhazip.com` / `v6.ident.me`, raced concurrently with a quick IPv6 route check). The UI shows both addresses; either may be unavailable.
+- **IPv6-aware addressing**: Host/port pairs are formatted as `host:port` for IPv4/hostnames and `[2001:db8::1]:port` for IPv6. A2S and TCP probes bind the socket of the destination address family; RCON also understands bracketed/shorthand IPv6 targets. Port-in-use checks test both address families.
+- **Server binding**: `-MultiHome=<address>` (and `IPAddress`/`MultiHome` INI keys) accept a local IPv6 adapter address as well as IPv4; the local-interface guard applies to both families.
 - **Inbound Port Audit**: Attempts to establish a remote connection to the server's Query and Game ports to verify that Port Forwarding and Firewall rules are correctly configured.
 
 ### 2. Smart Port Management
