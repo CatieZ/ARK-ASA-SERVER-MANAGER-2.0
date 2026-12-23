@@ -58,6 +58,7 @@ pub struct AppState {
     pub cross_chat: Arc<CrossChatService>,
     pub advanced_config: Arc<AdvancedConfigService>,
     pub mod_watchdog: Arc<ModWatchdogService>,
+    pub ipv6_relay: Arc<services::ipv6_relay::RelayManager>,
 }
 
 fn show_main_window_and_focus(app: &tauri::AppHandle) {
@@ -759,6 +760,8 @@ pub fn run(safe_mode: bool) -> tauri::Result<()> {
             commands::server::check_server_reachability,
             commands::server::get_public_ips,
             commands::server::get_local_ips,
+            commands::ipv6_relay::set_ipv6_relay,
+            commands::ipv6_relay::get_ipv6_relay_status,
             commands::server::get_server_logs,
             commands::server::import_server,
             commands::server::preview_import_settings,
@@ -1326,6 +1329,7 @@ pub(crate) fn start_critical_initialization(app_handle: tauri::AppHandle) {
                 ));
                 let advanced_config = Arc::new(AdvancedConfigService::new(ah_state.clone()));
                 let mod_watchdog = Arc::new(ModWatchdogService::new(ah_state.clone()));
+                let ipv6_relay = Arc::new(services::ipv6_relay::RelayManager::new());
 
                 app_handle.manage(AppState {
                     db: Mutex::new(db),
@@ -1343,6 +1347,7 @@ pub(crate) fn start_critical_initialization(app_handle: tauri::AppHandle) {
                     cross_chat,
                     advanced_config,
                     mod_watchdog,
+                    ipv6_relay,
                 });
 
                 app_handle.manage(RconState(rcon_service));
@@ -1451,6 +1456,16 @@ pub(crate) fn spawn_background_services(app_handle_root: tauri::AppHandle, safe_
                 guard.start_watchdog(app_handle_for_guardian);
             });
         }
+
+        // IPv6 → IPv4 relay reconciler: keeps relays running only while an
+        // enabled server is active.
+        let relay_app = app_handle_root.clone();
+        tauri::async_runtime::spawn(async move {
+            loop {
+                crate::services::ipv6_relay::reconcile_from_app(&relay_app).await;
+                tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+            }
+        });
     }
 
     // Spawn process recovery, sequential auto-start, and file watchers asynchronously.

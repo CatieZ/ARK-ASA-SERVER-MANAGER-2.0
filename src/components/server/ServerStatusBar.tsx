@@ -7,6 +7,7 @@ import { cn } from '../../utils/helpers';
 import { formatHostPort } from '../../utils/net';
 import StatusBadge from '../ui/StatusBadge';
 import { getEngineTheme } from '../../utils/gameTheme';
+import toast from 'react-hot-toast';
 
 interface ServerStatusBarProps {
     serverId: number;
@@ -30,6 +31,16 @@ interface VisibilityReport {
     readinessStage?: string;
 }
 
+interface RelayStatus {
+    enabled: boolean;
+    running: boolean;
+    serverActive: boolean;
+    targetIpv4: string;
+    udpPorts: number[];
+    tcpPorts: number[];
+    error?: string | null;
+}
+
 export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serverType }) => {
     const { t } = useTranslation();
     const tokens = getEngineTheme(serverType);
@@ -37,6 +48,8 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [copiedType, setCopiedType] = useState<'lan' | 'lan6' | 'wan' | 'wan6' | null>(null);
+    const [relayStatus, setRelayStatus] = useState<RelayStatus | null>(null);
+    const [relayBusy, setRelayBusy] = useState(false);
     const [showGuide, setShowGuide] = useState(false);
     const inFlightRef = useRef(false);
     const mountedRef = useRef(true);
@@ -64,19 +77,31 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
         }
     }, [serverId, serverType]);
 
+    const fetchRelayStatus = useCallback(async () => {
+        try {
+            const status = await invoke<RelayStatus>('get_ipv6_relay_status', { serverId, serverType });
+            if (!mountedRef.current) return;
+            setRelayStatus(status);
+        } catch {
+            // Relay status is best-effort; ignore transient failures.
+        }
+    }, [serverId, serverType]);
+
     useEffect(() => {
         mountedRef.current = true;
         fetchStatus();
+        fetchRelayStatus();
         const interval = setInterval(() => {
             if (document.visibilityState === 'visible') {
                 fetchStatus();
+                fetchRelayStatus();
             }
         }, 10000);
         return () => {
             mountedRef.current = false;
             clearInterval(interval);
         };
-    }, [fetchStatus]);
+    }, [fetchStatus, fetchRelayStatus]);
 
     useTauriEvent<{ server_id: number; status: string; is_ase?: boolean; server_type?: string }>(
         'server-status-change',
@@ -96,6 +121,27 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             setTimeout(() => setCopiedType(null), 2000);
         } catch (err) {
             console.error('Failed to copy to clipboard:', err);
+        }
+    };
+
+    const toggleRelay = async () => {
+        if (relayBusy) return;
+        const next = !(relayStatus?.enabled ?? false);
+        setRelayBusy(true);
+        try {
+            const status = await invoke<RelayStatus>('set_ipv6_relay', { serverId, serverType, enabled: next });
+            setRelayStatus(status);
+            if (next && !status.running) {
+                toast.success(t('serverManager.statusBar.relayEnabledWait', 'IPv6 relay enabled — it starts automatically when the server is running'));
+            } else if (next) {
+                toast.success(t('serverManager.statusBar.relayEnabled', 'IPv6 relay is now running'));
+            } else {
+                toast.success(t('serverManager.statusBar.relayDisabled', 'IPv6 relay disabled'));
+            }
+        } catch (err) {
+            toast.error(String(err));
+        } finally {
+            setRelayBusy(false);
         }
     };
 
@@ -252,6 +298,46 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                     >
                         <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
                         <span>{showGuide ? t('serverManager.statusBar.hideTroubleshoot', 'Hide guide') : t('serverManager.statusBar.troubleshoot', 'Troubleshoot')}</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={toggleRelay}
+                        disabled={relayBusy || !report}
+                        className={cn(
+                            'flex items-center gap-1.5 px-3 h-8 rounded-[8px] border text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+                            relayStatus?.enabled
+                                ? cn(tokens.accentSoftBg, tokens.accentBorder, tokens.accentText)
+                                : 'bg-[var(--bg-deep)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        )}
+                        title={
+                            relayStatus?.running
+                                ? t('serverManager.statusBar.relayRunningHint', {
+                                    defaultValue: 'IPv6 relay active → {{target}} (UDP {{udp}}; TCP {{tcp}}). Forwarded from [::]:same ports.',
+                                    target: relayStatus.targetIpv4,
+                                    udp: relayStatus.udpPorts.join('/'),
+                                    tcp: relayStatus.tcpPorts.join('/'),
+                                })
+                                : relayStatus?.enabled
+                                    ? t('serverManager.statusBar.relayEnabledHint', 'IPv6 relay enabled — starts automatically when the server is running')
+                                    : t('serverManager.statusBar.relayHint', 'Forward IPv6 traffic on the server ports to the local IPv4 ARK server')
+                        }
+                    >
+                        <Globe className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        <span>{t('serverManager.statusBar.relayLabel', 'IPv6 Relay')}</span>
+                        <span
+                            className={cn(
+                                'w-1.5 h-1.5 rounded-full',
+                                relayStatus?.running
+                                    ? 'bg-emerald-500'
+                                    : relayStatus?.enabled
+                                        ? 'bg-amber-500'
+                                        : 'bg-[var(--border-hover)]'
+                            )}
+                        />
+                        <span className="font-mono">
+                            {relayStatus?.running ? 'ON' : relayStatus?.enabled ? 'WAIT' : 'OFF'}
+                        </span>
                     </button>
 
                     {report && (currentStatus === 'online' || currentStatus === 'starting') && (

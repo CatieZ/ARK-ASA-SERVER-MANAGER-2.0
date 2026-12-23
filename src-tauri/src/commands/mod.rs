@@ -14,6 +14,7 @@ pub mod discord_panel;
 pub mod file_manager;
 pub mod firewall;
 pub mod import;
+pub mod ipv6_relay;
 pub mod mods;
 pub mod notifications;
 pub mod player;

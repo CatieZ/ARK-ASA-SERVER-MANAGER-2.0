@@ -142,6 +142,7 @@ dependencies = [
  "sevenz-rust",
  "sha2 0.11.0",
  "simplelog",
+ "socket2",
  "sysinfo",
  "tar",
  "tauri",
