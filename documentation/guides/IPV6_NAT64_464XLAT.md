@@ -51,6 +51,31 @@
   - 路由器/CPE 本身提供 464XLAT。
 - 使用 CLAT 时，服务器端完全无感，玩家在 ARK 里正常填 `IPv4:7777` 即可。
 
+## ARK 客户端本身能“支持 IPv6”吗？
+
+- ARK 客户端（ASA / ASE）没有公开的 IPv6 开关，网络层由闭源客户端 + Steam/EOS SDK 决定。**无法通过启动参数、INI 或 Mod 让客户端原生使用 IPv6**；修改客户端二进制也不可行（违反 EULA/反作弊，且没有源码）。
+- 如果你想知道当前客户端版本是否能连 IPv6 目标地址，可以做一个简单测试：服务器先有一个 IPv6 可达入口（例如主分支的 IPv6 Relay，或你自己在 IPv4 服务器前做的 IPv6→IPv4 转发），然后在游戏控制台执行：
+  - `open [2001:db8::1]:7777`（如果服务器端口不是 7777 就替换端口）
+  - 能进入服务器 → 客户端支持 IPv6 目标地址，主分支的方案就够用；
+  - 提示地址无效/连接失败 → 客户端网络栈只走 IPv4，需要让客户端网络提供 CLAT。
+- **注意**：只开 NAT64 + DNS64 不等于 ARK 客户端支持 IPv6。NAT64/DNS64 主要服务“会按域名自己发起 IPv6 连接”的应用；ARK 客户端内部按 IPv4 套接字/IPv4 地址工作，最可靠的方式是给客户端提供 **464XLAT / CLAT** 的本地 IPv4。
+- 一旦客户端拿到 CLAT 提供的本地 IPv4，ARK 的服务器列表、EOS/Steam 匹配、控制台直连都会像正常 IPv4 网络一样工作；服务器保持 IPv4，不需要任何修改。
+
+### 示例：给局域网提供 464XLAT（Linux / OpenWrt 路由器）
+
+适用场景：路由器的 WAN 是 IPv6-only，但能使用运营商的 NAT64 + DNS64；局域网内的 Windows/主机需要“本地 IPv4”来运行 ARK。
+
+1. 路由器开启 IPv6 转发：`sysctl -w net.ipv6.conf.all.forwarding=1`。
+2. 在路由器上安装并运行 CLAT（OpenWrt 的 `464xlat` 包 / 发行版对应的 `clatd`），在 WAN 接口上启动；系统会创建一个 CLAT 接口并得到一个本地 IPv4 地址（常见为 `192.0.0.2`），同时建立默认 IPv4 路由。
+3. 给 LAN 分配私有 IPv4 网段（例如 `192.168.50.0/24`），并通过 CLAT 做 SNAT（接口名以实际为准）：
+   ```bash
+   # 路由器上给 LAN 的 IPv4 提供 NAT 出口（把 clat0 换成实际 CLAT 接口名）
+   iptables -t nat -A POSTROUTING -s 192.168.50.0/24 -o clat0 -j MASQUERADE
+   ```
+4. LAN 客户端通过 DHCP 拿到 `192.168.50.x` 地址和默认网关；DNS 指向 DNS64（或由路由器转发到 DNS64）。
+5. 验证：在 Windows/主机上 `curl -4 ifconfig.me`（或浏览器打开 IPv4 网站）能成功；然后 ARK 里正常填服务器的 IPv4 地址即可。
+6. Windows 10/11 的以太网/Wi-Fi 没有内置 CLAT，所以需要上面的路由器/CPE，或者一台 Linux/WSL 网关；手机热点/4G/5G CPE 通常已经自带 464XLAT。
+
 ## 自建 NAT64 / DNS64 网关（局域网或 IPv6-only 网络）
 
 如果玩家侧没有运营商提供的 NAT64/DNS64，可以在局域网里用一台 **Linux 双栈网关**（有公网 IPv4 + 可路由的 IPv6 前缀）提供：
