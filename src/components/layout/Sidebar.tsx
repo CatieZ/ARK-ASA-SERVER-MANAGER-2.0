@@ -512,6 +512,12 @@ export default function Sidebar() {
                 {isASE ? 'ASE Manager' : 'ASA Manager'}
               </span>
             </div>
+
+            <div className="pt-2 border-t border-[var(--border)] flex items-center justify-center">
+              <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--bg-deep)] px-2 py-0.5 text-[10px] font-medium tracking-wide text-[var(--text-secondary)] select-none">
+                {t('sidebar.translatorBadge', '无欲老道汉化')}
+              </span>
+            </div>
           </div>
         )}
       </div>

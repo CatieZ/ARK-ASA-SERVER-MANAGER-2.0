@@ -226,7 +226,8 @@
     "chatTranslator": "聊天翻译",
     "clearSearch": "清除搜索",
     "showEvolved": "显示进化 (ASE)",
-    "discordControl": "Discord控制"
+    "discordControl": "Discord控制",
+    "translatorBadge": "无欲老道汉化"
   },
   "welcome": {
     "title": "ASA 服务器管理器",
@@ -4509,7 +4510,8 @@
       "description": "本分支基于 Sanjay 的 ARK ASA Server Manager 2.0 修改，按 MIT 许可分发。",
       "copyright": "原始版权 © 2024 Sanjay",
       "upstream": "上游项目（GitHub）",
-      "show": "查看 MIT 许可证"
+      "show": "查看 MIT 许可证",
+      "translator": "简体中文汉化：无欲老道"
     }
   },
   "firewallConfig": {

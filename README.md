@@ -26,7 +26,7 @@ Fork additions:
 - Dual-stack IPv6 detection and IPv6-aware server management
 - IPv6 → IPv4 relay (`main` branch)
 - Player-side NAT64 / 464XLAT guide (`ipv6-nat64-client` branch)
-- Complete Simplified Chinese localization
+- Complete Simplified Chinese localization — **无欲老道汉化**
 
 ---
 
