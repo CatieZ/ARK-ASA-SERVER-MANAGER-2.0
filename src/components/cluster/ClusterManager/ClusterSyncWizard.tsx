@@ -9,6 +9,8 @@ import type {
     ClusterSyncPreview,
     ClusterSyncServerResult,
 } from './types/cluster';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 const SYNC_SECTIONS = [
     { id: 'difficulty', label: 'Difficulty' },
@@ -59,11 +61,11 @@ export function ClusterSyncWizard({
     const handlePreview = async () => {
         const cleanTargets = targetIds.filter((id) => id !== effectiveSourceId);
         if (!effectiveSourceId || cleanTargets.length === 0) {
-            toast.error('Select a source server and at least one target server.');
+            toast.error(__i18nText("Select a source server and at least one target server."));
             return;
         }
         if (sections.length === 0) {
-            toast.error('Select at least one section to synchronize.');
+            toast.error(__i18nText("Select at least one section to synchronize."));
             return;
         }
         setLoading(true);
@@ -115,8 +117,8 @@ export function ClusterSyncWizard({
                             <ArrowLeftRight className="w-4 h-4" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Sync Settings & Mods</h3>
-                            <p className="text-xs text-[var(--text-secondary)]">Unique server names, maps, ports, passwords, and directories are always preserved</p>
+                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Sync Settings & Mods")}</h3>
+                            <p className="text-xs text-[var(--text-secondary)]">{__i18nText("Unique server names, maps, ports, passwords, and directories are always preserved")}</p>
                         </div>
                     </div>
                     <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer">
@@ -127,13 +129,12 @@ export function ClusterSyncWizard({
                 <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 custom-scrollbar text-xs">
                     {nodes.length < 2 ? (
                         <div className="py-10 text-center text-[var(--text-muted)]">
-                            Add at least 2 servers to this cluster to synchronize settings.
-                        </div>
+                            {__i18nText("Add at least 2 servers to this cluster to synchronize settings.")}</div>
                     ) : (
                         <>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-[var(--text-secondary)] font-medium block">Source Server</label>
+                                    <label className="text-[var(--text-secondary)] font-medium block">{__i18nText("Source Server")}</label>
                                     <select
                                         value={effectiveSourceId}
                                         onChange={(e) => {
@@ -153,7 +154,7 @@ export function ClusterSyncWizard({
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[var(--text-secondary)] font-medium block">Target Servers</label>
+                                    <label className="text-[var(--text-secondary)] font-medium block">{__i18nText("Target Servers")}</label>
                                     <div className="flex flex-wrap gap-1.5">
                                         {availableTargets.map((n) => {
                                             const checked = targetIds.includes(n.serverId);
@@ -178,7 +179,7 @@ export function ClusterSyncWizard({
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[var(--text-secondary)] font-medium block">Sections to Synchronize</label>
+                                <label className="text-[var(--text-secondary)] font-medium block">{__i18nText("Sections to Synchronize")}</label>
                                 <div className="flex flex-wrap gap-1.5">
                                     {SYNC_SECTIONS.map((sec) => {
                                         const checked = sections.includes(sec.id);
@@ -203,12 +204,12 @@ export function ClusterSyncWizard({
 
                             <div className="flex items-center gap-2 p-3 rounded-lg bg-emerald-500/8 border border-emerald-500/25 text-emerald-300">
                                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                                <span>Passwords are redacted and never synced. Timestamped `.bak` backups are created before writing any target file.</span>
+                                <span>{__i18nText("Passwords are redacted and never synced. Timestamped `.bak` backups are created before writing any target file.")}</span>
                             </div>
 
                             {preview && (
                                 <div className="space-y-3">
-                                    <h4 className="font-semibold text-[var(--text-primary)]">Before & After Preview</h4>
+                                    <h4 className="font-semibold text-[var(--text-primary)]">{__i18nText("Before & After Preview")}</h4>
                                     {preview.targets.map((tgt) => (
                                         <div key={tgt.serverId} className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] overflow-hidden">
                                             <div className="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between">
@@ -216,7 +217,7 @@ export function ClusterSyncWizard({
                                                 <span className="font-mono text-[var(--text-muted)]">{tgt.diffs.length} INI change(s){tgt.modChanges ? ' + mod list update' : ''}</span>
                                             </div>
                                             {tgt.diffs.length === 0 && !tgt.modChanges ? (
-                                                <div className="px-3 py-2.5 text-[var(--text-muted)]">Already in sync.</div>
+                                                <div className="px-3 py-2.5 text-[var(--text-muted)]">{__i18nText("Already in sync.")}</div>
                                             ) : (
                                                 <div className="max-h-40 overflow-y-auto divide-y divide-[var(--border)] font-mono text-[11px] custom-scrollbar">
                                                     {tgt.diffs.slice(0, 60).map((d, i) => (
@@ -242,7 +243,7 @@ export function ClusterSyncWizard({
 
                             {results && (
                                 <div className="space-y-1.5">
-                                    <h4 className="font-semibold text-[var(--text-primary)]">Sync Report</h4>
+                                    <h4 className="font-semibold text-[var(--text-primary)]">{__i18nText("Sync Report")}</h4>
                                     {results.map((r) => (
                                         <div key={r.serverId} className={cn('px-3 py-2 rounded-lg border flex items-center justify-between', r.success ? 'border-emerald-500/25 bg-emerald-500/8 text-emerald-300' : 'border-rose-500/25 bg-rose-500/8 text-rose-300')}>
                                             <span className="flex items-center gap-2">
@@ -260,16 +261,13 @@ export function ClusterSyncWizard({
 
                 <div className="shrink-0 flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg-deep)]">
                     <button type="button" onClick={onClose} className="h-8 px-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-secondary)] cursor-pointer">
-                        Close
-                    </button>
+                        {__i18nText("Close")}</button>
                     <button type="button" onClick={handlePreview} disabled={loading || nodes.length < 2} className="h-8 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs text-sky-300 font-medium cursor-pointer disabled:opacity-45">
                         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1" /> : null}
-                        Preview Changes
-                    </button>
+                        {__i18nText("Preview Changes")}</button>
                     {preview && (
                         <button type="button" onClick={handleApply} disabled={loading} className="h-8 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold cursor-pointer disabled:opacity-45">
-                            Apply Sync
-                        </button>
+                            {__i18nText("Apply Sync")}</button>
                     )}
                 </div>
             </div>

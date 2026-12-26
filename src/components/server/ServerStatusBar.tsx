@@ -8,6 +8,8 @@ import { formatHostPort } from '../../utils/net';
 import StatusBadge from '../ui/StatusBadge';
 import { getEngineTheme } from '../../utils/gameTheme';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ServerStatusBarProps {
     serverId: number;
@@ -67,7 +69,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             setError(null);
         } catch (err: any) {
             if (!mountedRef.current) return;
-            console.error('Failed to query visibility status:', err);
+            console.error(__i18nText("Failed to query visibility status:"), err);
             setError(String(err));
         } finally {
             inFlightRef.current = false;
@@ -120,7 +122,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             setCopiedType(type);
             setTimeout(() => setCopiedType(null), 2000);
         } catch (err) {
-            console.error('Failed to copy to clipboard:', err);
+            console.error(__i18nText("Failed to copy to clipboard:"), err);
         }
     };
 

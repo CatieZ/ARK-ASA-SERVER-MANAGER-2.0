@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useAseConfigStore } from '../../stores/aseConfigStore';
 import { Save, RotateCcw, FileText, Loader2, Info } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface RawIniEditorProps {
   serverId: number | null;
@@ -27,7 +29,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
 
   const handleFileChange = (filename: string) => {
     if (isDirty) {
-      if (!confirm('You have unsaved changes. Switch file anyway?')) {
+      if (!confirm(__i18nText("You have unsaved changes. Switch file anyway?"))) {
         return;
       }
     }
@@ -48,7 +50,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
     if (!serverId) return;
     try {
       await loadIni(serverId, activeFile);
-      toast.success('Configuration reloaded from server');
+      toast.success(__i18nText("Configuration reloaded from server"));
     } catch (e) {
       toast.error(`Failed to reload INI: ${e}`);
     }
@@ -58,7 +60,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)]">
         <FileText className="w-10 h-10 mb-3" strokeWidth={1.5} />
-        <p className="text-xs">Select a server to edit configurations</p>
+        <p className="text-xs">{__i18nText("Select a server to edit configurations")}</p>
       </div>
     );
   }
@@ -92,7 +94,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
             className="h-9 px-3 text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] hover:border-[var(--border-hover)] rounded-[8px] text-xs font-medium transition-colors duration-150 ease-unslop flex items-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Reload</span>
+            <span>{__i18nText("Reload")}</span>
           </button>
           <button
             type="button"
@@ -101,7 +103,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
             className="h-9 px-3.5 bg-[var(--game-accent)] hover:opacity-90 disabled:opacity-40 text-zinc-950 rounded-[8px] text-xs font-medium flex items-center gap-2 transition-opacity duration-150 ease-unslop cursor-pointer disabled:cursor-not-allowed"
           >
             <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Save INI</span>
+            <span>{__i18nText("Save INI")}</span>
           </button>
         </div>
       </div>
@@ -111,7 +113,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
         {isLoading ? (
           <div className="absolute inset-0 bg-[var(--bg-deep)]/90 flex flex-col items-center justify-center text-[var(--text-secondary)] z-10">
             <Loader2 className="w-6 h-6 animate-spin text-[var(--game-accent-ink)] mb-2" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Loading raw configuration</span>
+            <span className="text-xs font-medium">{__i18nText("Loading raw configuration")}</span>
           </div>
         ) : null}
 
@@ -120,7 +122,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
           onChange={(e) => setRawData(e.target.value)}
           spellCheck={false}
           className="w-full flex-1 p-4 bg-transparent text-[var(--text-primary)] font-mono text-xs leading-relaxed resize-none focus:outline-none custom-scrollbar overflow-y-auto placeholder:text-[var(--text-muted)]"
-          placeholder="; Add configuration lines here"
+          placeholder={__i18nText("; Add configuration lines here")}
         />
       </div>
 
@@ -129,7 +131,7 @@ export default function RawIniEditor({ serverId }: RawIniEditorProps) {
         <Info className="w-3.5 h-3.5 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
         <span>
           Direct edits override visual controls. Match standard INI syntax:{' '}
-          <code className="font-mono text-[var(--text-secondary)]">[SectionName]</code> followed by{' '}
+          <code className="font-mono text-[var(--text-secondary)]">[SectionName]</code> {' '}{__i18nText("followed by")}{' '}
           <code className="font-mono text-[var(--text-secondary)]">Key=Value</code>
         </span>
       </div>

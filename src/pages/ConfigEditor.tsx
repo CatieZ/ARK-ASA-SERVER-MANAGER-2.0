@@ -89,6 +89,8 @@ import mapReverence from '../assets/maps/reverence.png';
 import mapTheVolcano from '../assets/maps/the_volcano.png';
 import mapNyrandil from '../assets/maps/nyrandil.png';
 import mapBjarnheim from '../assets/maps/bjarnheim.png';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
     server: ServerIcon,
@@ -1988,7 +1990,7 @@ export default function ConfigEditor() {
                 if (isMounted) setInstalledMods(mods || []);
             })
             .catch(err => {
-                console.error('Failed to load installed mods in ConfigEditor:', err);
+                console.error(__i18nText("Failed to load installed mods in ConfigEditor:"), err);
                 if (isMounted) setInstalledMods([]);
             });
         return () => { isMounted = false; };
@@ -2254,7 +2256,7 @@ export default function ConfigEditor() {
             const mods = await getInstalledMods(selectedServerId);
             setInstalledMods(mods || []);
         } catch (err) {
-            console.error('Failed to refresh installed mods in ConfigEditor:', err);
+            console.error(__i18nText("Failed to refresh installed mods in ConfigEditor:"), err);
         }
     }, [selectedServerId]);
 

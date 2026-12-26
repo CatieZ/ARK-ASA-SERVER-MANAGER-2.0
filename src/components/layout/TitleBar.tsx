@@ -17,6 +17,8 @@ import {
   getServerStatusDisplayLabel,
   summarizeServerStatuses,
 } from '../../utils/serverStatus';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 function LiveClock() {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -105,7 +107,7 @@ export default function TitleBar() {
       try {
         setIsMaximized(await appWindow.isMaximized());
       } catch (err) {
-        console.error('Failed to get window maximize status:', err);
+        console.error(__i18nText("Failed to get window maximize status:"), err);
       }
     };
 
@@ -119,7 +121,7 @@ export default function TitleBar() {
     }).then((unsub) => {
       if (isMounted) unlistenResizeFn = unsub;
       else unsub();
-    }).catch(err => console.error('Error listening to resize:', err));
+    }).catch(err => console.error(__i18nText("Error listening to resize:"), err));
 
     return () => {
       isMounted = false;
@@ -135,7 +137,7 @@ export default function TitleBar() {
     try {
       if (appWindow) await appWindow.minimize();
     } catch (err) {
-      console.error('Failed to minimize window:', err);
+      console.error(__i18nText("Failed to minimize window:"), err);
     }
   }, [appWindow]);
 
@@ -152,11 +154,11 @@ export default function TitleBar() {
         }
       }
     } catch (err) {
-      console.error('Failed to toggle window maximize:', err);
+      console.error(__i18nText("Failed to toggle window maximize:"), err);
       try {
         if (appWindow) await appWindow.toggleMaximize();
       } catch (fallbackErr) {
-        console.error('Fallback toggleMaximize failed:', fallbackErr);
+        console.error(__i18nText("Fallback toggleMaximize failed:"), fallbackErr);
       }
     }
   }, [appWindow]);
@@ -182,7 +184,7 @@ export default function TitleBar() {
         try {
           await exit(0);
         } catch (e) {
-          console.error('Failed to exit app:', e);
+          console.error(__i18nText("Failed to exit app:"), e);
         }
       } else {
         event.preventDefault();
@@ -191,7 +193,7 @@ export default function TitleBar() {
     }).then((unsub) => {
       if (isMounted) unlistenCloseFn = unsub;
       else unsub();
-    }).catch(err => console.error('Error listening to close request:', err));
+    }).catch(err => console.error(__i18nText("Error listening to close request:"), err));
 
     return () => {
       isMounted = false;
@@ -230,14 +232,13 @@ export default function TitleBar() {
         <div className="flex items-center justify-center w-7 h-7 rounded-[6px] bg-[var(--surface)] border border-[var(--border)] p-1">
           <img
             src={isASE ? aseLogo : asaLogo}
-            alt="ARK Server Manager"
+            alt={__i18nText("ARK Server Manager")}
             className="w-full h-full object-contain"
           />
         </div>
 
         <span className="text-sm font-medium text-[var(--text-primary)]">
-          ARK Server Manager
-        </span>
+          {__i18nText("ARK Server Manager")}</span>
 
         <div className="flex items-center gap-1.5 pointer-events-auto">
           <span

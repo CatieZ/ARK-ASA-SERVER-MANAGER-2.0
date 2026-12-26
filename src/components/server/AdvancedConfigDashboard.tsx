@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { NumberInput } from '../ui/NumberInput';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface EventProfile {
     id?: number;
@@ -98,7 +100,7 @@ export default function AdvancedConfigDashboard({ serverId }: AdvancedConfigDash
             const policy: TransferPolicy | null = await invoke('get_transfer_policy', { serverId });
             setTransferPolicy(policy || { server_id: serverId, item_whitelist: '', dino_whitelist: '', max_quantity: 100, enabled: false });
         } catch (error) {
-            console.error("Failed to load advanced config:", error);
+            console.error(__i18nText("Failed to load advanced config:"), error);
             toast.error(t('advancedConfig.toasts.loadFailed', 'Failed to load configuration'));
         } finally { setIsLoading(false); }
     };
@@ -112,7 +114,7 @@ export default function AdvancedConfigDashboard({ serverId }: AdvancedConfigDash
             await invoke('save_transfer_policy', { policy: transferPolicy });
             toast.success(t('advancedConfig.toasts.policySaved', 'Transfer policy saved'));
         } catch (error) {
-            console.error("Failed to save policy:", error);
+            console.error(__i18nText("Failed to save policy:"), error);
             toast.error(t('advancedConfig.toasts.policySaveFailed', 'Failed to save policy'));
         } finally { setIsSaving(false); }
     };
@@ -128,7 +130,7 @@ export default function AdvancedConfigDashboard({ serverId }: AdvancedConfigDash
             setProfiles(profs);
             toast.success(t('advancedConfig.toasts.profileSaved', 'Profile saved'));
         } catch (error) {
-            console.error('Failed to save profile:', error);
+            console.error(__i18nText("Failed to save profile:"), error);
             toast.error(t('advancedConfig.toasts.profileSaveFailed', 'Failed to save profile'));
         } finally { setIsSaving(false); }
     };
@@ -150,7 +152,7 @@ export default function AdvancedConfigDashboard({ serverId }: AdvancedConfigDash
             toast.success(enable ? t('advancedConfig.toasts.eventActivated', 'Event mode activated') : t('advancedConfig.toasts.eventDeactivated', 'Event mode deactivated'));
             loadData();
         } catch (error) {
-            console.error('Failed to toggle event mode:', error);
+            console.error(__i18nText("Failed to toggle event mode:"), error);
             toast.error(t('advancedConfig.toasts.eventToggleFailed', 'Failed to toggle event mode'));
         } finally { setIsLoading(false); }
     };

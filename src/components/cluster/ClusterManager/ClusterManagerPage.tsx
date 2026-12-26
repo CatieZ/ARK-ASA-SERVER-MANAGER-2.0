@@ -72,6 +72,8 @@ import { ClusterHealthPanel } from './ClusterHealthPanel';
 import { ClusterSyncWizard } from './ClusterSyncWizard';
 import { ClusterBackupDialog } from './ClusterBackupDialog';
 import { RollingRestartDialog } from './RollingRestartDialog';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 export function ClusterManagerPage({
     engine,
@@ -623,7 +625,7 @@ export function ClusterManagerPage({
         if (!broadcastMsg.trim() || !selectedCluster) return;
         const targetIds = nodes.filter((n) => n.visualStatus !== 'offline').map((n) => (isAse ? -n.serverId : n.serverId));
         if (targetIds.length === 0) {
-            toast.error('No active servers to broadcast to.');
+            toast.error(__i18nText("No active servers to broadcast to."));
             return;
         }
         try {
@@ -642,7 +644,7 @@ export function ClusterManagerPage({
 
     const handleCreateClusterSubmit = async () => {
         if (!newClusterName.trim()) {
-            toast.error('Cluster name is required.');
+            toast.error(__i18nText("Cluster name is required."));
             return;
         }
         try {
@@ -661,7 +663,7 @@ export function ClusterManagerPage({
                     true
                 );
             }
-            toast.success('Cluster created.');
+            toast.success(__i18nText("Cluster created."));
             setShowCreateModal(false);
             setNewClusterName('');
             setNewClusterPath('');
@@ -679,7 +681,7 @@ export function ClusterManagerPage({
         try {
             if (isAse) await deleteAseCluster(selectedCluster.id);
             else await deleteCluster(selectedCluster.id);
-            toast.success('Cluster deleted.');
+            toast.success(__i18nText("Cluster deleted."));
             setShowDeleteConfirm(false);
             clearSelection();
             onRefreshClusters();
@@ -693,7 +695,7 @@ export function ClusterManagerPage({
         try {
             if (isAse) await addServerToAseCluster(selectedCluster.id, serverId);
             else await addServerToCluster(selectedCluster.id, serverId);
-            toast.success('Server linked to cluster.');
+            toast.success(__i18nText("Server linked to cluster."));
             setShowAddServerModal(false);
             onRefreshClusters();
             onRefreshServers();
@@ -707,7 +709,7 @@ export function ClusterManagerPage({
         try {
             if (isAse) await removeServerFromAseCluster(selectedCluster.id, serverId);
             else await removeServerFromCluster(selectedCluster.id, serverId);
-            toast.success('Server removed from cluster.');
+            toast.success(__i18nText("Server removed from cluster."));
             clearSelection();
             onRefreshClusters();
             onRefreshServers();
@@ -723,7 +725,7 @@ export function ClusterManagerPage({
         try {
             if (isAse) await updateAseCluster(selectedCluster.id, undefined, picked);
             else await updateCluster(selectedCluster.id, undefined, picked, undefined, false);
-            toast.success('Cluster directory updated.');
+            toast.success(__i18nText("Cluster directory updated."));
             onRefreshClusters();
         } catch (err) {
             toast.error(String(err));
@@ -804,11 +806,9 @@ export function ClusterManagerPage({
                         <Network className="w-12 h-12 text-[var(--text-muted)]" strokeWidth={1.3} />
                         <div>
                             <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                                No {engine} clusters yet
-                            </h3>
+                                No {engine} {' '}{__i18nText("clusters yet")}</h3>
                             <p className="text-xs text-[var(--text-secondary)] mt-1">
-                                Create a cluster to visualize map topology, health checks, backups, and rolling restarts.
-                            </p>
+                                {__i18nText("Create a cluster to visualize map topology, health checks, backups, and rolling restarts.")}</p>
                         </div>
                         <button
                             type="button"
@@ -816,7 +816,7 @@ export function ClusterManagerPage({
                             className={cn('inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-medium cursor-pointer', theme.primaryButton)}
                         >
                             <Plus className="w-4 h-4" />
-                            <span>Create Cluster</span>
+                            <span>{__i18nText("Create Cluster")}</span>
                         </button>
                     </div>
                 ) : (
@@ -916,7 +916,7 @@ export function ClusterManagerPage({
                 <div className="shrink-0 flex flex-wrap items-center gap-2.5 px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface)] text-xs">
                     <div className="flex items-center gap-2 text-[var(--text-secondary)] shrink-0 font-medium">
                         <Folder className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.6} />
-                        <span>Cluster directory</span>
+                        <span>{__i18nText("Cluster directory")}</span>
                     </div>
                     <span className="hidden sm:block w-px h-4 bg-[var(--border)]" />
                     <div className="flex-1 min-w-[200px] flex items-center gap-2 h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)]">
@@ -927,7 +927,7 @@ export function ClusterManagerPage({
                             type="button"
                             onClick={() => handleCopy(clusterDirFlag, 'dir', 'Cluster flag')}
                             className="p-1 rounded hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
-                            title="Copy -ClusterDirOverride flag"
+                            title={__i18nText("Copy -ClusterDirOverride flag")}
                         >
                             {copiedKey === 'dir' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
@@ -938,7 +938,7 @@ export function ClusterManagerPage({
                         className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] border border-[var(--border-hover)] text-[var(--text-primary)] font-medium cursor-pointer shrink-0"
                     >
                         <FolderOpen className="w-3.5 h-3.5" strokeWidth={1.6} />
-                        <span>Browse</span>
+                        <span>{__i18nText("Browse")}</span>
                     </button>
                 </div>
             )}
@@ -955,18 +955,18 @@ export function ClusterManagerPage({
                     <div className="fixed inset-0 z-[99999] bg-black/65 flex items-center justify-center p-4" onClick={() => setShowCreateModal(false)}>
                         <div className="w-full max-w-2xl rounded-2xl bg-[var(--surface)] border border-[var(--border-hover)] p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
                             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                                <h3 className="text-sm font-semibold text-[var(--text-primary)]">Create {engine} Cluster</h3>
+                                <h3 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Create")}{' '}{engine} {' '}{__i18nText("Cluster")}</h3>
                                 <button type="button" onClick={() => setShowCreateModal(false)} className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><X className="w-4 h-4" /></button>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                                 <label className="space-y-1 block">
-                                    <span className="text-[var(--text-secondary)]">Cluster Name</span>
-                                    <input type="text" value={newClusterName} onChange={(e) => { setNewClusterName(e.target.value); if (!newClusterIdStr) setNewClusterIdStr(e.target.value.replace(/\s+/g, '_')); }} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)]" placeholder="The Enclosure" />
+                                    <span className="text-[var(--text-secondary)]">{__i18nText("Cluster Name")}</span>
+                                    <input type="text" value={newClusterName} onChange={(e) => { setNewClusterName(e.target.value); if (!newClusterIdStr) setNewClusterIdStr(e.target.value.replace(/\s+/g, '_')); }} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)]" placeholder={__i18nText("The Enclosure")} />
                                 </label>
                                 {!isAse && (
                                     <label className="space-y-1 block">
                                         <span className="text-[var(--text-secondary)]">Cluster ID (-clusterid)</span>
-                                        <input type="text" value={newClusterIdStr} onChange={(e) => setNewClusterIdStr(e.target.value)} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] font-mono text-[var(--text-primary)]" placeholder="The_Enclosure" />
+                                        <input type="text" value={newClusterIdStr} onChange={(e) => setNewClusterIdStr(e.target.value)} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] font-mono text-[var(--text-primary)]" placeholder={__i18nText("The_Enclosure")} />
                                     </label>
                                 )}
                             </div>
@@ -988,13 +988,13 @@ export function ClusterManagerPage({
                                             className={cn('inline-flex items-center gap-1 cursor-pointer', theme.accentText)}
                                         >
                                             {isScanning ? <Loader2 className="w-3 h-3 animate-spin" /> : <Search className="w-3 h-3" />}
-                                            <span>Auto-Detect</span>
+                                            <span>{__i18nText("Auto-Detect")}</span>
                                         </button>
                                     )}
                                 </div>
                                 <div className="flex gap-2">
                                     <input type="text" value={newClusterPath} onChange={(e) => setNewClusterPath(e.target.value)} className="flex-1 h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] font-mono text-[var(--text-primary)]" placeholder="D:\ARK Servers\Cluster Data" />
-                                    <button type="button" onClick={async () => { const p = await selectFolder('Select cluster folder'); if (p) setNewClusterPath(p); }} className="h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer">Browse</button>
+                                    <button type="button" onClick={async () => { const p = await selectFolder('Select cluster folder'); if (p) setNewClusterPath(p); }} className="h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer">{__i18nText("Browse")}</button>
                                 </div>
                                 {discoveredFolders.length > 0 && (
                                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1005,7 +1005,7 @@ export function ClusterManagerPage({
                                 )}
                             </div>
                             <div className="space-y-1.5 text-xs">
-                                <span className="text-[var(--text-secondary)] block">Link Servers</span>
+                                <span className="text-[var(--text-secondary)] block">{__i18nText("Link Servers")}</span>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto custom-scrollbar">
                                     {servers.map((srv) => {
                                         const active = newClusterServers.includes(srv.id);
@@ -1018,8 +1018,8 @@ export function ClusterManagerPage({
                                 </div>
                             </div>
                             <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
-                                <button type="button" onClick={() => setShowCreateModal(false)} className="h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-xs text-[var(--text-secondary)] cursor-pointer">Cancel</button>
-                                <button type="button" onClick={handleCreateClusterSubmit} className={cn('h-8 px-4 rounded-lg text-xs font-medium cursor-pointer', theme.primaryButton)}>Create Cluster</button>
+                                <button type="button" onClick={() => setShowCreateModal(false)} className="h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-xs text-[var(--text-secondary)] cursor-pointer">{__i18nText("Cancel")}</button>
+                                <button type="button" onClick={handleCreateClusterSubmit} className={cn('h-8 px-4 rounded-lg text-xs font-medium cursor-pointer', theme.primaryButton)}>{__i18nText("Create Cluster")}</button>
                             </div>
                         </div>
                     </div>,
@@ -1032,17 +1032,17 @@ export function ClusterManagerPage({
                     <div className="fixed inset-0 z-[99999] bg-black/65 flex items-center justify-center p-4" onClick={() => setShowAddServerModal(false)}>
                         <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border-hover)] p-5 space-y-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
                             <div className="flex items-center justify-between">
-                                <h3 className="text-sm font-semibold text-[var(--text-primary)]">Add Existing Server</h3>
+                                <h3 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Add Existing Server")}</h3>
                                 <button type="button" onClick={() => setShowAddServerModal(false)} className="p-1 text-[var(--text-muted)] cursor-pointer"><X className="w-4 h-4" /></button>
                             </div>
                             {availableServers.length === 0 ? (
-                                <p className="text-xs text-[var(--text-muted)] py-4 text-center">All servers are already linked to this cluster.</p>
+                                <p className="text-xs text-[var(--text-muted)] py-4 text-center">{__i18nText("All servers are already linked to this cluster.")}</p>
                             ) : (
                                 <div className="space-y-1.5 max-h-64 overflow-y-auto custom-scrollbar">
                                     {availableServers.map((s) => (
                                         <button key={s.id} type="button" onClick={() => handleAddServer(s.id)} className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs text-[var(--text-primary)] cursor-pointer">
                                             <span className="truncate">{s.name}</span>
-                                            <span className={theme.accentText}>+ Link</span>
+                                            <span className={theme.accentText}>{__i18nText("+ Link")}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -1067,8 +1067,8 @@ export function ClusterManagerPage({
                                 <div className="p-2.5 rounded-lg bg-amber-500/12 border border-amber-500/30 text-amber-300">{bulkConfirm.warning}</div>
                             )}
                             <div className="flex justify-end gap-2 pt-1">
-                                <button type="button" onClick={() => setBulkConfirm(null)} className="h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-secondary)] cursor-pointer">Cancel</button>
-                                <button type="button" onClick={executeBulkConfirmed} disabled={bulkConfirm.affected.length === 0} className="h-8 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold cursor-pointer disabled:opacity-45">Confirm</button>
+                                <button type="button" onClick={() => setBulkConfirm(null)} className="h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-secondary)] cursor-pointer">{__i18nText("Cancel")}</button>
+                                <button type="button" onClick={executeBulkConfirmed} disabled={bulkConfirm.affected.length === 0} className="h-8 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold cursor-pointer disabled:opacity-45">{__i18nText("Confirm")}</button>
                             </div>
                         </div>
                     </div>,
@@ -1082,12 +1082,12 @@ export function ClusterManagerPage({
                         <div className="w-full max-w-md rounded-2xl bg-[var(--surface)] border border-[var(--border-hover)] p-5 space-y-3 shadow-2xl text-xs" onClick={(e) => e.stopPropagation()}>
                             <div className="flex items-center gap-2 font-semibold text-sm text-[var(--text-primary)]">
                                 <Megaphone className="w-4 h-4 text-sky-400" />
-                                <span>Broadcast to Active Cluster Servers</span>
+                                <span>{__i18nText("Broadcast to Active Cluster Servers")}</span>
                             </div>
-                            <textarea value={broadcastMsg} onChange={(e) => setBroadcastMsg(e.target.value)} rows={3} placeholder="Server maintenance starts in 10 minutes..." className="w-full p-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-sky-500/50" />
+                            <textarea value={broadcastMsg} onChange={(e) => setBroadcastMsg(e.target.value)} rows={3} placeholder={__i18nText("Server maintenance starts in 10 minutes...")} className="w-full p-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-sky-500/50" />
                             <div className="flex justify-end gap-2">
-                                <button type="button" onClick={() => setShowBroadcastModal(false)} className="h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-secondary)] cursor-pointer">Cancel</button>
-                                <button type="button" onClick={handleBroadcastSend} className={cn('h-8 px-4 rounded-lg font-medium cursor-pointer', theme.primaryButton)}>Send</button>
+                                <button type="button" onClick={() => setShowBroadcastModal(false)} className="h-8 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-secondary)] cursor-pointer">{__i18nText("Cancel")}</button>
+                                <button type="button" onClick={handleBroadcastSend} className={cn('h-8 px-4 rounded-lg font-medium cursor-pointer', theme.primaryButton)}>{__i18nText("Send")}</button>
                             </div>
                         </div>
                     </div>,
@@ -1121,18 +1121,18 @@ export function ClusterManagerPage({
                             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
                                 <div className="flex items-center gap-2 font-semibold text-sm text-[var(--text-primary)]">
                                     <Globe className={cn('w-4 h-4', theme.accentText)} />
-                                    <span>Cross-Computer Cluster Setup Guide</span>
+                                    <span>{__i18nText("Cross-Computer Cluster Setup Guide")}</span>
                                 </div>
                                 <button type="button" onClick={() => setShowGuideModal(false)} className="p-1 text-[var(--text-muted)] cursor-pointer"><X className="w-4 h-4" /></button>
                             </div>
                             <ol className="space-y-2.5 text-[var(--text-secondary)] list-decimal pl-5 leading-relaxed">
                                 <li>Share a writable folder over LAN SMB (e.g., <code className="font-mono text-emerald-400">\\192.168.1.100\ARKClusterData</code>).</li>
-                                <li>Use the exact same <code className="font-mono text-sky-400">-clusterid=YourSharedID</code> on every machine.</li>
+                                <li>{__i18nText("Use the exact same")}{' '}<code className="font-mono text-sky-400">-clusterid=YourSharedID</code> {' '}{__i18nText("on every machine.")}</li>
                                 <li>Point each machine&apos;s cluster directory to the shared folder and ensure unique Game/Query/RCON ports per machine.</li>
-                                <li>Run <strong>Health Doctor</strong> after linking to verify permissions, INI overrides, transfer flags, and mods.</li>
+                                <li>{__i18nText("Run")}{' '}<strong>{__i18nText("Health Doctor")}</strong> {' '}{__i18nText("after linking to verify permissions, INI overrides, transfer flags, and mods.")}</li>
                             </ol>
                             <div className="flex justify-end">
-                                <button type="button" onClick={() => setShowGuideModal(false)} className={cn('h-8 px-4 rounded-lg text-xs font-medium cursor-pointer', theme.primaryButton)}>Got it</button>
+                                <button type="button" onClick={() => setShowGuideModal(false)} className={cn('h-8 px-4 rounded-lg text-xs font-medium cursor-pointer', theme.primaryButton)}>{__i18nText("Got it")}</button>
                             </div>
                         </div>
                     </div>,
@@ -1164,7 +1164,7 @@ export function ClusterManagerPage({
                 isOpen={showDeleteConfirm}
                 onClose={() => setShowDeleteConfirm(false)}
                 onConfirm={handleDeleteClusterConfirm}
-                title="Delete Cluster"
+                title={__i18nText("Delete Cluster")}
                 message={`Remove cluster "${selectedCluster?.name ?? ''}"? Server files and worlds will not be deleted.`}
                 confirmText="Delete"
                 variant="danger"

@@ -5,6 +5,8 @@ import { Cluster, Server } from '../../../types';
 import { updateAseCluster, addServerToAseCluster, removeServerFromAseCluster, selectFolder, validateClusterPath } from '../../../utils/tauri';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface EditClusterDialogProps {
     isOpen: boolean;
@@ -93,7 +95,7 @@ export default function ASEEditClusterDialog({
             onSaved();
             onClose();
         } catch (error) {
-            console.error('Failed to update cluster:', error);
+            console.error(__i18nText("Failed to update cluster:"), error);
             toast.error(t('clusterManager.updateFailed', { error: String(error) }));
         } finally {
             setIsSaving(false);
@@ -106,7 +108,7 @@ export default function ASEEditClusterDialog({
             toast.success(t('clusterManager.serverAdded'));
             onSaved();
         } catch (error) {
-            console.error('Failed to add server:', error);
+            console.error(__i18nText("Failed to add server:"), error);
             toast.error(t('clusterManager.serverAddFailed'));
         }
     };
@@ -118,7 +120,7 @@ export default function ASEEditClusterDialog({
             setConfirmRemoveServer(null);
             onSaved();
         } catch (error) {
-            console.error('Failed to remove server:', error);
+            console.error(__i18nText("Failed to remove server:"), error);
             toast.error(t('clusterManager.serverRemoveFailed'));
         }
     };

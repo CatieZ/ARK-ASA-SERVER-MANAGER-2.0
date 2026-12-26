@@ -5,6 +5,8 @@ import { Folder, Layers, FolderOpen, Filter } from 'lucide-react';
 import { useServerOrganizationStore } from '../../stores/serverOrganizationStore';
 import { getOrganizationSnapshot } from '../../utils/serverOrganization';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface Props {
   serversCount: number;
@@ -34,7 +36,7 @@ export default function ServerOrganizationBar({
         setFolders(snap.folders);
       }
     } catch (e) {
-      console.error('Failed to load organization bar snapshot:', e);
+      console.error(__i18nText("Failed to load organization bar snapshot:"), e);
     }
   };
 

@@ -15,6 +15,8 @@ import LaunchArgsEditor from '../../components/ui/LaunchArgsEditor';
 import PlatformSelector from '../../components/config/PlatformSelector';
 import { cn } from '../../utils/helpers';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface FlagDefinition {
   flag: string;
@@ -166,7 +168,7 @@ export default function AdvancedPage() {
             loadedServerIdRef.current = selectedServerId;
             toast.success(t('advanced.savedSuccess', 'Boot Launch Parameters saved successfully'));
         } catch (err) {
-            console.error('Failed to save boot launch parameters:', err);
+            console.error(__i18nText("Failed to save boot launch parameters:"), err);
             toast.error(t('advanced.saveFailed', { error: String(err), defaultValue: `Failed to save settings: ${err}` }));
         } finally {
             setIsLoading(false);
@@ -203,7 +205,7 @@ export default function AdvancedPage() {
             }
             await refreshServers();
         } catch (err) {
-            console.error('Failed to execute server:', err);
+            console.error(__i18nText("Failed to execute server:"), err);
             toast.error(t('advanced.executionFailed', { error: String(err), defaultValue: `Execution failed: ${err}` }), { id: 'execute-server-toast' });
         } finally {
             setIsExecuting(false);
@@ -347,7 +349,7 @@ export default function AdvancedPage() {
                     : t('advanced.eventModDisabled', { name: eventDef.label, id: eventDef.modId, defaultValue: `${eventDef.label} event mod (${eventDef.modId}) disabled` })
             );
         } catch (err) {
-            console.error('Failed to toggle ASA event mod:', err);
+            console.error(__i18nText("Failed to toggle ASA event mod:"), err);
             toast.error(t('advanced.eventModFailed', { error: String(err), defaultValue: `Failed to toggle event mod: ${err}` }));
         } finally {
             setTogglingEventId(null);
@@ -520,7 +522,7 @@ export default function AdvancedPage() {
                     {activeFlagCount > 0 && (
                         <div className={cn('px-3 py-1.5 border rounded-lg text-right shrink-0', theme.accentSoftBg, theme.accentBorder)}>
                             <span className={cn('text-xs font-medium block', theme.accentText)}>{t('advanced.activeSwitches', 'Active Switches')}</span>
-                            <span className="text-sm font-mono tabular-nums font-semibold text-[var(--text-primary)]">{activeFlagCount} Flags</span>
+                            <span className="text-sm font-mono tabular-nums font-semibold text-[var(--text-primary)]">{activeFlagCount} {' '}{__i18nText("Flags")}</span>
                         </div>
                     )}
                 </div>
@@ -566,7 +568,7 @@ export default function AdvancedPage() {
                         <div className="flex items-start gap-2.5 p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl">
                             <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                             <div className="text-xs">
-                                <p className="font-semibold text-amber-600 dark:text-amber-400">Conditional -mods= configuration detected</p>
+                                <p className="font-semibold text-amber-600 dark:text-amber-400">{__i18nText("Conditional -mods= configuration detected")}</p>
                                 <p className="text-[var(--text-secondary)] mt-0.5">
                                     <Trans
                                         i18nKey="advanced.modsNote"
@@ -1025,7 +1027,7 @@ export default function AdvancedPage() {
                                         <Leaf className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.5} />
                                         <span>{t('advanced.ultraEcoMode', 'Ultra Eco Mode')}</span>
                                     </h3>
-                                    <span className="text-[11px] font-mono tabular-nums bg-emerald-500/10 text-emerald-600 dark:text-[#4cc38a] px-1.5 py-0.5 rounded-[4px] border border-emerald-500/25">&lt;50MB RAM</span>
+                                    <span className="text-[11px] font-mono tabular-nums bg-emerald-500/10 text-emerald-600 dark:text-[#4cc38a] px-1.5 py-0.5 rounded-[4px] border border-emerald-500/25">{__i18nText("&lt;50MB RAM")}</span>
                                 </div>
                                 <p className="text-xs text-[var(--text-secondary)]">
                                     {t('advanced.ultraEcoModeDesc', 'Aggressively trims memory footprint when running idle in background.')}

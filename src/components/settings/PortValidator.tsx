@@ -6,6 +6,8 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../stores/gameStore';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface PortInfo {
     port: number;
@@ -40,7 +42,7 @@ export default function PortValidator() {
             setPublicIp(ips.ipv4 ?? null);
             setPublicIpv6(ips.ipv6 ?? null);
         } catch (err) {
-            console.error('Failed to get public IP:', err);
+            console.error(__i18nText("Failed to get public IP:"), err);
         }
 
         try {
@@ -48,7 +50,7 @@ export default function PortValidator() {
             setLocalIp(locals.ipv4 ?? null);
             setLocalIpv6(locals.ipv6 ?? null);
         } catch (err) {
-            console.error('Failed to get local IP:', err);
+            console.error(__i18nText("Failed to get local IP:"), err);
         }
     };
 

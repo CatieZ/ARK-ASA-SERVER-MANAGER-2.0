@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../utils/helpers';
 import type { ClusterHealthCheckItem, ClusterHealthReport } from './types/cluster';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterHealthPanelProps {
     isOpen: boolean;
@@ -63,8 +65,7 @@ export function ClusterHealthPanel({
                         </div>
                         <div>
                             <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                                Cluster Health Doctor
-                            </h3>
+                                {__i18nText("Cluster Health Doctor")}</h3>
                             <p className="text-xs text-[var(--text-secondary)]">
                                 {report ? `${report.clusterName} · Checked ${new Date(report.checkedAt).toLocaleTimeString()}` : 'Validating ports, paths, configs, mods, and backups'}
                             </p>
@@ -78,7 +79,7 @@ export function ClusterHealthPanel({
                             className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
                         >
                             {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                            <span>Re-run</span>
+                            <span>{__i18nText("Re-run")}</span>
                         </button>
                         <button
                             type="button"
@@ -110,8 +111,7 @@ export function ClusterHealthPanel({
                         </div>
                     ) : filtered.length === 0 ? (
                         <div className="py-12 text-center text-xs text-[var(--text-muted)]">
-                            No items in this category.
-                        </div>
+                            {__i18nText("No items in this category.")}</div>
                     ) : (
                         filtered.map((item) => {
                             const Icon =
@@ -158,7 +158,7 @@ export function ClusterHealthPanel({
                                                     className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-300 font-medium cursor-pointer disabled:opacity-50"
                                                 >
                                                     {fixingId === item.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wrench className="w-3 h-3" />}
-                                                    <span>Apply Fix</span>
+                                                    <span>{__i18nText("Apply Fix")}</span>
                                                 </button>
                                             )}
                                             {item.settingsRoute && (
@@ -170,8 +170,7 @@ export function ClusterHealthPanel({
                                                     }}
                                                     className="h-7 px-2.5 rounded-md bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer"
                                                 >
-                                                    Open Settings
-                                                </button>
+                                                    {__i18nText("Open Settings")}</button>
                                             )}
                                         </div>
                                     </div>

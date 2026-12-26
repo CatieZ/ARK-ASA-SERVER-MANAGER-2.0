@@ -26,6 +26,8 @@ import { getDefaultServerDir, isWindowsOS } from '../platform/platform';
 import { useServerStore } from '../stores/serverStore';
 import { cn } from '../utils/helpers';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface FileEntry {
     name: string;
@@ -85,7 +87,7 @@ export default function FileManager() {
             const disks = await invoke<DiskEntry[]>('get_disks');
             setDrives(disks);
         } catch (err) {
-            console.error('Failed to load drives:', err);
+            console.error(__i18nText("Failed to load drives:"), err);
         }
     };
 

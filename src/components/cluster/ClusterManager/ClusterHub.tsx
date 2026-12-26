@@ -4,6 +4,8 @@ import { cn } from '../../../utils/helpers';
 import type { ClusterHealthTone } from './types/cluster';
 import { HEALTH_TONE_COLORS } from './utils/clusterStatus';
 import { HUB_SIZE } from './utils/clusterLayoutEngine';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterHubProps {
     clusterName: string;
@@ -103,8 +105,7 @@ export const ClusterHub = memo(function ClusterHub({
                 <span className="text-slate-400">{offlineCount} Off</span>
             </span>
             <span className="mt-1 text-[9.5px] font-mono tabular-nums text-slate-400 leading-none">
-                {totalPlayers === null ? 'N/A' : totalPlayers} / {maxCapacity} Players
-            </span>
+                {totalPlayers === null ? 'N/A' : totalPlayers} / {maxCapacity} {' '}{__i18nText("Players")}</span>
         </button>
     );
 });

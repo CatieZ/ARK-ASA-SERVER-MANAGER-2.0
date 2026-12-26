@@ -55,6 +55,8 @@ import type {
   ServerFolder as FolderType,
   ServerOrganizationSnapshot,
 } from '../../../types/server-organization';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 export default function ASEServerOrganization() {
   const { t } = useTranslation();
@@ -119,7 +121,7 @@ export default function ASEServerOrganization() {
       setFolders(Array.isArray(allFolders) ? allFolders : []);
       setArchived(Array.isArray(allArchived) ? allArchived : []);
     } catch (e) {
-      console.error('Failed to load organization data:', e);
+      console.error(__i18nText("Failed to load organization data:"), e);
       toast.error(t('serverOrganization.toasts.syncFailed', 'Failed to sync organization data from database.'));
     } finally {
       setLoading(false);
@@ -670,7 +672,7 @@ export default function ASEServerOrganization() {
                             type="button"
                             onClick={() => handleMoveOrder(server.id, 'up')}
                             disabled={idx === 0}
-                            aria-label="Move up"
+                            aria-label={__i18nText("Move up")}
                             className="h-6 w-6 flex items-center justify-center hover:bg-[var(--surface-hover)] rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
                           >
                             <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -679,7 +681,7 @@ export default function ASEServerOrganization() {
                             type="button"
                             onClick={() => handleMoveOrder(server.id, 'down')}
                             disabled={idx === (snapshot?.servers?.length || 1) - 1}
-                            aria-label="Move down"
+                            aria-label={__i18nText("Move down")}
                             className="h-6 w-6 flex items-center justify-center hover:bg-[var(--surface-hover)] rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
                           >
                             <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -876,7 +878,7 @@ export default function ASEServerOrganization() {
                               <button
                                 type="button"
                                 onClick={() => handleRemoveTag(tag)}
-                                aria-label="Remove tag"
+                                aria-label={__i18nText("Remove tag")}
                                 className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                               >
                                 <X className="w-3 h-3" strokeWidth={1.5} />

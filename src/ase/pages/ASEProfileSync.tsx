@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import ServerSelect from '../../components/ui/ServerSelect';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ASEServer {
   id: number;
@@ -70,7 +72,7 @@ export default function ASEProfileSync() {
           }
         }
       } catch (err) {
-        console.error('Failed to load ASE servers', err);
+        console.error(__i18nText("Failed to load ASE servers"), err);
         toast.error(t('ase.profileSync.loadServersFailed', 'Failed to load server list'));
       } finally {
         setIsLoading(false);
@@ -442,8 +444,7 @@ export default function ASEProfileSync() {
                   className="p-4 bg-slate-950/40 border-t border-amber-500/20 flex items-center justify-between"
                 >
                   <span className="text-xs font-semibold text-amber-300">
-                    {selectedProfiles.length} files selected for migration
-                  </span>
+                    {selectedProfiles.length} {' '}{__i18nText("files selected for migration")}</span>
                   <button
                     onClick={handleMigrate}
                     disabled={isMigrating}

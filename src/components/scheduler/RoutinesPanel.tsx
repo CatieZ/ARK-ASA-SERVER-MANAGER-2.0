@@ -18,6 +18,8 @@ import {
     getRoutines, saveRoutine, deleteRoutine, setRoutineEnabled, runRoutineNow, cancelRoutine, getRunningRoutines,
     scheduleToCron, cronToSchedule, shiftWeeklyBack, parseMinuteList,
 } from '../../utils/routines';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const STEP_TYPES: { type: RoutineStepType; icon: typeof Play; label: string }[] = [
     { type: 'countdown', icon: Timer, label: 'Countdown warnings' },
@@ -612,7 +614,7 @@ function StepFields({ step, onChange }: { step: RoutineStep; onChange: (s: Routi
                 </div>
             );
         case 'rcon':
-            return <input value={step.command} onChange={e => onChange({ ...step, command: e.target.value })} className={cn(inputCls, 'font-mono')} placeholder="SetTimeOfDay 12:00" />;
+            return <input value={step.command} onChange={e => onChange({ ...step, command: e.target.value })} className={cn(inputCls, 'font-mono')} placeholder={__i18nText("SetTimeOfDay 12:00")} />;
         case 'setConfig':
             return (
                 <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2">
@@ -685,10 +687,10 @@ function StepsEditor({ steps, onChange, serverType = 'ASA' }: { steps: RoutineSt
                             <span className={cn('w-6 h-6 flex items-center justify-center rounded-[6px] text-xs font-mono tabular-nums border', theme.accentSoftBg, theme.accentBorder, theme.accentText)}>
                                 {i + 1}
                             </span>
-                            <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-20 cursor-pointer transition-colors duration-150">
+                            <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label={__i18nText("Move up")} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-20 cursor-pointer transition-colors duration-150">
                                 <ChevronUp className="w-4 h-4" strokeWidth={1.5} />
                             </button>
-                            <button type="button" disabled={i === steps.length - 1} onClick={() => move(i, 1)} aria-label="Move down" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-20 cursor-pointer transition-colors duration-150">
+                            <button type="button" disabled={i === steps.length - 1} onClick={() => move(i, 1)} aria-label={__i18nText("Move down")} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-20 cursor-pointer transition-colors duration-150">
                                 <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
                             </button>
                         </div>
@@ -959,7 +961,7 @@ function TemplateWizard({ serverId, serverType = 'ASA', onCancel, onCreate }: { 
             {kind === 'wipe' && (
                 <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)]">
-                        <span>Wipe date</span>
+                        <span>{__i18nText("Wipe date")}</span>
                         <input type="date" value={wipeDate} onChange={e => setWipeDate(e.target.value)} className={cn(inputCls, 'w-44 font-mono tabular-nums')} />
                         <span>at</span>
                         {timeInput(closeTime, setCloseTime)}
@@ -967,11 +969,11 @@ function TemplateWizard({ serverId, serverType = 'ASA', onCancel, onCreate }: { 
                     <div className="flex flex-wrap gap-4 text-xs text-[var(--text-secondary)]">
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" checked={withBackup} onChange={e => setWithBackup(e.target.checked)} className="accent-rose-500" />
-                            <span>Archive pre-wipe save</span>
+                            <span>{__i18nText("Archive pre-wipe save")}</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input type="checkbox" checked={wipeClusterToo} onChange={e => setWipeClusterToo(e.target.checked)} className="accent-rose-500" />
-                            <span>Also wipe cluster storage</span>
+                            <span>{__i18nText("Also wipe cluster storage")}</span>
                         </label>
                     </div>
                 </div>

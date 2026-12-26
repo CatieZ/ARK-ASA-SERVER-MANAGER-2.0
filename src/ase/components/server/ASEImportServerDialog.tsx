@@ -9,6 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { ASE_MAPS } from '../../data/aseMaps';
 import { MODDED_MAP_PRESETS } from '../../../data/moddedMapRegistry';
 import { NumberInput } from '../../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 
 interface Props {
@@ -76,7 +78,7 @@ export default function ASEImportServerDialog({ onClose }: Props) {
                 setServerName(result.sessionName);
             }
         } catch (err) {
-            console.error('Failed to preview settings:', err);
+            console.error(__i18nText("Failed to preview settings:"), err);
             setError(t('dialogs.importServer.previewError', 'Failed to inspect folder structure. Please verify the path.'));
             setPreview(null);
         } finally {
@@ -111,7 +113,7 @@ export default function ASEImportServerDialog({ onClose }: Props) {
                 }
             }
         } catch (err) {
-            console.error('Failed to select folder:', err);
+            console.error(__i18nText("Failed to select folder:"), err);
         }
     };
 

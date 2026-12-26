@@ -24,6 +24,8 @@ import {
   searchWorkshop, downloadWorkshopMod, removeWorkshopMod, 
   toggleAseMod, updateAseModOrder 
 } from '../utils/aseCommands';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const UNSLOP_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -34,7 +36,7 @@ const getModImageSrc = (mod: any) => {
     try {
       return convertFileSrc(mod.cachedImageUrl);
     } catch (e) {
-      console.error("Failed to convert cached image path:", e);
+      console.error(__i18nText("Failed to convert cached image path:"), e);
     }
   }
   return mod.previewUrl || '';
@@ -99,7 +101,7 @@ const ModImage = ({ mod, className }: { mod: any; className?: string }) => {
   return (
     <img 
       src={src} 
-      alt="Mod Thumbnail" 
+      alt={__i18nText("Mod Thumbnail")} 
       className={className} 
       onError={handleError} 
     />
@@ -230,7 +232,7 @@ export default function ASEModManager() {
         refreshInstalledMods(selectedServer);
       }
     } catch (error) {
-      console.error('Failed to repair mod:', error);
+      console.error(__i18nText("Failed to repair mod:"), error);
       toast.error(t('ase.modManager.repairFailed', 'Failed to repair/reinstall mod.'));
     } finally {
       setIsRepairing(false);
@@ -245,7 +247,7 @@ export default function ASEModManager() {
       const result = await invoke('diagnose_spawn_issues', { serverId: selectedServer });
       setDiagnosticResult(result);
     } catch (error) {
-      console.error('Failed to run diagnostics:', error);
+      console.error(__i18nText("Failed to run diagnostics:"), error);
       toast.error(t('ase.modManager.diagFailed', 'Failed to run spawn diagnostics.'));
       setShowDiagnosticModal(false);
     } finally {
@@ -341,7 +343,7 @@ export default function ASEModManager() {
         setStorefrontMods(validMapped);
       }
     } catch (error) {
-      console.error('Failed to load real-time steam storefront mods:', error);
+      console.error(__i18nText("Failed to load real-time steam storefront mods:"), error);
     } finally {
       setIsLoadingStorefront(false);
     }
@@ -495,7 +497,7 @@ export default function ASEModManager() {
             });
           }
         } catch (e) {
-          console.error("Failed to fetch workshop details for manually queued mods:", e);
+          console.error(__i18nText("Failed to fetch workshop details for manually queued mods:"), e);
         }
       });
     }
@@ -1222,7 +1224,7 @@ export default function ASEModManager() {
                                   e.preventDefault();
                                   const url = `https://steamcommunity.com/sharedfiles/filedetails/?id=${workshopId}`;
                                   openUrl(url).catch(err => {
-                                    console.error("Failed to open workshop:", err);
+                                    console.error(__i18nText("Failed to open workshop:"), err);
                                     window.open(url, '_blank');
                                   });
                                 }}
@@ -1238,8 +1240,7 @@ export default function ASEModManager() {
                                 </div>
                               ) : workshopId === '0' ? (
                                 <div className="px-3 h-8 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 rounded-lg text-xs font-medium flex items-center gap-1.5">
-                                  <AlertCircle className="w-3.5 h-3.5" strokeWidth={1.5} /> Key Required
-                                </div>
+                                  <AlertCircle className="w-3.5 h-3.5" strokeWidth={1.5} /> {' '}{__i18nText("Key Required")}</div>
                               ) : isQueuedOrDownloading && queueItem ? (
                                 <div className="px-3 h-8 bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 rounded-lg text-xs font-medium flex items-center gap-1.5 tabular-nums">
                                   <RefreshCw className={`w-3.5 h-3.5 ${queueItem.status !== 'queued' && queueItem.status !== 'failed' ? 'animate-spin' : ''}`} strokeWidth={1.5} />
@@ -1805,8 +1806,8 @@ export default function ASEModManager() {
               ) : (
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between text-xs text-[var(--text-muted)] font-mono tabular-nums">
-                    <span>Active Session Log ID {selectedLogModId}</span>
-                    <span>{downloadLogs[selectedLogModId].length} lines received</span>
+                    <span>{__i18nText("Active Session Log ID")}{' '}{selectedLogModId}</span>
+                    <span>{downloadLogs[selectedLogModId].length} {' '}{__i18nText("lines received")}</span>
                   </div>
 
                   <div
@@ -1858,7 +1859,7 @@ export default function ASEModManager() {
                 <Layers className="w-4 h-4" strokeWidth={1.5} />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">{selectedModIds.length} Mod(s) Selected</p>
+                <p className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">{selectedModIds.length} {' '}{__i18nText("Mod(s) Selected")}</p>
                 <p className="text-xs text-[var(--text-secondary)]">{t('ase.modManager.readyQueue', 'Ready to queue for download & extraction')}</p>
               </div>
             </div>
@@ -2084,8 +2085,7 @@ export default function ASEModManager() {
                       }
                     </span>
                     <span className="font-mono tabular-nums text-[var(--text-primary)] font-semibold bg-[var(--surface)] px-2 py-0.5 rounded border border-[var(--border)]">
-                      {completedDownloadsCount} / {totalInQueue} Done
-                    </span>
+                      {completedDownloadsCount} / {totalInQueue} {' '}{__i18nText("Done")}</span>
                   </div>
                 )}
               </motion.div>
@@ -2215,7 +2215,7 @@ export default function ASEModManager() {
                     e.preventDefault();
                     const url = `https://steamcommunity.com/sharedfiles/filedetails/?id=${selectedModDetail.workshopId}`;
                     openUrl(url).catch(err => {
-                      console.error("Failed to open workshop:", err);
+                      console.error(__i18nText("Failed to open workshop:"), err);
                       window.open(url, '_blank');
                     });
                   }}
@@ -2238,8 +2238,7 @@ export default function ASEModManager() {
                       disabled
                       className="px-4 h-9 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 rounded-lg text-xs font-medium cursor-not-allowed flex items-center gap-1.5"
                     >
-                      <AlertCircle className="w-4 h-4" strokeWidth={1.5} /> API Key Required
-                    </button>
+                      <AlertCircle className="w-4 h-4" strokeWidth={1.5} /> {' '}{__i18nText("API Key Required")}</button>
                   ) : isInstalled(selectedModDetail.workshopId) ? (
                     <button
                       type="button"

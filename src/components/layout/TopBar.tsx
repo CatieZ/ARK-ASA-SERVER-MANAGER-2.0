@@ -27,6 +27,8 @@ import {
     resolveEffectiveServerStatus,
     summarizeServerStatuses,
 } from '../../utils/serverStatus';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function TopBar() {
     const asaServers = useServerStore((state) => state.servers);
@@ -112,7 +114,7 @@ export default function TopBar() {
                 toast.success(t('settings.updatesTab.latestVersion', 'You are on the latest version'));
             }
         } catch (err) {
-            console.error('Failed to check for updates:', err);
+            console.error(__i18nText("Failed to check for updates:"), err);
             toast.error(t('settings.updatesTab.checkFailed', 'Failed to check for updates'));
         } finally {
             setIsChecking(false);

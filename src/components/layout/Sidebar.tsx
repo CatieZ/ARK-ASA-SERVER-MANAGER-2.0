@@ -42,6 +42,8 @@ import {
   getStatusTextClass,
   summarizeServerStatuses,
 } from '../../utils/serverStatus';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface NavigationItem {
   name: string;
@@ -218,15 +220,14 @@ export default function Sidebar() {
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={isASE ? aseLogo : asaLogo}
-              alt="ARK Manager"
+              alt={__i18nText("ARK Manager")}
               className="w-8 h-8 rounded-[8px] object-contain border border-[var(--border)] bg-[var(--surface)] p-1 shrink-0"
             />
 
             {!isSidebarCollapsed && (
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-[var(--text-primary)] leading-tight truncate">
-                  ARK Manager
-                </div>
+                  {__i18nText("ARK Manager")}</div>
                 <div className={cn('text-xs leading-none mt-1', engineTokens.accentText)}>
                   {t('sidebar.commandCenter', 'Command center')}
                 </div>

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ShieldAlert, Save, RefreshCw, Clock, ShieldCheck, Power } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface WatchdogConfig {
     server_id: number;
@@ -28,7 +30,7 @@ export function ModWatchdogDashboard({ serverId }: ModWatchdogDashboardProps) {
             const conf: WatchdogConfig = await invoke('get_watchdog_config', { serverId: id });
             setConfig(conf);
         } catch (error) {
-            console.error('Failed to load watchdog config:', error);
+            console.error(__i18nText("Failed to load watchdog config:"), error);
             toast.error(t('modWatchdog.loadFailed', 'Failed to load Watchdog settings'));
         } finally {
             setIsLoading(false);
@@ -51,7 +53,7 @@ export function ModWatchdogDashboard({ serverId }: ModWatchdogDashboardProps) {
             toast.success(t('modWatchdog.saved', 'Watchdog settings saved'));
             return true;
         } catch (error) {
-            console.error('Failed to save watchdog config:', error);
+            console.error(__i18nText("Failed to save watchdog config:"), error);
             toast.error(t('modWatchdog.saveFailed', 'Failed to save Watchdog settings'));
             return false;
         } finally {

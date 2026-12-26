@@ -20,6 +20,8 @@ import { getAllMacros, type AiMacro } from '../../utils/aiMacros';
 import { loadMemory } from '../../utils/aiMemory';
 import { cn } from '../../utils/helpers';
 import { nowMs } from '../../utils/clock';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 // ── Tool Execution Step Config ─────────────────────────────────────────
 
@@ -376,7 +378,7 @@ export default function ASEAIAssistant() {
                 entities: Object.keys(mem.preferences).length
             });
         } catch (err) {
-            console.error("Memory load failed", err);
+            console.error(__i18nText("Memory load failed"), err);
         }
     }, []);
 
@@ -472,7 +474,7 @@ export default function ASEAIAssistant() {
             }
 
         } catch (error: any) {
-            console.error("AI send failed", error);
+            console.error(__i18nText("AI send failed"), error);
             addMessage({
                 id: generateMessageId(),
                 role: 'assistant',

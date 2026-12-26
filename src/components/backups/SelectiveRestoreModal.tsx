@@ -3,6 +3,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { AlertTriangle, CheckCircle2, Loader2, RotateCcw, ShieldAlert, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export interface RestorePreview {
     source: string;
@@ -116,7 +118,7 @@ export default function SelectiveRestoreModal({
                 },
                 token: displayedPreview.token,
             });
-            toast.success('Backup restored and verified successfully.');
+            toast.success(__i18nText("Backup restored and verified successfully."));
             onRestored();
             onClose();
         } catch (err) {
@@ -147,7 +149,7 @@ export default function SelectiveRestoreModal({
                         onClick={onClose}
                         disabled={isApplying}
                         className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
-                        aria-label="Close restore preview"
+                        aria-label={__i18nText("Close restore preview")}
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -156,8 +158,7 @@ export default function SelectiveRestoreModal({
                 <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
                     <div className="space-y-2">
                         <p className="text-xs font-medium text-[var(--text-secondary)]">
-                            Choose which categories to restore. Unselected categories remain untouched.
-                        </p>
+                            {__i18nText("Choose which categories to restore. Unselected categories remain untouched.")}</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {CATEGORIES.map((cat) => {
                                 const checked = selection[cat.key];
@@ -225,8 +226,7 @@ export default function SelectiveRestoreModal({
                                 <div className="flex items-start gap-2.5 p-3 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-200">
                                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                                     <div>
-                                        Legacy backup without a manifest. Verify the affected paths and file counts below before proceeding.
-                                    </div>
+                                        {__i18nText("Legacy backup without a manifest. Verify the affected paths and file counts below before proceeding.")}</div>
                                 </div>
                             )}
 
@@ -252,7 +252,7 @@ export default function SelectiveRestoreModal({
                                 ))}
                                 <div className="pt-1 text-[var(--text-muted)] flex items-center gap-1.5">
                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                                    <span>A verified byte-for-byte rollback copy is created before replacing any file.</span>
+                                    <span>{__i18nText("A verified byte-for-byte rollback copy is created before replacing any file.")}</span>
                                 </div>
                             </div>
                         </div>
@@ -266,8 +266,7 @@ export default function SelectiveRestoreModal({
                         disabled={isApplying}
                         className="px-3.5 h-9 rounded-[8px] border border-[var(--border)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
                     >
-                        Cancel
-                    </button>
+                        {__i18nText("Cancel")}</button>
                     <button
                         type="button"
                         onClick={handleApply}

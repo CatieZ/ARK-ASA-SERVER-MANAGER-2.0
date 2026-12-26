@@ -50,6 +50,8 @@ import { useRconStore, RconPlayer, CommandHistoryEntry } from '../stores/rconSto
 import RconHelpModal from '../components/ui/RconHelpModal';
 import InGameAdminModal from '../components/server/InGameAdminModal';
 import { NumberInput } from '../components/ui/NumberInput';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 
 interface RconResponse {
@@ -355,7 +357,7 @@ export default function RconConsole() {
             await invoke('create_backup', { serverId: selectedServerId, backupType: 'manual' });
             toast.success(t('rcon.toasts.backupSuccess', 'Server backup created successfully!'), { id: toastId });
         } catch (error) {
-            console.error('Failed to create backup:', error);
+            console.error(__i18nText("Failed to create backup:"), error);
             toast.error(t('rcon.toasts.backupFailed', { error: String(error), defaultValue: `Failed to create backup: ${error}` }), { id: toastId });
         } finally {
             setIsBackupInProgress(false);
@@ -571,7 +573,7 @@ export default function RconConsole() {
             setResolvedPlayerIds(stringifiedMap);
         })
         .catch(err => {
-            console.error('Failed to resolve player IDs:', err);
+            console.error(__i18nText("Failed to resolve player IDs:"), err);
         })
         .finally(() => {
             setIsResolvingIds(false);
@@ -699,12 +701,12 @@ export default function RconConsole() {
         if (isStreamingLogs && selectedServerId) {
             invoke('start_log_stream', { serverId: selectedServerId })
                 .then(() => console.log(`[RCON] Log stream started for server #${selectedServerId}`))
-                .catch(err => console.error('Error starting backend log stream:', err));
+                .catch(err => console.error(__i18nText("Error starting backend log stream:"), err));
                 
             return () => {
                 invoke('stop_log_stream', { serverId: selectedServerId })
                     .then(() => console.log(`[RCON] Log stream stopped for server #${selectedServerId}`))
-                    .catch(err => console.error('Error stopping backend log stream:', err));
+                    .catch(err => console.error(__i18nText("Error stopping backend log stream:"), err));
             };
         }
     }, [selectedServerId, isStreamingLogs]);
@@ -746,7 +748,7 @@ export default function RconConsole() {
             setPlayers(selectedServerId, playerList);
         } catch (error) {
             const errMsg = String(error);
-            console.error('Failed to get players:', errMsg);
+            console.error(__i18nText("Failed to get players:"), errMsg);
 
             if (errMsg.toLowerCase().includes('connection lost') || errMsg.includes('No active RCON connection') || errMsg.toLowerCase().includes('reconnect')) {
                 setConnected(selectedServerId, false);
@@ -789,7 +791,7 @@ export default function RconConsole() {
             }
         } catch (error) {
             const errMsg = String(error);
-            console.error('[RCON] Connection failed:', errMsg);
+            console.error(__i18nText("[RCON] Connection failed:"), errMsg);
             setLastError(selectedServer.id, errMsg);
             toast.error(t('rcon.connectFailed', { error: errMsg, defaultValue: `Connection failed: ${errMsg}` }));
             addToHistory('connect', t('common.failed', { error: errMsg, defaultValue: `Failed: ${errMsg}` }), false);
@@ -844,7 +846,7 @@ export default function RconConsole() {
                     });
                     addToHistory(`Broadcast "${msg}"`, t('rcon.broadcastSent', 'Broadcast sent successfully'), true);
                 } catch (e) {
-                    console.error('Failed to send auto-broadcast before dino wipe:', e);
+                    console.error(__i18nText("Failed to send auto-broadcast before dino wipe:"), e);
                     addToHistory(`Broadcast "${msg}"`, String(e), false);
                 }
             }
@@ -863,7 +865,7 @@ export default function RconConsole() {
                     });
                     addToHistory(`Broadcast "${msg}"`, t('rcon.broadcastSent', 'Broadcast sent successfully'), true);
                 } catch (e) {
-                    console.error('Failed to send auto-broadcast before save:', e);
+                    console.error(__i18nText("Failed to send auto-broadcast before save:"), e);
                     addToHistory(`Broadcast "${msg}"`, String(e), false);
                 }
             }
@@ -942,7 +944,7 @@ export default function RconConsole() {
                 }
             })
             .catch(err => {
-                console.error('[RCON] Initial connection check failed:', err);
+                console.error(__i18nText("[RCON] Initial connection check failed:"), err);
             });
 
         return () => {
@@ -985,7 +987,7 @@ export default function RconConsole() {
                     addToHistory('system', t('rcon.connectionLost', 'Connection to RCON was lost'), false);
                 }
             } catch (error) {
-                console.error('[RCON] Heartbeat check failed:', error);
+                console.error(__i18nText("[RCON] Heartbeat check failed:"), error);
             }
         }, 15000);
 
@@ -1149,7 +1151,7 @@ export default function RconConsole() {
             setClusterProgress(finalProgress);
             toast.success(t('rcon.clusterExecComplete', 'Cluster commands execution complete'));
         } catch (error) {
-            console.error('Cluster execution failed:', error);
+            console.error(__i18nText("Cluster execution failed:"), error);
             toast.error(t('rcon.clusterExecFailed', `Cluster execution failed: ${error}`));
         } finally {
             setClusterIsExecuting(false);
@@ -1245,7 +1247,7 @@ export default function RconConsole() {
                     });
                     addToHistory(`Broadcast "${msg}"`, t('rcon.broadcastSent', 'Broadcast sent successfully'), true);
                 } catch (e) {
-                    console.error('Failed to send auto-broadcast before manual save:', e);
+                    console.error(__i18nText("Failed to send auto-broadcast before manual save:"), e);
                     addToHistory(`Broadcast "${msg}"`, String(e), false);
                 }
                 if (saveWorldBroadcastDelay > 0) {
@@ -1286,7 +1288,7 @@ export default function RconConsole() {
                 toast.error(validationInfo.error_message || t('rcon.saveIntegrityError', 'Save file verification failed.'));
             }
         } catch (error) {
-            console.error('Manual save failed:', error);
+            console.error(__i18nText("Manual save failed:"), error);
             setSaveProgressState('error');
             toast.error(t('rcon.saveFailed', { error: String(error), defaultValue: `Manual save failed: ${error}` }));
         }
@@ -2562,7 +2564,7 @@ export default function RconConsole() {
                                                 {t('rcon.giveItem.cmdPreview', 'Generated RCON Command Preview')}
                                             </p>
                                             <p className="text-xs font-mono text-[var(--text-secondary)] select-all mt-1 whitespace-pre-wrap break-all leading-normal">
-                                                GiveItemToPlayer {giveTargetType === 'online' ? (giveSelectedPlayerId || '<PlayerID>') : (giveManualPlayerId || '<PlayerID>')} "{giveItemSource === 'preset' ? (giveSelectedPresetItem || '<ItemBlueprint>') : (giveCustomBlueprint || '<ItemBlueprint>')}" {giveItemQuantity} {giveItemQuality} {giveForceBlueprint ? 1 : 0}
+                                                {__i18nText("GiveItemToPlayer")}{' '}{giveTargetType === 'online' ? (giveSelectedPlayerId || '<PlayerID>') : (giveManualPlayerId || '<PlayerID>')} "{giveItemSource === 'preset' ? (giveSelectedPresetItem || '<ItemBlueprint>') : (giveCustomBlueprint || '<ItemBlueprint>')}" {giveItemQuantity} {giveItemQuality} {giveForceBlueprint ? 1 : 0}
                                             </p>
                                         </div>
 

@@ -6,6 +6,8 @@ import { cn } from '../../utils/helpers';
 import { Server, Cluster } from '../../types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 /** Matches the backend ServerHealthInfo struct from discord_panel.rs */
 interface ServerHealthInfo {
@@ -125,7 +127,7 @@ export default function VisualClusterBuilder({ cluster, servers, allServers, onA
                 result.forEach(h => map.set(h.id, h));
                 setHealthData(map);
             } catch (err) {
-                console.error('Failed to fetch cluster health:', err);
+                console.error(__i18nText("Failed to fetch cluster health:"), err);
             }
         };
 

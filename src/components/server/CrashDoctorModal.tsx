@@ -20,6 +20,8 @@ import { diagnoseServerCrash, repairAndRecoverServer } from '../../utils/tauri';
 import { CrashDiagnosisReport, ServerRepairOptions } from '../../types';
 import { toast } from 'react-hot-toast';
 import { useTauriEvent } from '../../hooks/useTauriEvent';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface CrashDoctorModalProps {
     isOpen: boolean;
@@ -75,7 +77,7 @@ export default function CrashDoctorModal({
                 validate_steam_files: data.issues.some(i => i.id === 'engine_assertion_failure' || i.id === 'access_violation'),
             }));
         } catch (err: unknown) {
-            console.error('Crash diagnosis failed:', err);
+            console.error(__i18nText("Crash diagnosis failed:"), err);
             const message = typeof err === 'string'
                 ? err
                 : err instanceof Error
@@ -128,7 +130,7 @@ export default function CrashDoctorModal({
                 onRepaired();
             }
         } catch (err: unknown) {
-            console.error('Server repair error:', err);
+            console.error(__i18nText("Server repair error:"), err);
             const message = typeof err === 'string'
                 ? err
                 : err instanceof Error

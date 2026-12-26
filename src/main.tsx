@@ -7,6 +7,8 @@ import { X, Check, AlertCircle, Info, Loader2 } from 'lucide-react';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/globals.css';
+import { tc as __i18nText } from "./i18n/hardcoded";
+
 
 // Block right-click context menu and developer shortcuts in production
 if (import.meta.env?.PROD) {
@@ -166,7 +168,7 @@ try {
                                             type="button"
                                             onClick={() => toast.dismiss(t.id)}
                                             className="w-6 h-6 flex items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors duration-150 focus:outline-none shrink-0 cursor-pointer"
-                                            aria-label="Close notification"
+                                            aria-label={__i18nText("Close notification")}
                                         >
                                             <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                                         </button>

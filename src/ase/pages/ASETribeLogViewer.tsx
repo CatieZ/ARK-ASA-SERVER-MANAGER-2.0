@@ -11,6 +11,8 @@ import { getAseTribeLogs, type AseTribeLogEntry, type AseTribeLogResult } from '
 import toast from 'react-hot-toast';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { StatTile } from '../../components/ui/StatTile';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const EVENT_CONFIG: Record<string, { icon: any; color: string; label: string }> = {
     tamed: { icon: Heart, color: 'text-[#4cc38a]', label: 'Tamed' },
@@ -55,7 +57,7 @@ export default function ASETribeLogViewer() {
                 toast(t('ase.tribeLog.noEntriesToast', 'No active tribe log entries parsed for this ASE server.'));
             }
         } catch (error) {
-            console.error('Failed to load ASE tribe logs:', error);
+            console.error(__i18nText("Failed to load ASE tribe logs:"), error);
             toast.error(t('ase.tribeLog.loadFailed', { defaultValue: 'Failed to load tribe logs: {{error}}', error: String(error) }));
         } finally {
             setIsLoading(false);

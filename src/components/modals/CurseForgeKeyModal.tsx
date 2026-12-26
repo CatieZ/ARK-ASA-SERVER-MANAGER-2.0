@@ -6,6 +6,8 @@ import { getSetting, setSetting } from '../../utils/tauri';
 import { invoke } from '@tauri-apps/api/core';
 import toast from 'react-hot-toast';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface CurseForgeKeyModalProps {
     isOpen: boolean;
@@ -31,7 +33,7 @@ export default function CurseForgeKeyModal({ isOpen, onClose, onSaved }: CurseFo
                     setKeyStatus('idle');
                 })
                 .catch((err) => {
-                    console.error('Failed to load CurseForge key:', err);
+                    console.error(__i18nText("Failed to load CurseForge key:"), err);
                 })
                 .finally(() => {
                     setIsLoading(false);
@@ -57,7 +59,7 @@ export default function CurseForgeKeyModal({ isOpen, onClose, onSaved }: CurseFo
                 toast.error(t('settings.invalidKey', 'Invalid CurseForge API key'));
             }
         } catch (error) {
-            console.error('Verification failed:', error);
+            console.error(__i18nText("Verification failed:"), error);
             setKeyStatus('invalid');
             toast.error(t('settings.verificationFailed', 'Failed to verify CurseForge API key'));
         } finally {
@@ -75,7 +77,7 @@ export default function CurseForgeKeyModal({ isOpen, onClose, onSaved }: CurseFo
             }
             onClose();
         } catch (error) {
-            console.error('Failed to save CurseForge key:', error);
+            console.error(__i18nText("Failed to save CurseForge key:"), error);
             toast.error(t('settings.saveFailed', 'Failed to save CurseForge API key'));
         } finally {
             setIsSaving(false);

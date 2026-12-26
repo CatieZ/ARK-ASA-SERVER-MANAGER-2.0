@@ -4,6 +4,8 @@ import { Search, X, ChevronDown, Filter as FilterIcon, ArrowUp, ArrowDown } from
 import type { Server } from '../../types';
 import type { ServerFilter, ServerSortOptions } from '../../types/server-organization';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ServerSearchFilterProps {
   servers: Server[];
@@ -192,7 +194,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
         <input
           type="text"
-          placeholder="Search servers by name, map, or session..."
+          placeholder={__i18nText("Search servers by name, map, or session...")}
           value={searchQuery}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="w-full pl-10 pr-10 py-2 rounded-lg bg-[var(--input-background)] border border-[var(--input-border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-sky-500 transition-colors"
@@ -249,7 +251,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
         {/* Sort Order Toggle */}
         <button
           onClick={handleSortOrderChange}
-          aria-label="Toggle sort direction"
+          aria-label={__i18nText("Toggle sort direction")}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
         >
           {sort.sortOrder === 'asc' ? <ArrowUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />}
@@ -267,7 +269,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
             )}
           >
             <FilterIcon className="h-3.5 w-3.5" />
-            <span>Filters</span>
+            <span>{__i18nText("Filters")}</span>
             {activeFilterCount > 0 && (
               <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 text-[11px] font-mono tabular-nums font-semibold bg-sky-500/20 text-sky-300 rounded-full">
                 {activeFilterCount}
@@ -283,8 +285,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
-            Clear
-          </button>
+            {__i18nText("Clear")}</button>
         )}
       </div>
 
@@ -299,7 +300,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
           >
             {/* Status Filter */}
             <div>
-              <label className="text-xs font-medium text-[var(--text-secondary)] mb-2 block">Status</label>
+              <label className="text-xs font-medium text-[var(--text-secondary)] mb-2 block">{__i18nText("Status")}</label>
               <div className="flex flex-wrap gap-2">
                 {uniqueStatuses.map((status) => (
                   <label
@@ -320,7 +321,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
 
             {/* Map Filter */}
             <div>
-              <label className="text-xs font-medium text-[var(--text-secondary)] mb-2 block">Map</label>
+              <label className="text-xs font-medium text-[var(--text-secondary)] mb-2 block">{__i18nText("Map")}</label>
               <div className="flex flex-wrap gap-2">
                 {uniqueMaps.map((map) => (
                   <label
@@ -345,7 +346,7 @@ export const ServerSearchFilter: React.FC<ServerSearchFilterProps> = ({
       {/* Results Summary */}
       <div className="text-xs text-[var(--text-muted)] flex items-center justify-between tabular-nums">
         <span>
-          Showing <span className="font-semibold text-[var(--text-primary)]">{filteredServers.length}</span> of{' '}
+          {__i18nText("Showing")}{' '}<span className="font-semibold text-[var(--text-primary)]">{filteredServers.length}</span> of{' '}
           <span className="font-semibold text-[var(--text-primary)]">{servers.length}</span> servers
         </span>
       </div>

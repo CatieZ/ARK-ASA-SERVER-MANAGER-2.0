@@ -17,6 +17,8 @@ import { useGameStore } from '../../stores/gameStore';
 import { useNotificationStore } from '../../stores/notificationStore';
 import type { NotificationPreferences } from '../../types/notifications';
 import RemindersManager from '../notifications/RemindersManager';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function NotificationSettings() {
     const { t } = useTranslation();
@@ -371,8 +373,7 @@ export default function NotificationSettings() {
                         <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
                             <span>{t('notifications.summary.previewLabel', 'Live Daily Summary Preview')}</span>
                             <span className="font-mono tabular-nums">
-                                {dailySummaryPreview.onlineServers}/{dailySummaryPreview.totalServers} online · {dailySummaryPreview.enabledRemindersCount} active reminders
-                            </span>
+                                {dailySummaryPreview.onlineServers}/{dailySummaryPreview.totalServers} online · {dailySummaryPreview.enabledRemindersCount} {' '}{__i18nText("active reminders")}</span>
                         </div>
                         <p className="text-sm font-medium text-[var(--text-primary)]">{dailySummaryPreview.title}</p>
                         <p className="text-xs text-[var(--text-secondary)] whitespace-pre-line leading-relaxed">

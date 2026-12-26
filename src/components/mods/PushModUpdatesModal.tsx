@@ -16,6 +16,8 @@ import {
 import { cn } from '../../utils/helpers';
 import { pushModUpdates, type ModUpdateInfo, type PushModUpdatesResult } from '../../utils/tauri';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface PushModUpdatesModalProps {
     isOpen: boolean;
@@ -124,7 +126,7 @@ export default function PushModUpdatesModal({
                 toast.error(result.message || t('modManager.updateFailed', 'Failed to push mod updates'));
             }
         } catch (err: unknown) {
-            console.error('Failed to push mod updates:', err);
+            console.error(__i18nText("Failed to push mod updates:"), err);
             const errorMsg = typeof err === 'string' ? err : (err as Error)?.message || t('pushModUpdates.pushFailed', 'Failed to push updates');
             toast.error(errorMsg);
         } finally {

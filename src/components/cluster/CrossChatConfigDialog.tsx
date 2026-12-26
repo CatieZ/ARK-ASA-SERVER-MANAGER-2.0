@@ -35,6 +35,8 @@ import toast from 'react-hot-toast';
 import { useTranslation, Trans } from 'react-i18next';
 import { useServerStore } from '../../stores/serverStore';
 import { NumberInput } from '../ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface CrossChatConfigDialogProps {
     isOpen: boolean;
@@ -109,7 +111,7 @@ export default function CrossChatConfigDialog({
                 setIsPluginInstalled(Boolean(data.isPluginInstalled));
                 setIsLaccInstalled(Boolean(data.isLaccInstalled));
             } catch (error) {
-                console.error('Failed to load cross-chat configuration:', error);
+                console.error(__i18nText("Failed to load cross-chat configuration:"), error);
                 toast.error(
                     t('clusterManager.loadConfigFailed', 'Failed to load configuration'),
                 );
@@ -136,7 +138,7 @@ export default function CrossChatConfigDialog({
                 }),
             );
         } catch (error) {
-            console.error('Failed to apply LACC mod:', error);
+            console.error(__i18nText("Failed to apply LACC mod:"), error);
             toast.error(
                 t('crossChatConfig.applyModFailed', {
                     defaultValue: 'Failed to apply mod: {{error}}',
@@ -160,7 +162,7 @@ export default function CrossChatConfigDialog({
                 }),
             );
         } catch (error) {
-            console.error('Failed to install AsaCrossChat plugin:', error);
+            console.error(__i18nText("Failed to install AsaCrossChat plugin:"), error);
             toast.error(
                 t('crossChatConfig.pluginSetupFailed', {
                     defaultValue: 'Plugin setup failed: {{error}}',
@@ -244,7 +246,7 @@ export default function CrossChatConfigDialog({
             onSaved(isEnabled);
             onClose();
         } catch (error) {
-            console.error('Failed to save cross-chat configuration:', error);
+            console.error(__i18nText("Failed to save cross-chat configuration:"), error);
             const reason = typeof error === 'string' ? error : (error as Error)?.message || String(error);
             toast.error(
                 t('clusterManager.saveConfigFailedWithReason', {
@@ -742,7 +744,7 @@ EnableDiscordRelay=True`}
                                             type="password"
                                             value={config.pass}
                                             onChange={(e) => setConfig({ ...config, pass: e.target.value })}
-                                            placeholder="Enter password"
+                                            placeholder={__i18nText("Enter password")}
                                             className="w-full h-9 px-3 bg-[var(--input-background)] border border-[var(--input-border)] rounded-[8px] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-sky-500/60"
                                         />
                                     </div>

@@ -3,6 +3,8 @@ import { invoke } from '@tauri-apps/api/core';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle, Download, RefreshCw, AlertTriangle } from 'lucide-react';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface DiagnosticResult {
     steamcmd_installed: boolean;
@@ -23,7 +25,7 @@ export default function DiagnosticsPanel() {
             const dir = await invoke<string>('get_steamcmd_dir');
             setSteamcmdDir(dir);
         } catch (e) {
-            console.error('Failed to get SteamCMD dir:', e);
+            console.error(__i18nText("Failed to get SteamCMD dir:"), e);
         }
     };
 

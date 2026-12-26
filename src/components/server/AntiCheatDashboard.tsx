@@ -5,6 +5,8 @@ import { AntiCheatConfig, ViolationEvent, getAntiCheatConfig, saveAntiCheatConfi
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 // Sensitivity Mapping (value -> translation key suffix / English fallback)
 const SENSITIVITY_MAP = {
@@ -337,7 +339,7 @@ export default function AntiCheatDashboard({ serverId }: { serverId: number | nu
                                             }
                                         })}
                                         className="w-full bg-[var(--input-background)] border border-[var(--input-border)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] font-mono focus:outline-none focus:border-amber-500 h-20"
-                                        placeholder="God, Fly, Ghost..."
+                                        placeholder={__i18nText("God, Fly, Ghost...")}
                                     />
                                 </div>
                                 <div>

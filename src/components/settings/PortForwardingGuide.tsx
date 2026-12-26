@@ -5,6 +5,8 @@ import toast from 'react-hot-toast';
 import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface Step {
     id: number;
@@ -36,7 +38,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
         try {
             await invoke('plugin:opener|open_url', { url });
         } catch (error) {
-            console.error('Failed to open URL:', error);
+            console.error(__i18nText("Failed to open URL:"), error);
             window.open(url, '_blank');
         }
     };
@@ -133,7 +135,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
                         <ul className="space-y-1.5 text-xs">
                             <li className="flex items-center gap-2">
                                 <Router className={cn('w-3.5 h-3.5', theme.accentText)} strokeWidth={1.5} />
-                                <span className="text-[var(--text-primary)]">Advanced -&gt; Port Forwarding</span>
+                                <span className="text-[var(--text-primary)]">{__i18nText("Advanced -&gt; Port Forwarding")}</span>
                             </li>
                             <li className="flex items-center gap-2">
                                 <Settings className={cn('w-3.5 h-3.5', theme.accentText)} strokeWidth={1.5} />
@@ -141,7 +143,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
                             </li>
                             <li className="flex items-center gap-2">
                                 <Shield className={cn('w-3.5 h-3.5', theme.accentText)} strokeWidth={1.5} />
-                                <span className="text-[var(--text-primary)]">Firewall -&gt; Port Forwarding</span>
+                                <span className="text-[var(--text-primary)]">{__i18nText("Firewall -&gt; Port Forwarding")}</span>
                             </li>
                         </ul>
                     </div>
@@ -186,8 +188,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
                                             <td className="p-2.5 text-[var(--text-primary)]">{t('settings.portForwarding.steps.addRules.purposes.gamePlus')}</td>
                                             <td className="p-2.5">
                                                 <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
-                                                    <Check className="w-3 h-3" strokeWidth={2} /> ASE only
-                                                </span>
+                                                    <Check className="w-3 h-3" strokeWidth={2} /> {' '}{__i18nText("ASE only")}</span>
                                             </td>
                                         </tr>
                                         <tr>
@@ -196,8 +197,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
                                             <td className="p-2.5 text-[var(--text-primary)]">{t('settings.portForwarding.steps.addRules.purposes.query')}</td>
                                             <td className="p-2.5">
                                                 <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
-                                                    <Check className="w-3 h-3" strokeWidth={2} /> ASE only
-                                                </span>
+                                                    <Check className="w-3 h-3" strokeWidth={2} /> {' '}{__i18nText("ASE only")}</span>
                                             </td>
                                         </tr>
                                     </>
@@ -206,7 +206,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
                                     <td className={cn('p-2.5 font-mono tabular-nums', theme.accentText)}>27020</td>
                                     <td className="p-2.5 text-[var(--text-secondary)] font-mono">TCP</td>
                                     <td className="p-2.5 text-[var(--text-primary)]">{t('settings.portForwarding.steps.addRules.purposes.rcon')}</td>
-                                    <td className="p-2.5"><span className="text-[var(--text-muted)] font-medium">Optional</span></td>
+                                    <td className="p-2.5"><span className="text-[var(--text-muted)] font-medium">{__i18nText("Optional")}</span></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -215,9 +215,7 @@ export default function PortForwardingGuide({ serverType = 'ASA' }: PortForwardi
                         <div className="flex items-start gap-2 bg-sky-500/10 border border-sky-500/20 rounded-lg p-3">
                             <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" strokeWidth={1.5} />
                             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                                <strong className="text-sky-400">ASA Note:</strong> ARK: Survival Ascended only requires <strong>port 7777 UDP</strong>.
-                                Unlike ASE, ports 7778 (peer) and 27015 (query) are not needed.
-                            </p>
+                                <strong className="text-sky-400">ASA Note:</strong> {' '}{__i18nText("ARK: Survival Ascended only requires")}{' '}<strong>{__i18nText("port 7777 UDP")}</strong>{__i18nText(". Unlike ASE, ports 7778 (peer) and 27015 (query) are not needed.")}</p>
                         </div>
                     )}
                     <p className="text-xs text-[var(--text-muted)]">

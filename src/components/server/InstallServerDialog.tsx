@@ -39,6 +39,8 @@ import mapTheVolcano from '../../assets/maps/the_volcano.png';
 import mapNyrandil from '../../assets/maps/nyrandil.png';
 import mapBjarnheim from '../../assets/maps/bjarnheim.png';
 import { NumberInput } from '../ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface Props {
     onClose: () => void;
@@ -311,7 +313,7 @@ export default function InstallServerDialog({ onClose }: Props) {
                 setBaseDir(folder);
             }
         } catch (error) {
-            console.error('Failed to select folder:', error);
+            console.error(__i18nText("Failed to select folder:"), error);
         }
     };
 
@@ -382,7 +384,7 @@ export default function InstallServerDialog({ onClose }: Props) {
                         server.config.customArgs = newCustomArgs;
                         server.config.custom_args = newCustomArgs;
                     } catch (err) {
-                        console.error('Failed to auto-configure modded map launch args:', err);
+                        console.error(__i18nText("Failed to auto-configure modded map launch args:"), err);
                     }
                 }
             }
@@ -392,7 +394,7 @@ export default function InstallServerDialog({ onClose }: Props) {
             if (useInstallStore.getState().retiredJobIds[jobId] || /installation cancelled/i.test(String(error))) {
                 return;
             }
-            console.error('Installation failed:', error);
+            console.error(__i18nText("Installation failed:"), error);
             toast.error(`${t('dialogs.installServer.installationFailed')}: ${error}`, {
                 id: `install-toast-${jobId}`
             });

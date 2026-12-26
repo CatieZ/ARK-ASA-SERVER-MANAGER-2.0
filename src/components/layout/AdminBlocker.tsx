@@ -2,6 +2,8 @@ import { Shield, AlertTriangle, XCircle } from 'lucide-react';
 import { exit } from '@tauri-apps/plugin-process';
 import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function AdminBlocker() {
     const { t } = useTranslation();
@@ -9,7 +11,7 @@ export default function AdminBlocker() {
         try {
             await invoke('request_admin_privileges');
         } catch (e) {
-            console.error('Failed to request admin:', e);
+            console.error(__i18nText("Failed to request admin:"), e);
         }
     };
 

@@ -18,6 +18,8 @@ import EnhancedServerCard from './EnhancedServerCard';
 import ServerFolder from './ServerFolder';
 import type { Server } from '../../types';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface EnhancedDashboardProps {
   onServerSelect?: (server: Server) => void;
@@ -136,7 +138,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
     (serverId: number) => {
       archiveServer(serverId, 'Manual archive');
       onArchiveServer?.(serverId);
-      toast.success('Server archived');
+      toast.success(__i18nText("Server archived"));
     },
     [archiveServer, onArchiveServer]
   );
@@ -145,7 +147,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
     (serverId: number) => {
       restoreServer(serverId);
       onRestoreServer?.(serverId);
-      toast.success('Server restored');
+      toast.success(__i18nText("Server restored"));
     },
     [restoreServer, onRestoreServer]
   );
@@ -163,7 +165,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
           {/* Title and Controls */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-white">Server Manager</h1>
+              <h1 className="text-3xl font-bold text-white">{__i18nText("Server Manager")}</h1>
               <p className="text-sm text-slate-400 mt-1">
                 {stats.total} servers • {stats.online} online • {stats.archived} archived
               </p>
@@ -232,7 +234,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <input
                 type="text"
-                placeholder="Search servers..."
+                placeholder={__i18nText("Search servers...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 rounded-lg bg-slate-800/50 border border-slate-700/50 text-white placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
@@ -261,7 +263,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
                 className="space-y-3"
               >
                 <div className="space-y-2">
-                  <label className="text-xs font-medium text-slate-400">Status Filter</label>
+                  <label className="text-xs font-medium text-slate-400">{__i18nText("Status Filter")}</label>
                   <div className="flex flex-wrap gap-2">
                     {getStatusOptions().map((status) => (
                       <motion.button
@@ -301,7 +303,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
           animate={{ x: 0, opacity: 1 }}
           className="w-64 border-r border-slate-700/50 bg-slate-900/50 overflow-y-auto p-4 space-y-2"
         >
-          <h2 className="text-sm font-semibold text-slate-300 px-3 py-2">Folders</h2>
+          <h2 className="text-sm font-semibold text-slate-300 px-3 py-2">{__i18nText("Folders")}</h2>
           {folders.length > 0 ? (
             folders.map((folder) => (
               <ServerFolder
@@ -313,7 +315,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
               />
             ))
           ) : (
-            <p className="text-xs text-slate-500 px-3">No folders yet</p>
+            <p className="text-xs text-slate-500 px-3">{__i18nText("No folders yet")}</p>
           )}
         </motion.div>
 
@@ -330,7 +332,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
               >
                 <div className="flex items-center gap-2 mb-4">
                   <Zap className="h-5 w-5 text-yellow-400" />
-                  <h3 className="text-lg font-semibold text-white">Pinned Servers</h3>
+                  <h3 className="text-lg font-semibold text-white">{__i18nText("Pinned Servers")}</h3>
                   <span className="text-sm text-slate-400">({pinnedServers.length})</span>
                 </div>
 
@@ -433,8 +435,7 @@ export const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
                       onClick={() => setSearchQuery('')}
                       className="text-purple-400 hover:text-purple-300 transition-colors text-sm"
                     >
-                      Clear search
-                    </button>
+                      {__i18nText("Clear search")}</button>
                   )}
                 </div>
               </motion.div>

@@ -5,6 +5,8 @@ import { cn } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
 import { ConflictCheckResult } from '../../utils/tauri';
 import { allocateNextAvailablePorts, ServerPortConfig, MinimalServerProfile } from '../../utils/portAllocator';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface PortConflictModalProps {
     isOpen: boolean;
@@ -74,7 +76,7 @@ export default function PortConflictModal({
                                     : t('serverManager.conflicts.softTitle', 'Port Conflict Warning')}
                             </h2>
                             <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5 tabular-nums">
-                                {result.conflicts.length} conflicting port{result.conflicts.length > 1 ? 's' : ''} detected
+                                {result.conflicts.length} {' '}{__i18nText("conflicting port")}{result.conflicts.length > 1 ? 's' : ''} detected
                             </p>
                         </div>
                     </div>

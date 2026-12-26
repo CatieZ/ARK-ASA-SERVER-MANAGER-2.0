@@ -48,6 +48,8 @@ import { usePublicIP } from '../hooks/usePublicIP';
 import serverBrowserGuide from '../assets/server_browser_guide.png';
 
 import { NumberInput } from '../components/ui/NumberInput';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface ServerLogEvent {
     server_id: number;
@@ -156,7 +158,7 @@ export default function ServerManager() {
                     setServerUpdateSettings(res);
                 }
             })
-            .catch(e => console.error("Failed to load server update settings:", e));
+            .catch(e => console.error(__i18nText("Failed to load server update settings:"), e));
         return () => { isMounted = false; };
     }, [servers.length]);
 
@@ -281,7 +283,7 @@ export default function ServerManager() {
 
                 toast.success(t('serverManager.toast.nameUpdated', { name: newName, defaultValue: `Profile name updated to "${newName}"` }));
             } catch (err) {
-                console.error("Failed to rename server profile:", err);
+                console.error(__i18nText("Failed to rename server profile:"), err);
                 toast.error(t('serverManager.renameFailed', 'Failed to update profile name.'));
             } finally {
                 setEditingServerId(null);
@@ -348,7 +350,7 @@ export default function ServerManager() {
             }
             return true;
         } catch (error) {
-            console.error("Failed to check port conflicts:", error);
+            console.error(__i18nText("Failed to check port conflicts:"), error);
             // If check fails, proceed anyway and let backend handle errors
             return true;
         }
@@ -377,7 +379,7 @@ export default function ServerManager() {
                 await handleStartServer(targetServerId, true);
             }
         } catch (err) {
-            console.error("Failed to auto-fix ports:", err);
+            console.error(__i18nText("Failed to auto-fix ports:"), err);
             toast.error(t('serverManager.toast.autoFixPortsFailed', { error: String(err), defaultValue: `Auto-fix ports failed: ${err}` }));
         } finally {
             setShowConflictModal(false);
@@ -422,7 +424,7 @@ export default function ServerManager() {
             });
             setServers(updatedServers);
         } catch (error) {
-            console.error('Failed to toggle automation:', error);
+            console.error(__i18nText("Failed to toggle automation:"), error);
             toast.error(t('serverManager.automationFailed', { error }));
         }
     };
@@ -442,7 +444,7 @@ export default function ServerManager() {
             setIsBulkMove(false);
             setShowMoveDialog(true);
         } catch (error) {
-            console.error('Failed to prepare move server:', error);
+            console.error(__i18nText("Failed to prepare move server:"), error);
             toast.error(t('serverManager.move.failed', 'Failed to prepare move server.'));
         }
     };
@@ -458,7 +460,7 @@ export default function ServerManager() {
                 return selectedPath as string;
             }
         } catch (error) {
-            console.error('Failed to browse folder:', error);
+            console.error(__i18nText("Failed to browse folder:"), error);
         }
         return null;
     };
@@ -477,7 +479,7 @@ export default function ServerManager() {
             const result = await clearModCache(serverId);
             toast.success(result, { id: 'clear-mod-cache', duration: 6000 });
         } catch (error) {
-            console.error('Failed to clear mod cache:', error);
+            console.error(__i18nText("Failed to clear mod cache:"), error);
             toast.error(t('serverManager.modCache.failed', 'Failed to clear mod cache.'), { id: 'clear-mod-cache' });
         }
     };
@@ -529,7 +531,7 @@ export default function ServerManager() {
                 refreshServers();
                 setSelectedServers([]);
             } catch (error) {
-                console.error('Failed to bulk move servers:', error);
+                console.error(__i18nText("Failed to bulk move servers:"), error);
                 toast.error(t('serverManager.move.failed', 'Failed to move servers.'), { id: 'bulk-move' });
             }
         } else if (moveServerTarget) {
@@ -542,7 +544,7 @@ export default function ServerManager() {
                 toast.success(t('serverManager.move.success', 'Server folder updated successfully!'), { id: toastId });
                 refreshServers();
             } catch (error) {
-                console.error('Failed to move server:', error);
+                console.error(__i18nText("Failed to move server:"), error);
                 toast.error(String(error) || t('serverManager.move.failed', 'Failed to move server.'), { id: toastId });
                 refreshServers();
             }
@@ -963,7 +965,7 @@ export default function ServerManager() {
             setDeleteConfirmServer(null);
             setDeleteSaveInfo(null);
         } catch (error) {
-            console.error('Failed to delete server:', error);
+            console.error(__i18nText("Failed to delete server:"), error);
             toast.error(t('serverManager.deleteFailed', { error: String(error) }), { id: 'delete-server' });
         }
     };
@@ -1201,7 +1203,7 @@ export default function ServerManager() {
                 setShowMoveDialog(true);
             }
         } catch (error) {
-            console.error('Failed to bulk move servers:', error);
+            console.error(__i18nText("Failed to bulk move servers:"), error);
             toast.error(t('serverManager.move.failed', 'Failed to prepare move servers.'));
         }
     };
@@ -2005,7 +2007,7 @@ export default function ServerManager() {
                                             const updated = servers.map(s => s.id === server.id ? { ...s, startupDelay: delay } : s);
                                             setServers(updated);
                                         } catch (err) {
-                                            console.error("Failed to update delay:", err);
+                                            console.error(__i18nText("Failed to update delay:"), err);
                                         }
                                     }}
                                     className="w-11 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[6px] px-1.5 py-0.5 text-[var(--text-primary)] font-mono text-center text-xs focus:outline-none focus:border-sky-500"
@@ -2026,7 +2028,7 @@ export default function ServerManager() {
                                             const updated = servers.map(s => s.id === server.id ? { ...s, startupPriority: priority } : s);
                                             setServers(updated);
                                         } catch (err) {
-                                            console.error("Failed to update priority:", err);
+                                            console.error(__i18nText("Failed to update priority:"), err);
                                         }
                                     }}
                                     className="w-10 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[6px] px-1.5 py-0.5 text-[var(--text-primary)] font-mono text-center text-xs focus:outline-none focus:border-sky-500"
@@ -2519,11 +2521,11 @@ export default function ServerManager() {
                                 <div className="flex items-start gap-3">
                                     <span className="flex items-center justify-center w-6 h-6 rounded-[6px] bg-[var(--bg-deep)] text-xs font-mono tabular-nums font-medium text-[var(--text-primary)] shrink-0 mt-0.5 border border-[var(--border)]">2</span>
                                     <div>
-                                        <span>{t('serverManager.guide.step2a', 'Then, under the')} <strong className="text-[var(--text-primary)]">Unofficial</strong> {t('serverManager.guide.step2b', 'tab, enable the checkboxes at the bottom:')}</span>
+                                        <span>{t('serverManager.guide.step2a', 'Then, under the')} <strong className="text-[var(--text-primary)]">{__i18nText("Unofficial")}</strong> {t('serverManager.guide.step2b', 'tab, enable the checkboxes at the bottom:')}</span>
                                         <ul className="list-disc pl-5 mt-2 space-y-1 text-[var(--text-secondary)]">
-                                            <li>{t('serverManager.guide.enable', 'Enable')} <strong className="text-[var(--text-primary)]">Show Password Protected Servers</strong> {t('serverManager.guide.ifPassword', '(if your server has a password).')}</li>
-                                            <li>{t('serverManager.guide.enable', 'Enable')} <strong className="text-[var(--text-primary)]">Show Player Servers</strong>.</li>
-                                            <li>{t('serverManager.guide.crossplayA', 'If the server is set to crossplay, enable the crossplay-related checkboxes. If it is')} <strong className="text-amber-500">{t('serverManager.guide.not', 'not')}</strong> {t('serverManager.guide.crossplayB', 'a crossplay server, make sure to enable the')} <strong className="text-[var(--text-primary)]">PC-Only Online Multiplayer</strong> {t('serverManager.guide.checkbox', 'checkbox.')}</li>
+                                            <li>{t('serverManager.guide.enable', 'Enable')} <strong className="text-[var(--text-primary)]">{__i18nText("Show Password Protected Servers")}</strong> {t('serverManager.guide.ifPassword', '(if your server has a password).')}</li>
+                                            <li>{t('serverManager.guide.enable', 'Enable')} <strong className="text-[var(--text-primary)]">{__i18nText("Show Player Servers")}</strong>.</li>
+                                            <li>{t('serverManager.guide.crossplayA', 'If the server is set to crossplay, enable the crossplay-related checkboxes. If it is')} <strong className="text-amber-500">{t('serverManager.guide.not', 'not')}</strong> {t('serverManager.guide.crossplayB', 'a crossplay server, make sure to enable the')} <strong className="text-[var(--text-primary)]">{__i18nText("PC-Only Online Multiplayer")}</strong> {t('serverManager.guide.checkbox', 'checkbox.')}</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -2542,7 +2544,7 @@ export default function ServerManager() {
                                 </div>
                                 <div className="bg-[var(--bg-deep)] border border-[var(--border)] rounded-[10px] p-4 text-xs text-[var(--text-secondary)]">
                                     <strong className="text-[var(--text-primary)] font-medium block mb-1">{t('serverManager.guide.filtersTitle', 'Additional Filters & Mods Checklist:')}</strong>
-                                    {t('serverManager.guide.filtersA', 'Make sure that the server filters for')} <strong className="text-[var(--text-primary)]">Maps</strong> {t('serverManager.guide.and', 'and')} <strong className="text-[var(--text-primary)]">PvP/PvE</strong> {t('serverManager.guide.filtersB', 'are either set to')} <strong className="text-[var(--text-primary)]">All</strong> {t('serverManager.guide.filtersC', "or match your server's current settings exactly, and that the list is not being filtered by any active mods.")}
+                                    {t('serverManager.guide.filtersA', 'Make sure that the server filters for')} <strong className="text-[var(--text-primary)]">{__i18nText("Maps")}</strong> {t('serverManager.guide.and', 'and')} <strong className="text-[var(--text-primary)]">PvP/PvE</strong> {t('serverManager.guide.filtersB', 'are either set to')} <strong className="text-[var(--text-primary)]">{__i18nText("All")}</strong> {t('serverManager.guide.filtersC', "or match your server's current settings exactly, and that the list is not being filtered by any active mods.")}
                                 </div>
                                 <div className="bg-[var(--bg-deep)] border border-[var(--border)] rounded-[10px] p-4 text-xs text-[var(--text-secondary)] leading-relaxed">
                                     <strong className="text-[var(--text-primary)] font-medium flex items-center gap-2 mb-1.5">
@@ -2551,8 +2553,8 @@ export default function ServerManager() {
                                     </strong>
                                     {t('serverManager.guide.consoleA', 'If console or LAN players receive')} <span className="text-amber-400 font-mono">"Login Failed, Connection Lost"</span> {t('serverManager.guide.consoleB', 'when clicking the server from the browser (caused by router NAT loopback), they can direct-connect in seconds:')}
                                     <ol className="list-decimal pl-5 mt-1.5 space-y-1 text-[var(--text-secondary)]">
-                                        <li>{t('serverManager.guide.consoleStep1a', 'On console, go to')} <strong className="text-[var(--text-primary)]">Settings</strong> → <strong className="text-[var(--text-primary)]">Advanced</strong> {t('serverManager.guide.consoleStep1b', 'and toggle')} <strong className="text-sky-400">Console Access: ON</strong>.</li>
-                                        <li>{t('serverManager.guide.press', 'Press')} <kbd className="bg-[var(--surface)] px-1.5 py-0.5 rounded-[4px] border border-[var(--border)] text-xs font-mono text-[var(--text-primary)]">L1 + R1 + Square + Triangle</kbd> {t('serverManager.guide.consoleStep2', '(or Options → console icon) in the main menu.')}</li>
+                                        <li>{t('serverManager.guide.consoleStep1a', 'On console, go to')} <strong className="text-[var(--text-primary)]">{__i18nText("Settings")}</strong> → <strong className="text-[var(--text-primary)]">{__i18nText("Advanced")}</strong> {t('serverManager.guide.consoleStep1b', 'and toggle')} <strong className="text-sky-400">{__i18nText("Console Access: ON")}</strong>.</li>
+                                        <li>{t('serverManager.guide.press', 'Press')} <kbd className="bg-[var(--surface)] px-1.5 py-0.5 rounded-[4px] border border-[var(--border)] text-xs font-mono text-[var(--text-primary)]">{__i18nText("L1 + R1 + Square + Triangle")}</kbd> {t('serverManager.guide.consoleStep2', '(or Options → console icon) in the main menu.')}</li>
                                         <li>{t('serverManager.guide.type', 'Type')} <code className="bg-[var(--surface)] px-2 py-0.5 rounded-[4px] border border-[var(--border)] text-sky-400 font-mono">open &lt;Host_Local_IP&gt;:7777</code> {t('serverManager.guide.eg', '(e.g.')} <code className="text-emerald-400 font-mono">open 192.168.1.50:7777</code>) {t('serverManager.guide.consoleStep3', 'and press enter to connect directly across your home network.')}</li>
                                     </ol>
                                 </div>

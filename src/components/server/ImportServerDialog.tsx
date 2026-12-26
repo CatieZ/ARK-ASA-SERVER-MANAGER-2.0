@@ -7,6 +7,8 @@ import { importServer, importAseServer, previewImportSettings, selectFolder } fr
 import type { ImportPreview } from '../../utils/tauri';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface Props {
     onClose: () => void;
@@ -38,7 +40,7 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
                 setServerName(result.sessionName);
             }
         } catch (err) {
-            console.error('Failed to preview settings:', err);
+            console.error(__i18nText("Failed to preview settings:"), err);
             setPreview(null);
         } finally {
             setIsPreviewing(false);
@@ -73,7 +75,7 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
                 }
             }
         } catch (err) {
-            console.error('Failed to select folder:', err);
+            console.error(__i18nText("Failed to select folder:"), err);
         }
     };
 
@@ -158,8 +160,7 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
                                         : 'bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
-                                ARK: Survival Ascended
-                            </button>
+                                {__i18nText("ARK: Survival Ascended")}</button>
                             <button
                                 onClick={() => { setServerType('ASE'); setPreview(null); }}
                                 disabled={isImporting}
@@ -169,8 +170,7 @@ export default function ImportServerDialog({ onClose, initialType = 'ASA' }: Pro
                                         : 'bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
-                                ARK: Survival Evolved
-                            </button>
+                                {__i18nText("ARK: Survival Evolved")}</button>
                         </div>
                     </div>
 

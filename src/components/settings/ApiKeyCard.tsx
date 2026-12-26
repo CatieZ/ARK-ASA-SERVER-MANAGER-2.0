@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Lock, Eye, EyeOff, ExternalLink, CheckCircle, AlertCircle, HelpCircle, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ApiKeyCardProps {
     title: string;
@@ -92,8 +94,7 @@ export default function ApiKeyCard({
             <div className="space-y-4">
                 <div>
                     <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                        API key configuration
-                    </label>
+                        {__i18nText("API key configuration")}</label>
                     <div className="relative">
                         <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]">
                             <Lock className="w-4 h-4" strokeWidth={1.5} />

@@ -4,6 +4,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { Activity, ArrowDown, ArrowUp, Loader2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { ClusterNodeData, RollingRestartJobStatus } from './types/cluster';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface RollingRestartDialogProps {
     isOpen: boolean;
@@ -73,7 +75,7 @@ export function RollingRestartDialog({
                 },
             });
             onJobUpdate(job);
-            toast.success('Rolling restart started.');
+            toast.success(__i18nText("Rolling restart started."));
         } catch (err) {
             toast.error(String(err));
         } finally {
@@ -103,8 +105,8 @@ export function RollingRestartDialog({
                             <Activity className="w-4 h-4" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Rolling Restart</h3>
-                            <p className="text-xs text-[var(--text-secondary)]">Sequential restart waiting for confirmed online readiness before advancing</p>
+                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Rolling Restart")}</h3>
+                            <p className="text-xs text-[var(--text-secondary)]">{__i18nText("Sequential restart waiting for confirmed online readiness before advancing")}</p>
                         </div>
                     </div>
                     <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer">
@@ -138,14 +140,13 @@ export function RollingRestartDialog({
                                     onClick={() => handleControl('cancel')}
                                     className="h-8 px-3.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 cursor-pointer"
                                 >
-                                    Cancel Remaining
-                                </button>
+                                    {__i18nText("Cancel Remaining")}</button>
                             </div>
                         </div>
                     ) : (
                         <>
                             <div className="space-y-1.5">
-                                <label className="text-[var(--text-secondary)] font-medium block">Restart Order</label>
+                                <label className="text-[var(--text-secondary)] font-medium block">{__i18nText("Restart Order")}</label>
                                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] divide-y divide-[var(--border)]">
                                     {order.map((sid, idx) => {
                                         const node = nodes.find((n) => n.serverId === sid);
@@ -185,16 +186,16 @@ export function RollingRestartDialog({
                                     <input type="text" value={warningsText} onChange={(e) => setWarningsText(e.target.value)} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)] font-mono" />
                                 </label>
                                 <label className="space-y-1 block">
-                                    <span className="text-[var(--text-secondary)]">On failure</span>
+                                    <span className="text-[var(--text-secondary)]">{__i18nText("On failure")}</span>
                                     <select value={onFailure} onChange={(e) => setOnFailure(e.target.value as 'stop' | 'continue')} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)]">
-                                        <option value="stop">Stop sequence</option>
-                                        <option value="continue">Continue to next server</option>
+                                        <option value="stop">{__i18nText("Stop sequence")}</option>
+                                        <option value="continue">{__i18nText("Continue to next server")}</option>
                                     </select>
                                 </label>
                             </div>
 
                             <label className="space-y-1 block">
-                                <span className="text-[var(--text-secondary)]">Broadcast message template</span>
+                                <span className="text-[var(--text-secondary)]">{__i18nText("Broadcast message template")}</span>
                                 <input type="text" value={template} onChange={(e) => setTemplate(e.target.value)} className="w-full h-9 px-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)]" />
                             </label>
 
@@ -208,13 +209,11 @@ export function RollingRestartDialog({
 
                 <div className="shrink-0 flex justify-end gap-2 px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg-deep)]">
                     <button type="button" onClick={onClose} className="h-8 px-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-secondary)] cursor-pointer">
-                        Close
-                    </button>
+                        {__i18nText("Close")}</button>
                     {(!activeJob || (activeJob.state !== 'running' && activeJob.state !== 'paused')) && (
                         <button type="button" onClick={handleStart} disabled={submitting || order.length === 0} className="h-8 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold cursor-pointer disabled:opacity-45">
                             {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1" /> : null}
-                            Start Rolling Restart
-                        </button>
+                            {__i18nText("Start Rolling Restart")}</button>
                     )}
                 </div>
             </div>
