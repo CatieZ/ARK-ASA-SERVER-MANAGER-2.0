@@ -17,6 +17,19 @@
 
 ---
 
+## 📌 About this fork
+
+This is a community fork of [sanjay-m6/ARK-ASA-SERVER-MANAGER-2.0](https://github.com/sanjay-m6/ARK-ASA-SERVER-MANAGER-2.0), distributed under the same [MIT License](LICENSE) (original copyright © 2024 Sanjay).
+
+Fork additions:
+
+- Dual-stack IPv6 detection and IPv6-aware server management
+- IPv6 → IPv4 relay (`main` branch)
+- Player-side NAT64 / 464XLAT guide (`ipv6-nat64-client` branch)
+- Complete Simplified Chinese localization
+
+---
+
 ## ✨ Features
 
 ### 🎮 Dual-Game Support (ASA & ASE)
