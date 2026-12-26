@@ -4434,6 +4434,13 @@
       "updateHistoryEmpty": "Updates will appear here once installed or skipped.",
       "verified": "Verified",
       "verifyingKey": "Verifying API Key with CurseForge servers..."
+    },
+    "license": {
+      "title": "License & credits",
+      "description": "This fork is based on ARK ASA Server Manager 2.0 by Sanjay and is distributed under the MIT License.",
+      "copyright": "Original copyright © 2024 Sanjay",
+      "upstream": "Upstream project on GitHub",
+      "show": "View MIT License"
     }
   },
   "firewallConfig": {

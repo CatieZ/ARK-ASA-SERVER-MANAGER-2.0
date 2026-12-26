@@ -12,6 +12,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import FirewallSettings from '../components/settings/FirewallSettings';
 import StartupSettings from '../components/settings/StartupSettings';
 import AppearanceSettings from '../components/settings/AppearanceSettings';
+import LicenseNotice from '../components/settings/LicenseNotice';
 import LanguageSettings from '../components/settings/LanguageSettings';
 import WebPanelSettings from '../components/settings/WebPanelSettings';
 import NotificationSettings from '../components/settings/NotificationSettings';
@@ -1924,6 +1925,8 @@ export default function Settings() {
                 </div>,
                 document.body
             )}
+
+            <LicenseNotice />
         </div>
     );
 }
