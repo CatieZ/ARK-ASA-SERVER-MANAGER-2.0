@@ -26,6 +26,8 @@ import MoveServerDialog from '../../components/server/MoveServerDialog';
 import { moveServer, openInExplorer } from '../../utils/tauri';
 import { open } from '@tauri-apps/plugin-dialog';
 import { NumberInput } from '../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function ASEServerManager() {
   const {
@@ -146,7 +148,7 @@ export default function ASEServerManager() {
       toast.success(current ? t('serverManager.automationDisabled', 'Automation disabled') : t('serverManager.automationEnabled', 'Automation enabled'));
       setServers(servers.map(s => s.id === serverId ? { ...s, [field]: !current } : s));
     } catch (error) {
-      console.error('Failed to toggle ASE automation:', error);
+      console.error(__i18nText("Failed to toggle ASE automation:"), error);
       toast.error(t('serverManager.automationFailed', 'Failed to toggle automation'));
     }
   };
@@ -381,7 +383,7 @@ export default function ASEServerManager() {
         setServers(servers.map(s => s.id === server.id ? { ...s, name: trimmed } : s));
         toast.success(t('serverManager.nameUpdated', 'Server name updated successfully.'));
       } catch (err) {
-        console.error('Failed to rename server:', err);
+        console.error(__i18nText("Failed to rename server:"), err);
         toast.error(t('serverManager.renameFailed', 'Failed to rename server.'));
       } finally {
         setEditingServerId(null);
@@ -444,7 +446,7 @@ export default function ASEServerManager() {
       setIsBulkMove(false);
       setShowMoveDialog(true);
     } catch (error) {
-      console.error('Failed to prepare move server:', error);
+      console.error(__i18nText("Failed to prepare move server:"), error);
       toast.error(t('serverManager.move.failed', 'Failed to prepare move server.'));
     }
   };
@@ -460,7 +462,7 @@ export default function ASEServerManager() {
         return selectedPath as string;
       }
     } catch (error) {
-      console.error('Failed to browse folder:', error);
+      console.error(__i18nText("Failed to browse folder:"), error);
     }
     return null;
   };
@@ -512,7 +514,7 @@ export default function ASEServerManager() {
         refreshServers();
         setSelectedServers([]);
       } catch (error) {
-        console.error('Failed to bulk move servers:', error);
+        console.error(__i18nText("Failed to bulk move servers:"), error);
         toast.error(t('serverManager.move.failed', 'Failed to move servers.'), { id: 'bulk-move-ase' });
       }
     } else if (moveServerTarget) {
@@ -525,7 +527,7 @@ export default function ASEServerManager() {
         toast.success(t('serverManager.move.success', 'Server folder updated successfully!'), { id: toastId });
         refreshServers();
       } catch (error) {
-        console.error('Failed to move server:', error);
+        console.error(__i18nText("Failed to move server:"), error);
         toast.error(String(error) || t('serverManager.move.failed', 'Failed to move server.'), { id: toastId });
         refreshServers();
       }
@@ -621,7 +623,7 @@ export default function ASEServerManager() {
         setShowMoveDialog(true);
       }
     } catch (error) {
-      console.error('Failed to bulk move servers:', error);
+      console.error(__i18nText("Failed to bulk move servers:"), error);
       toast.error(t('serverManager.move.failed', 'Failed to prepare move servers.'));
     }
   };
@@ -885,7 +887,7 @@ export default function ASEServerManager() {
                       </div>
                       <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--surface-hover)] rounded-xl shadow-inner border border-[var(--border)]">
                           <Terminal className="w-3.5 h-3.5 text-amber-500" />
-                          <span className="font-mono text-xs">Port {srv.port}</span>
+                          <span className="font-mono text-xs">{__i18nText("Port")}{' '}{srv.port}</span>
                       </div>
                       <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--surface-hover)] rounded-xl shadow-inner border border-[var(--border)]">
                           <Shield className="w-3.5 h-3.5 text-amber-500" />
@@ -1218,7 +1220,7 @@ export default function ASEServerManager() {
                                             setServers(servers.map(s => s.id === srv.id ? { ...s, branch: newBranch } : s));
                                             toast.success(t('serverManager.branchUpdated', 'Server version updated. Click the download icon to validate/apply.'));
                                         } catch (err) {
-                                            console.error('Failed to update branch:', err);
+                                            console.error(__i18nText("Failed to update branch:"), err);
                                             toast.error(t('serverManager.branchUpdateFailed', 'Failed to update version/branch'));
                                         }
                                     }}
@@ -1250,7 +1252,7 @@ export default function ASEServerManager() {
                                                 toast(String(err), { icon: 'ℹ️' });
                                                 return;
                                             }
-                                            console.error('Failed to update server:', err);
+                                            console.error(__i18nText("Failed to update server:"), err);
                                             setShowUpdateConsole(prev => ({ ...prev, [srv.id]: true }));
                                             toast.error(t('serverManager.updateFailed', `Update failed: ${err}`));
                                             refreshServers();
@@ -1400,7 +1402,7 @@ export default function ASEServerManager() {
                                                  await updateAseServer(srv.id, { startupDelay: delay });
                                                  setServers(servers.map(s => s.id === srv.id ? { ...s, startupDelay: delay } : s));
                                              } catch (err) {
-                                                 console.error('Failed to update delay:', err);
+                                                 console.error(__i18nText("Failed to update delay:"), err);
                                              }
                                          }}
                                          className="w-12 bg-[var(--surface-hover)] border border-[var(--border)] rounded-lg px-1.5 py-0.5 text-[var(--text-primary)] font-mono text-center focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50"
@@ -1420,7 +1422,7 @@ export default function ASEServerManager() {
                                                  await updateAseServer(srv.id, { startupPriority: priority });
                                                  setServers(servers.map(s => s.id === srv.id ? { ...s, startupPriority: priority } : s));
                                              } catch (err) {
-                                                 console.error('Failed to update priority:', err);
+                                                 console.error(__i18nText("Failed to update priority:"), err);
                                              }
                                          }}
                                          className="w-10 bg-[var(--surface-hover)] border border-[var(--border)] rounded-lg px-1.5 py-0.5 text-[var(--text-primary)] font-mono text-center focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50"

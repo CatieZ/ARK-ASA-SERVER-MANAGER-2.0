@@ -14,6 +14,8 @@ import {
 import { cn, formatBytes } from '../../utils/helpers';
 import { useGameStore } from '../../stores/gameStore';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export type CloudProviderKind = 's3' | 'b2' | 'dropbox' | 'gdrive' | 'ftp';
 
@@ -81,7 +83,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                 if (!cancelled && cfg) setConfig({ ...DEFAULT_CONFIG, ...cfg });
             })
             .catch((err) => {
-                console.error('Failed to load cloud backup config:', err);
+                console.error(__i18nText("Failed to load cloud backup config:"), err);
                 toast.error(`Failed to load cloud settings: ${String(err)}`);
             })
             .finally(() => {
@@ -96,7 +98,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
         setSaving(true);
         try {
             await invoke('save_cloud_backup_config', { config });
-            toast.success('Cloud backup configuration saved');
+            toast.success(__i18nText("Cloud backup configuration saved"));
         } catch (err) {
             toast.error(`Save failed: ${String(err)}`);
         } finally {
@@ -136,7 +138,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
 
     const handleDownload = async (remoteKey: string) => {
         if (!serverId) {
-            toast.error('Select a server before downloading a cloud snapshot');
+            toast.error(__i18nText("Select a server before downloading a cloud snapshot"));
             return;
         }
         setDownloadingKey(remoteKey);
@@ -175,8 +177,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                         </div>
                         <div>
                             <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                                Encrypted off-site cloud backup sync
-                            </h2>
+                                {__i18nText("Encrypted off-site cloud backup sync")}</h2>
                             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                                 Zero-knowledge AES-256-GCM + Zstd replication via OpenDAL (S3 / R2 / MinIO, Backblaze B2, Dropbox, Google Drive, FTP)
                             </p>
@@ -185,8 +186,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
 
                     <label className="flex items-center gap-2.5 cursor-pointer bg-[var(--bg-deep)] px-3.5 h-9 rounded-lg border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors">
                         <span className="text-xs font-medium text-[var(--text-primary)]">
-                            Enable auto cloud sync
-                        </span>
+                            {__i18nText("Enable auto cloud sync")}</span>
                         <input
                             type="checkbox"
                             checked={config.enabled}
@@ -199,8 +199,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                            Storage provider
-                        </label>
+                            {__i18nText("Storage provider")}</label>
                         <select
                             value={p}
                             onChange={(e) =>
@@ -212,14 +211,13 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                             <option value="b2">Backblaze B2</option>
                             <option value="dropbox">Dropbox</option>
                             <option value="gdrive">Google Drive</option>
-                            <option value="ftp">FTP Server</option>
+                            <option value="ftp">{__i18nText("FTP Server")}</option>
                         </select>
                     </div>
 
                     <div>
                         <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                            Remote folder prefix
-                        </label>
+                            {__i18nText("Remote folder prefix")}</label>
                         <input
                             type="text"
                             value={config.remotePrefix}
@@ -232,8 +230,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                     {(p === 's3' || p === 'b2') && (
                         <div>
                             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                Bucket name
-                            </label>
+                                {__i18nText("Bucket name")}</label>
                             <input
                                 type="text"
                                 value={config.bucket || ''}
@@ -260,8 +257,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                             </div>
                             <div>
                                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                    Region
-                                </label>
+                                    {__i18nText("Region")}</label>
                                 <input
                                     type="text"
                                     value={config.region || ''}
@@ -276,8 +272,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                     {p === 'b2' && (
                         <div>
                             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                Backblaze Bucket ID
-                            </label>
+                                {__i18nText("Backblaze Bucket ID")}</label>
                             <input
                                 type="text"
                                 value={config.bucketId || ''}
@@ -290,8 +285,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                     {p === 'ftp' && (
                         <div>
                             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                FTP endpoint URI
-                            </label>
+                                {__i18nText("FTP endpoint URI")}</label>
                             <input
                                 type="text"
                                 value={config.endpoint || ''}
@@ -333,8 +327,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                         <>
                             <div>
                                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                    OAuth Access Token
-                                </label>
+                                    {__i18nText("OAuth Access Token")}</label>
                                 <input
                                     type="password"
                                     value={config.secretAccessKey || ''}
@@ -383,8 +376,8 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[var(--border)]">
                     <label className="flex items-center justify-between p-4 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] cursor-pointer">
                         <div>
-                            <span className="text-sm font-medium text-[var(--text-primary)] block">Zstd stream compression</span>
-                            <span className="text-xs text-[var(--text-secondary)]">Recompresses snapshots before transfer for minimal bandwidth</span>
+                            <span className="text-sm font-medium text-[var(--text-primary)] block">{__i18nText("Zstd stream compression")}</span>
+                            <span className="text-xs text-[var(--text-secondary)]">{__i18nText("Recompresses snapshots before transfer for minimal bandwidth")}</span>
                         </div>
                         <input
                             type="checkbox"
@@ -397,13 +390,12 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                     <div className="p-4 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] space-y-2">
                         <label className="flex items-center gap-2 text-xs font-medium text-[#4cc38a]">
                             <KeyRound className="w-3.5 h-3.5" strokeWidth={1.5} />
-                            AES-256-GCM encryption passphrase
-                        </label>
+                            {__i18nText("AES-256-GCM encryption passphrase")}</label>
                         <input
                             type="password"
                             value={config.encryptionPassphrase || ''}
                             onChange={(e) => setConfig({ ...config, encryptionPassphrase: e.target.value })}
-                            placeholder="Leave blank for unencrypted transfer"
+                            placeholder={__i18nText("Leave blank for unencrypted transfer")}
                             className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 h-9 text-xs text-[var(--text-primary)] font-mono focus:outline-none focus:border-[var(--accent)]"
                         />
                     </div>
@@ -417,8 +409,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                         className="px-4 h-9 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
                     >
                         {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} /> : <Wifi className={cn('w-3.5 h-3.5', theme.accentText)} strokeWidth={1.5} />}
-                        Test connection
-                    </button>
+                        {__i18nText("Test connection")}</button>
                     <button
                         type="button"
                         onClick={handleSave}
@@ -429,8 +420,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                         )}
                     >
                         {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} /> : <Save className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        Save cloud config
-                    </button>
+                        {__i18nText("Save cloud config")}</button>
                 </div>
             </div>
 
@@ -439,7 +429,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2.5">
                         <ShieldCheck className="w-5 h-5 text-[#4cc38a]" strokeWidth={1.5} />
-                        <h3 className="text-base font-semibold text-[var(--text-primary)]">Remote cloud snapshots</h3>
+                        <h3 className="text-base font-semibold text-[var(--text-primary)]">{__i18nText("Remote cloud snapshots")}</h3>
                     </div>
                     <button
                         type="button"
@@ -448,14 +438,12 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                         className="px-3.5 h-9 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
                     >
                         <RefreshCw className={cn('w-3.5 h-3.5', listing && 'animate-spin')} strokeWidth={1.5} />
-                        Fetch remote backups
-                    </button>
+                        {__i18nText("Fetch remote backups")}</button>
                 </div>
 
                 {remoteEntries.length === 0 ? (
                     <p className="text-xs text-[var(--text-muted)] py-6 text-center">
-                        Click "Fetch remote backups" to list off-site snapshots for this server.
-                    </p>
+                        {__i18nText("Click \"Fetch remote backups\" to list off-site snapshots for this server.")}</p>
                 ) : (
                     <div className="divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">
                         {remoteEntries.map((entry) => (
@@ -480,8 +468,7 @@ export default function CloudBackupPanel({ serverId, onDownloaded }: CloudBackup
                                     ) : (
                                         <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
                                     )}
-                                    Download & decrypt
-                                </button>
+                                    {__i18nText("Download & decrypt")}</button>
                             </div>
                         ))}
                     </div>

@@ -21,6 +21,8 @@ import BackupPolicies from '../components/backups/BackupPolicies';
 import CloudBackupPanel from '../components/backups/CloudBackupPanel';
 import SaveInspectorPanel from '../components/backups/SaveInspectorPanel';
 import SelectiveRestoreModal from '../components/backups/SelectiveRestoreModal';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface BackupOptions {
     includeConfigs: boolean;
@@ -126,7 +128,7 @@ export default function Backups() {
             const data = await invoke<Backup[]>('get_backups', { serverId: selectedServerId });
             setBackups(data);
         } catch (error) {
-            console.error('Failed to fetch backups:', error);
+            console.error(__i18nText("Failed to fetch backups:"), error);
             toast.error(t('backups.fetchFailed'));
         } finally {
             setIsLoading(false);
@@ -159,7 +161,7 @@ export default function Backups() {
             fetchBackups();
             setShowOptions(false);
         } catch (error) {
-            console.error('Failed to create backup:', error);
+            console.error(__i18nText("Failed to create backup:"), error);
             toast.error(t('backups.createFailed'));
         } finally {
             if (acquired) {
@@ -176,7 +178,7 @@ export default function Backups() {
             toast.success(t('backups.restoreSuccess'));
             fetchBackups();
         } catch (error) {
-            console.error('Failed to restore backup:', error);
+            console.error(__i18nText("Failed to restore backup:"), error);
             const errStr = typeof error === 'string' ? error : (error as any)?.message || String(error);
             toast.error(t('backups.restoreFailed', { error: errStr, defaultValue: `Failed to restore backup: ${errStr}` }));
         } finally {
@@ -193,7 +195,7 @@ export default function Backups() {
             toast.success(t('backups.deleteSuccess'));
             fetchBackups();
         } catch (error) {
-            console.error('Failed to delete backup:', error);
+            console.error(__i18nText("Failed to delete backup:"), error);
             const errStr = typeof error === 'string' ? error : (error as any)?.message || String(error);
             toast.error(t('backups.deleteFailed', { error: errStr, defaultValue: `Failed to delete backup: ${errStr}` }));
         } finally {
@@ -212,7 +214,7 @@ export default function Backups() {
             toast.success(t('backups.cleanupSuccess', 'Old backups removed'));
             fetchBackups();
         } catch (error) {
-            console.error('Failed to cleanup backups:', error);
+            console.error(__i18nText("Failed to cleanup backups:"), error);
             toast.error(t('backups.cleanupFailed', 'Failed to cleanup old backups'));
         } finally {
             setIsConfirmLoading(false);
@@ -246,7 +248,7 @@ export default function Backups() {
             const files = await invoke<string[]>('get_backup_contents', { backupId });
             setPreviewContents(files);
         } catch (error) {
-            console.error('Failed to get backup contents:', error);
+            console.error(__i18nText("Failed to get backup contents:"), error);
             toast.error(t('backups.previewFailed', 'Failed to read backup contents'));
         } finally {
             setLoadingPreview(false);
@@ -266,7 +268,7 @@ export default function Backups() {
             fetchBackups();
         } catch (error) {
             toast.dismiss(loadingToast);
-            console.error('Failed to verify backup:', error);
+            console.error(__i18nText("Failed to verify backup:"), error);
             const errStr = typeof error === 'string' ? error : (error as Error)?.message || String(error);
             toast.error(t('backups.verifyError', { error: errStr, defaultValue: `Backup verification failed: ${errStr}` }));
             fetchBackups();
@@ -738,10 +740,10 @@ export default function Backups() {
 
                                                                     <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-[var(--border)] text-xs text-[var(--text-muted)]">
                                                                         <span className="mr-1">{t('backups.targets', 'Included')}:</span>
-                                                                        {backup.includesConfigs && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">Configs</span>}
-                                                                        {backup.includesSaves && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">Saves</span>}
-                                                                        {backup.includesMods && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">Mods</span>}
-                                                                        {backup.includesCluster && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">Cluster</span>}
+                                                                        {backup.includesConfigs && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">{__i18nText("Configs")}</span>}
+                                                                        {backup.includesSaves && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">{__i18nText("Saves")}</span>}
+                                                                        {backup.includesMods && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">{__i18nText("Mods")}</span>}
+                                                                        {backup.includesCluster && <span className="px-2 py-0.5 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[4px] font-mono">{__i18nText("Cluster")}</span>}
                                                                     </div>
                                                                 </div>
                                                             </div>

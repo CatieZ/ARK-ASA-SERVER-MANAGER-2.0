@@ -35,6 +35,8 @@ import type {
   ServerFolder as FolderType,
   ServerArchive as ArchiveType
 } from '../../types/server-organization';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function ServerOrganization() {
   const { t } = useTranslation();
@@ -102,7 +104,7 @@ export default function ServerOrganization() {
       const allArchived = await getArchivedServers();
       setArchived(allArchived);
     } catch (e: any) {
-      console.error('Failed to load organization data:', e);
+      console.error(__i18nText("Failed to load organization data:"), e);
       toast.error(t('serverOrganization.toasts.syncFailed', 'Failed to sync organization data from database.'));
     } finally {
       setLoading(false);
@@ -536,7 +538,7 @@ export default function ServerOrganization() {
                             onClick={() => handleMoveOrder(server.id, 'up')}
                             disabled={idx === 0}
                             className="h-6 w-6 flex items-center justify-center hover:bg-[var(--surface-hover)] rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
-                            aria-label="Move up"
+                            aria-label={__i18nText("Move up")}
                           >
                             <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
@@ -544,7 +546,7 @@ export default function ServerOrganization() {
                             onClick={() => handleMoveOrder(server.id, 'down')}
                             disabled={idx === (snapshot?.servers?.length || 1) - 1}
                             className="h-6 w-6 flex items-center justify-center hover:bg-[var(--surface-hover)] rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
-                            aria-label="Move down"
+                            aria-label={__i18nText("Move down")}
                           >
                             <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>

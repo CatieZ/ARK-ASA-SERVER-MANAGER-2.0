@@ -27,6 +27,8 @@ import {
 import { useServerStore } from '../stores/serverStore';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface AlertConfig {
     key: string;
@@ -170,7 +172,7 @@ export default function DiscordBot() {
                             enabled: parsed[a.key] !== undefined ? parsed[a.key] : a.enabled
                         })));
                     } catch (e) {
-                        console.error('Failed to parse alerts config:', e);
+                        console.error(__i18nText("Failed to parse alerts config:"), e);
                     }
                 }
 
@@ -195,14 +197,14 @@ export default function DiscordBot() {
                             setRateLimitWindow(rl[1]);
                         }
                     } catch (e) {
-                        console.error('Failed to load rate limits:', e);
+                        console.error(__i18nText("Failed to load rate limits:"), e);
                     }
                 } else {
                     setSelectedClusterId(null);
                 }
 
             } catch (error) {
-                console.error('Error loading Discord data:', error);
+                console.error(__i18nText("Error loading Discord data:"), error);
                 toast.error(t('discordBot.toasts.loadFailed'));
             } finally {
                 setIsLoading(false);
@@ -262,7 +264,7 @@ export default function DiscordBot() {
             const links = await getDiscordPlayerLinks(selectedClusterId || undefined);
             setLinkedPlayers(links);
         } catch (err) {
-            console.error('Failed to load linked players:', err);
+            console.error(__i18nText("Failed to load linked players:"), err);
         } finally {
             setIsLoadingLinks(false);
         }
@@ -271,7 +273,7 @@ export default function DiscordBot() {
     const handleUnlinkPlayer = async (discordUserId: string) => {
         try {
             await unlinkDiscordPlayer(discordUserId);
-            toast.success('Player unlinked successfully');
+            toast.success(__i18nText("Player unlinked successfully"));
             await loadLinkedPlayers();
         } catch (err) {
             toast.error(typeof err === 'string' ? err : 'Failed to unlink player');
@@ -284,7 +286,7 @@ export default function DiscordBot() {
             const logs = await getDiscordAuditLogs(100);
             setAuditLogs(logs);
         } catch (err) {
-            console.error('Failed to load audit logs:', err);
+            console.error(__i18nText("Failed to load audit logs:"), err);
         } finally {
             setIsLoadingAuditLogs(false);
         }
@@ -293,7 +295,7 @@ export default function DiscordBot() {
     const handleClearAuditLogs = async () => {
         try {
             await clearDiscordAuditLogs();
-            toast.success('Discord audit logs cleared');
+            toast.success(__i18nText("Discord audit logs cleared"));
             setAuditLogs([]);
         } catch (err) {
             toast.error(typeof err === 'string' ? err : 'Failed to clear audit logs');
@@ -306,7 +308,7 @@ export default function DiscordBot() {
             const diag = await getDiscordDiagnostics(selectedClusterId || bridgeConfig.cluster_id || 1);
             setDiagnostics(diag);
         } catch (err) {
-            console.error('Failed to load diagnostics:', err);
+            console.error(__i18nText("Failed to load diagnostics:"), err);
         } finally {
             setIsLoadingDiagnostics(false);
         }
@@ -316,7 +318,7 @@ export default function DiscordBot() {
         setIsSavingRateLimits(true);
         try {
             await setDiscordRateLimitConfig(selectedClusterId || bridgeConfig.cluster_id || 1, rateLimitMax, rateLimitWindow);
-            toast.success('Rate limits updated successfully');
+            toast.success(__i18nText("Rate limits updated successfully"));
         } catch (err) {
             toast.error(typeof err === 'string' ? err : 'Failed to save rate limits');
         } finally {
@@ -326,17 +328,17 @@ export default function DiscordBot() {
 
     const handleTriggerSetup = async () => {
         if (!bridgeConfig.bot_token) {
-            toast.error('Bot Token is required for automated setup');
+            toast.error(__i18nText("Bot Token is required for automated setup"));
             return;
         }
         if (!bridgeConfig.guild_id) {
-            toast.error('Discord Server (Guild) ID is required');
+            toast.error(__i18nText("Discord Server (Guild) ID is required"));
             return;
         }
         setIsTriggeringSetup(true);
         try {
             await triggerDiscordSetup(selectedClusterId || bridgeConfig.cluster_id || 1, bridgeConfig.guild_id);
-            toast.success('Discord channels provisioned and linked successfully!');
+            toast.success(__i18nText("Discord channels provisioned and linked successfully!"));
             // Re-fetch config to get all populated channel IDs
             if (selectedClusterId) {
                 const updated = await getDiscordBridgeConfig(selectedClusterId);
@@ -353,7 +355,7 @@ export default function DiscordBot() {
         setIsRefreshingDashboard(true);
         try {
             await refreshDiscordDashboard(selectedClusterId || bridgeConfig.cluster_id || 1);
-            toast.success('Status dashboard embed refreshed in Discord!');
+            toast.success(__i18nText("Status dashboard embed refreshed in Discord!"));
         } catch (err) {
             toast.error(typeof err === 'string' ? err : 'Failed to push dashboard update');
         } finally {
@@ -366,9 +368,9 @@ export default function DiscordBot() {
         try {
             const inviteUrl = await generateBotInviteUrl(bridgeConfig.bot_token);
             await navigator.clipboard.writeText(inviteUrl);
-            toast.success('Discord Bot Invite URL copied to clipboard!');
+            toast.success(__i18nText("Discord Bot Invite URL copied to clipboard!"));
         } catch (err) {
-            toast.error('Failed to copy invite URL');
+            toast.error(__i18nText("Failed to copy invite URL"));
         } finally {
             setIsCopyingInvite(false);
         }
@@ -379,7 +381,7 @@ export default function DiscordBot() {
             const inviteUrl = await generateBotInviteUrl(bridgeConfig.bot_token);
             window.open(inviteUrl, '_blank');
         } catch (err) {
-            toast.error('Failed to generate invite URL');
+            toast.error(__i18nText("Failed to generate invite URL"));
         }
     };
 
@@ -659,7 +661,7 @@ export default function DiscordBot() {
                         className="flex items-center gap-2 px-4 py-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500 hover:text-white transition-all shadow-sm font-medium text-sm cursor-pointer"
                     >
                         <MessageSquare className="w-4 h-4" />
-                        <span>Remote Control Panel</span>
+                        <span>{__i18nText("Remote Control Panel")}</span>
                     </button>
 
                     <button
@@ -898,13 +900,11 @@ export default function DiscordBot() {
                                     <div className="space-y-2">
                                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider border border-indigo-500/30">
                                             <Sparkles className="w-3.5 h-3.5" />
-                                            Zero-Friction Discord Management Center
-                                        </div>
+                                            {__i18nText("Zero-Friction Discord Management Center")}</div>
                                         <h3 className="text-xl font-bold text-white tracking-wide">
-                                            Automated Channel & Category Provisioning
-                                        </h3>
+                                            {__i18nText("Automated Channel & Category Provisioning")}</h3>
                                         <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-                                            Invite your Discord bot, then either click <strong className="text-white">Run Auto-Setup</strong> below or type <code className="bg-black/40 text-indigo-300 px-2 py-0.5 rounded font-mono font-bold">/setup</code> inside Discord. We automatically create category permissions and provision all 5 dedicated channels:
+                                            {__i18nText("Invite your Discord bot, then either click")}{' '}<strong className="text-white">{__i18nText("Run Auto-Setup")}</strong> {' '}{__i18nText("below or type")}{' '}<code className="bg-black/40 text-indigo-300 px-2 py-0.5 rounded font-mono font-bold">/setup</code> inside Discord. We automatically create category permissions and provision all 5 dedicated channels:
                                         </p>
 
                                         <div className="flex flex-wrap gap-2 pt-1">
@@ -935,22 +935,20 @@ export default function DiscordBot() {
                                             className="px-5 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 disabled:opacity-50 cursor-pointer"
                                         >
                                             {isTriggeringSetup ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                                            Run Auto-Setup
-                                        </button>
+                                            {__i18nText("Run Auto-Setup")}</button>
                                         <button
                                             onClick={copyInviteUrl}
                                             disabled={isCopyingInvite || !bridgeConfig.bot_token}
                                             className="px-4 py-3 bg-indigo-600/80 hover:bg-indigo-600 text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 border border-indigo-500/30 disabled:opacity-50 cursor-pointer"
-                                            title="Copy OAuth2 Invite Link"
+                                            title={__i18nText("Copy OAuth2 Invite Link")}
                                         >
                                             {isCopyingInvite ? <Loader2 className="w-4 h-4 animate-spin" /> : <Copy className="w-4 h-4" />}
-                                            Copy Invite
-                                        </button>
+                                            {__i18nText("Copy Invite")}</button>
                                         <button
                                             onClick={openInviteUrl}
                                             disabled={!bridgeConfig.bot_token}
                                             className="p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
-                                            title="Open Bot Invite in Browser"
+                                            title={__i18nText("Open Bot Invite in Browser")}
                                         >
                                             <ExternalLink className="w-4 h-4" />
                                         </button>
@@ -1035,16 +1033,14 @@ export default function DiscordBot() {
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-sm font-bold text-white flex items-center gap-2">
                                             <Activity className="w-4 h-4 text-cyan-400" />
-                                            Live Dashboard Auto-Sync
-                                        </h3>
+                                            {__i18nText("Live Dashboard Auto-Sync")}</h3>
                                         <button
                                             onClick={handleRefreshDashboard}
                                             disabled={isRefreshingDashboard || !bridgeConfig.enabled}
                                             className="px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 rounded-lg border border-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                                         >
                                             {isRefreshingDashboard ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
-                                            Push Update Now
-                                        </button>
+                                            {__i18nText("Push Update Now")}</button>
                                     </div>
 
                                     <div>
@@ -1102,39 +1098,35 @@ export default function DiscordBot() {
                                 <div className="glass-panel rounded-2xl p-6 space-y-4">
                                     <h3 className="text-sm font-bold text-white mb-2 flex items-center gap-2">
                                         <MessageCircle className="w-4 h-4 text-pink-400" />
-                                        Channel Routing & Provisioning IDs
-                                    </h3>
+                                        {__i18nText("Channel Routing & Provisioning IDs")}</h3>
 
                                     <div>
                                         <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                                            💬 Cross-Chat Channel ID
-                                        </label>
+                                            {__i18nText("💬 Cross-Chat Channel ID")}</label>
                                         <input
                                             type="text"
                                             value={bridgeConfig.channel_id}
                                             onChange={e => setBridgeConfig(c => ({ ...c, channel_id: e.target.value }))}
-                                            placeholder="Channel ID for in-game & Discord talk"
+                                            placeholder={__i18nText("Channel ID for in-game & Discord talk")}
                                             className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-pink-500 font-mono text-sm"
                                         />
                                     </div>
 
                                     <div>
                                         <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                                            🚨 Server Alerts Channel ID
-                                        </label>
+                                            {__i18nText("🚨 Server Alerts Channel ID")}</label>
                                         <input
                                             type="text"
                                             value={bridgeConfig.notifications_channel_id || ''}
                                             onChange={e => setBridgeConfig(c => ({ ...c, notifications_channel_id: e.target.value }))}
-                                            placeholder="Channel ID for restarts, crashes, backups"
+                                            placeholder={__i18nText("Channel ID for restarts, crashes, backups")}
                                             className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono text-sm"
                                         />
                                     </div>
 
                                     <div>
                                         <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                                            🔒 Admin Console Channel ID
-                                        </label>
+                                            {__i18nText("🔒 Admin Console Channel ID")}</label>
                                         <input
                                             type="text"
                                             value={bridgeConfig.admin_channel_id}
@@ -1148,13 +1140,13 @@ export default function DiscordBot() {
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
                                                 <List className="w-4 h-4 text-cyan-400" />
-                                                <span className="text-sm font-medium text-white">Interactive Live Dashboards</span>
+                                                <span className="text-sm font-medium text-white">{__i18nText("Interactive Live Dashboards")}</span>
                                             </div>
                                         </div>
 
                                         <div>
                                             <div className="flex items-center justify-between mb-2">
-                                                <label className="text-xs text-slate-400">📊 Status Dashboard Channel</label>
+                                                <label className="text-xs text-slate-400">{__i18nText("📊 Status Dashboard Channel")}</label>
                                                 <button
                                                     onClick={() => setBridgeConfig(c => ({ ...c, server_list_enabled: !c.server_list_enabled }))}
                                                     className={cn("text-xs font-medium cursor-pointer", bridgeConfig.server_list_enabled ? "text-green-400" : "text-slate-500")}
@@ -1167,14 +1159,14 @@ export default function DiscordBot() {
                                                 value={bridgeConfig.server_list_channel_id}
                                                 onChange={e => setBridgeConfig(c => ({ ...c, server_list_channel_id: e.target.value }))}
                                                 disabled={!bridgeConfig.server_list_enabled}
-                                                placeholder="Channel ID for Status Dashboard"
+                                                placeholder={__i18nText("Channel ID for Status Dashboard")}
                                                 className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono text-sm disabled:opacity-50"
                                             />
                                         </div>
 
                                         <div>
                                             <div className="flex items-center justify-between mb-2">
-                                                <label className="text-xs text-slate-400">👥 Player Roster Channel</label>
+                                                <label className="text-xs text-slate-400">{__i18nText("👥 Player Roster Channel")}</label>
                                                 <button
                                                     onClick={() => setBridgeConfig(c => ({ ...c, player_list_enabled: !c.player_list_enabled }))}
                                                     className={cn("text-xs font-medium cursor-pointer", bridgeConfig.player_list_enabled ? "text-green-400" : "text-slate-500")}
@@ -1187,7 +1179,7 @@ export default function DiscordBot() {
                                                 value={bridgeConfig.player_list_channel_id}
                                                 onChange={e => setBridgeConfig(c => ({ ...c, player_list_channel_id: e.target.value }))}
                                                 disabled={!bridgeConfig.player_list_enabled}
-                                                placeholder="Channel ID for Player Roster"
+                                                placeholder={__i18nText("Channel ID for Player Roster")}
                                                 className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono text-sm disabled:opacity-50"
                                             />
                                         </div>
@@ -1208,8 +1200,8 @@ export default function DiscordBot() {
                                 <Shield className="w-5 h-5 text-red-500" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-white">Permissions & Security Tier Guard</h2>
-                                <p className="text-sm text-slate-500">Configure role requirements and anti-spam limits for remote Discord commands</p>
+                                <h2 className="text-lg font-bold text-white">{__i18nText("Permissions & Security Tier Guard")}</h2>
+                                <p className="text-sm text-slate-500">{__i18nText("Configure role requirements and anti-spam limits for remote Discord commands")}</p>
                             </div>
                         </div>
 
@@ -1222,7 +1214,7 @@ export default function DiscordBot() {
                                     type="text"
                                     value={bridgeConfig.admin_role_ids.join(', ')}
                                     onChange={e => setBridgeConfig(c => ({ ...c, admin_role_ids: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
-                                    placeholder="Role ID 1, Role ID 2"
+                                    placeholder={__i18nText("Role ID 1, Role ID 2")}
                                     className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500 font-mono text-sm"
                                 />
                                 <p className="text-xs text-slate-500 mt-2">
@@ -1238,23 +1230,22 @@ export default function DiscordBot() {
                                     type="text"
                                     value={bridgeConfig.moderator_role_ids.join(', ')}
                                     onChange={e => setBridgeConfig(c => ({ ...c, moderator_role_ids: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
-                                    placeholder="Role ID 1, Role ID 2"
+                                    placeholder={__i18nText("Role ID 1, Role ID 2")}
                                     className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500 font-mono text-sm"
                                 />
                                 <p className="text-xs text-slate-500 mt-2">
-                                    Members with these roles can inspect players, whitelist, kick, and view dashboards.
-                                </p>
+                                    {__i18nText("Members with these roles can inspect players, whitelist, kick, and view dashboards.")}</p>
                             </div>
 
                             {/* Rate Limiting Configuration Card */}
                             <div className="p-4 bg-slate-800/30 rounded-xl border border-slate-700/50 space-y-4">
                                 <div className="flex items-center gap-2">
                                     <Sliders className="w-4 h-4 text-indigo-400" />
-                                    <span className="text-sm font-semibold text-white">Rate Limiter Protection</span>
+                                    <span className="text-sm font-semibold text-white">{__i18nText("Rate Limiter Protection")}</span>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs text-slate-400 mb-1">Max Requests</label>
+                                        <label className="block text-xs text-slate-400 mb-1">{__i18nText("Max Requests")}</label>
                                         <input
                                             type="number"
                                             min="1"
@@ -1282,16 +1273,14 @@ export default function DiscordBot() {
                                     className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-semibold rounded-lg border border-indigo-500/30 flex items-center justify-center gap-2 transition-colors cursor-pointer"
                                 >
                                     {isSavingRateLimits ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
-                                    Save Rate Limit Settings
-                                </button>
+                                    {__i18nText("Save Rate Limit Settings")}</button>
                             </div>
 
                             <button
                                 onClick={saveBridgeConfig}
                                 className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3 font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
                             >
-                                <CheckCircle className="w-4 h-4" /> Save Security Configuration
-                            </button>
+                                <CheckCircle className="w-4 h-4" /> {' '}{__i18nText("Save Security Configuration")}</button>
                         </div>
                     </div>
 
@@ -1299,8 +1288,7 @@ export default function DiscordBot() {
                     <div className="glass-panel rounded-2xl p-6">
                         <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
                             <Terminal className="w-4 h-4 text-indigo-400" />
-                            Registered Discord Slash Commands
-                        </h3>
+                            {__i18nText("Registered Discord Slash Commands")}</h3>
 
                         <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
                             {[
@@ -1329,7 +1317,7 @@ export default function DiscordBot() {
                         </div>
 
                         <div className="mt-4 pt-4 border-t border-slate-700/50">
-                            <h4 className="text-xs font-bold text-slate-400 uppercase mb-3">Available Servers & IDs</h4>
+                            <h4 className="text-xs font-bold text-slate-400 uppercase mb-3">{__i18nText("Available Servers & IDs")}</h4>
                             <div className="space-y-2 bg-slate-900/50 p-3 rounded-lg max-h-36 overflow-y-auto custom-scrollbar">
                                 {servers.map(server => (
                                     <div key={server.id} className="flex items-center justify-between text-xs">
@@ -1355,7 +1343,7 @@ export default function DiscordBot() {
                                 <UserCheck className="w-5 h-5 text-indigo-400" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-white">Community Linked Accounts</h2>
+                                <h2 className="text-lg font-bold text-white">{__i18nText("Community Linked Accounts")}</h2>
                                 <p className="text-sm text-slate-500">Players who linked their Discord to Steam/EOS using <code className="text-xs font-mono bg-slate-800 text-indigo-300 px-1.5 py-0.5 rounded">/link</code></p>
                             </div>
                         </div>
@@ -1367,7 +1355,7 @@ export default function DiscordBot() {
                                     type="text"
                                     value={playerSearchQuery}
                                     onChange={(e) => setPlayerSearchQuery(e.target.value)}
-                                    placeholder="Search by name, Steam ID, or Discord ID..."
+                                    placeholder={__i18nText("Search by name, Steam ID, or Discord ID...")}
                                     className="bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64"
                                 />
                             </div>
@@ -1375,7 +1363,7 @@ export default function DiscordBot() {
                                 onClick={() => loadLinkedPlayers()}
                                 disabled={isLoadingLinks}
                                 className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
-                                title="Refresh List"
+                                title={__i18nText("Refresh List")}
                             >
                                 <RefreshCw className={cn("w-4 h-4", isLoadingLinks && "animate-spin")} />
                             </button>
@@ -1387,10 +1375,10 @@ export default function DiscordBot() {
                             <thead>
                                 <tr className="border-b border-slate-700/60 text-slate-400 font-semibold uppercase tracking-wider">
                                     <th className="pb-3 px-3">Survivor / Steam</th>
-                                    <th className="pb-3 px-3">Discord Profile</th>
-                                    <th className="pb-3 px-3">Linked Date</th>
-                                    <th className="pb-3 px-3">Status</th>
-                                    <th className="pb-3 px-3 text-right">Actions</th>
+                                    <th className="pb-3 px-3">{__i18nText("Discord Profile")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("Linked Date")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("Status")}</th>
+                                    <th className="pb-3 px-3 text-right">{__i18nText("Actions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60">
@@ -1436,8 +1424,7 @@ export default function DiscordBot() {
                                                     className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg border border-red-500/20 transition-all font-medium inline-flex items-center gap-1.5 text-xs cursor-pointer"
                                                 >
                                                     <UserX className="w-3.5 h-3.5" />
-                                                    Unlink
-                                                </button>
+                                                    {__i18nText("Unlink")}</button>
                                             </td>
                                         </tr>
                                     ))}
@@ -1447,9 +1434,9 @@ export default function DiscordBot() {
                         {linkedPlayers.length === 0 && !isLoadingLinks && (
                             <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl mt-4">
                                 <Users className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-                                <p className="text-sm font-medium text-slate-300">No linked players yet</p>
+                                <p className="text-sm font-medium text-slate-300">{__i18nText("No linked players yet")}</p>
                                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                                    Players can link their accounts anytime directly in Discord by running <code className="text-indigo-400 font-mono">/link steam_id:YOUR_STEAM_ID</code>.
+                                    {__i18nText("Players can link their accounts anytime directly in Discord by running")}{' '}<code className="text-indigo-400 font-mono">/link steam_id:YOUR_STEAM_ID</code>.
                                 </p>
                             </div>
                         )}
@@ -1466,8 +1453,8 @@ export default function DiscordBot() {
                                 <History className="w-5 h-5 text-indigo-400" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-white">Discord Remote Management Audit Log</h2>
-                                <p className="text-sm text-slate-500">Immutable ledger of administrative actions, RCON commands, and remote operations</p>
+                                <h2 className="text-lg font-bold text-white">{__i18nText("Discord Remote Management Audit Log")}</h2>
+                                <p className="text-sm text-slate-500">{__i18nText("Immutable ledger of administrative actions, RCON commands, and remote operations")}</p>
                             </div>
                         </div>
 
@@ -1477,11 +1464,11 @@ export default function DiscordBot() {
                                 onChange={e => setAuditActionFilter(e.target.value)}
                                 className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
-                                <option value="all">All Actions</option>
-                                <option value="rcon">RCON Commands</option>
-                                <option value="restart">Server Restarts</option>
-                                <option value="backup">Backups</option>
-                                <option value="whitelist">Whitelist Changes</option>
+                                <option value="all">{__i18nText("All Actions")}</option>
+                                <option value="rcon">{__i18nText("RCON Commands")}</option>
+                                <option value="restart">{__i18nText("Server Restarts")}</option>
+                                <option value="backup">{__i18nText("Backups")}</option>
+                                <option value="whitelist">{__i18nText("Whitelist Changes")}</option>
                                 <option value="kick">Kicks / Bans</option>
                             </select>
 
@@ -1489,7 +1476,7 @@ export default function DiscordBot() {
                                 onClick={loadAuditLogs}
                                 disabled={isLoadingAuditLogs}
                                 className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
-                                title="Refresh Logs"
+                                title={__i18nText("Refresh Logs")}
                             >
                                 <RefreshCw className={cn("w-4 h-4", isLoadingAuditLogs && "animate-spin")} />
                             </button>
@@ -1499,8 +1486,7 @@ export default function DiscordBot() {
                                 className="px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                Clear History
-                            </button>
+                                {__i18nText("Clear History")}</button>
                         </div>
                     </div>
 
@@ -1508,12 +1494,12 @@ export default function DiscordBot() {
                         <table className="w-full text-left text-xs">
                             <thead>
                                 <tr className="border-b border-slate-700/60 text-slate-400 font-semibold uppercase tracking-wider">
-                                    <th className="pb-3 px-3">Timestamp</th>
-                                    <th className="pb-3 px-3">User</th>
-                                    <th className="pb-3 px-3">Server</th>
-                                    <th className="pb-3 px-3">Action</th>
-                                    <th className="pb-3 px-3">Result</th>
-                                    <th className="pb-3 px-3">Details</th>
+                                    <th className="pb-3 px-3">{__i18nText("Timestamp")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("User")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("Server")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("Action")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("Result")}</th>
+                                    <th className="pb-3 px-3">{__i18nText("Details")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60">
@@ -1538,7 +1524,7 @@ export default function DiscordBot() {
                                                         Server #{log.serverId}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-slate-500 text-[11px]">Cluster-wide</span>
+                                                    <span className="text-slate-500 text-[11px]">{__i18nText("Cluster-wide")}</span>
                                                 )}
                                             </td>
                                             <td className="py-3 px-3 font-semibold text-white">
@@ -1566,10 +1552,9 @@ export default function DiscordBot() {
                         {auditLogs.length === 0 && !isLoadingAuditLogs && (
                             <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl mt-4">
                                 <History className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-                                <p className="text-sm font-medium text-slate-300">No Discord administrative actions recorded yet</p>
+                                <p className="text-sm font-medium text-slate-300">{__i18nText("No Discord administrative actions recorded yet")}</p>
                                 <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                                    All slash commands and button interactions executed via Discord are logged here automatically.
-                                </p>
+                                    {__i18nText("All slash commands and button interactions executed via Discord are logged here automatically.")}</p>
                             </div>
                         )}
                     </div>
@@ -1585,8 +1570,8 @@ export default function DiscordBot() {
                                 <Activity className="w-5 h-5 text-cyan-400" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-white">Discord Bridge Gateway Diagnostics</h2>
-                                <p className="text-sm text-slate-500">Live WebSocket health, gateway metrics, and channel configuration status</p>
+                                <h2 className="text-lg font-bold text-white">{__i18nText("Discord Bridge Gateway Diagnostics")}</h2>
+                                <p className="text-sm text-slate-500">{__i18nText("Live WebSocket health, gateway metrics, and channel configuration status")}</p>
                             </div>
                         </div>
 
@@ -1596,13 +1581,12 @@ export default function DiscordBot() {
                             className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                             <RefreshCw className={cn("w-3.5 h-3.5", isLoadingDiagnostics && "animate-spin")} />
-                            Run Diagnostics Check
-                        </button>
+                            {__i18nText("Run Diagnostics Check")}</button>
                     </div>
 
                     <div className="grid sm:grid-cols-3 gap-4">
                         <div className="p-4 bg-slate-800/30 rounded-xl border border-slate-700/50 space-y-1">
-                            <div className="text-xs text-slate-400 uppercase font-semibold">Gateway Connection</div>
+                            <div className="text-xs text-slate-400 uppercase font-semibold">{__i18nText("Gateway Connection")}</div>
                             <div className="flex items-center gap-2 pt-1">
                                 <div className={cn("w-3 h-3 rounded-full", diagnostics?.gatewayConnected ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
                                 <div className="text-xl font-bold text-white">
@@ -1612,14 +1596,14 @@ export default function DiscordBot() {
                         </div>
 
                         <div className="p-4 bg-slate-800/30 rounded-xl border border-slate-700/50 space-y-1">
-                            <div className="text-xs text-slate-400 uppercase font-semibold">Bot Process Uptime</div>
+                            <div className="text-xs text-slate-400 uppercase font-semibold">{__i18nText("Bot Process Uptime")}</div>
                             <div className="text-xl font-bold text-white pt-1">
                                 {diagnostics ? `${Math.floor(diagnostics.uptimeSeconds / 3600)}h ${Math.floor((diagnostics.uptimeSeconds % 3600) / 60)}m` : '0h 0m'}
                             </div>
                         </div>
 
                         <div className="p-4 bg-slate-800/30 rounded-xl border border-slate-700/50 space-y-1">
-                            <div className="text-xs text-slate-400 uppercase font-semibold">Commands Executed</div>
+                            <div className="text-xs text-slate-400 uppercase font-semibold">{__i18nText("Commands Executed")}</div>
                             <div className="text-xl font-bold text-white pt-1">
                                 {diagnostics?.commandsProcessed ?? 0}
                             </div>
@@ -1630,8 +1614,7 @@ export default function DiscordBot() {
                     <div className="p-5 bg-slate-800/20 rounded-xl border border-slate-700/50 space-y-3">
                         <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                             <Layers className="w-4 h-4 text-indigo-400" />
-                            Channel Routing Integrity Check
-                        </h4>
+                            {__i18nText("Channel Routing Integrity Check")}</h4>
 
                         <div className="grid sm:grid-cols-2 gap-3">
                             {[

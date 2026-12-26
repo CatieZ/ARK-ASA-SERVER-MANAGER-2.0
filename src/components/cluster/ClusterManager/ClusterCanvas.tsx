@@ -18,6 +18,8 @@ import {
     formatPlayerRatio,
     getVisualStatusLabel,
 } from './utils/clusterStatus';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterCanvasProps {
     clusterName: string;
@@ -345,8 +347,7 @@ export function ClusterCanvas({
                             onMouseDown={(e) => e.stopPropagation()}
                         >
                             <p className="text-xs text-[var(--text-secondary)]">
-                                No servers linked to this cluster yet.
-                            </p>
+                                {__i18nText("No servers linked to this cluster yet.")}</p>
                             {onAddServerClick && (
                                 <button
                                     type="button"
@@ -354,7 +355,7 @@ export function ClusterCanvas({
                                     className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 dark:text-[#4cc38a] border border-emerald-500/35 text-xs font-medium transition-colors cursor-pointer"
                                 >
                                     <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                                    <span>Add Existing Server</span>
+                                    <span>{__i18nText("Add Existing Server")}</span>
                                 </button>
                             )}
                         </div>
@@ -407,28 +408,26 @@ export function ClusterCanvas({
                                 </div>
                             </div>
                             <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)] shrink-0">
-                                {onlineCount}/{nodes.length} Online · {totalPlayers === null ? 'N/A' : totalPlayers}/{maxCapacity} Players
-                            </span>
+                                {onlineCount}/{nodes.length} Online · {totalPlayers === null ? 'N/A' : totalPlayers}/{maxCapacity} {' '}{__i18nText("Players")}</span>
                         </button>
 
                         {nodes.length === 0 ? (
                             <div className="rounded-xl border border-dashed border-[var(--border)] p-10 text-center">
                                 <p className="text-sm text-[var(--text-secondary)]">
-                                    No servers in this cluster yet.
-                                </p>
+                                    {__i18nText("No servers in this cluster yet.")}</p>
                             </div>
                         ) : (
                             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
                                 <table className="w-full text-xs text-left">
                                     <thead>
                                         <tr className="border-b border-[var(--border)] text-[var(--text-muted)] bg-[var(--bg-primary)]">
-                                            <th className="py-2.5 px-3 font-medium">Server</th>
-                                            <th className="py-2.5 px-3 font-medium">Map</th>
-                                            <th className="py-2.5 px-3 font-medium">Status</th>
-                                            <th className="py-2.5 px-3 font-medium">Players</th>
-                                            <th className="py-2.5 px-3 font-medium hidden md:table-cell">Ports</th>
+                                            <th className="py-2.5 px-3 font-medium">{__i18nText("Server")}</th>
+                                            <th className="py-2.5 px-3 font-medium">{__i18nText("Map")}</th>
+                                            <th className="py-2.5 px-3 font-medium">{__i18nText("Status")}</th>
+                                            <th className="py-2.5 px-3 font-medium">{__i18nText("Players")}</th>
+                                            <th className="py-2.5 px-3 font-medium hidden md:table-cell">{__i18nText("Ports")}</th>
                                             <th className="py-2.5 px-3 font-medium hidden lg:table-cell">CPU / RAM</th>
-                                            <th className="py-2.5 px-3 font-medium text-right">Actions</th>
+                                            <th className="py-2.5 px-3 font-medium text-right">{__i18nText("Actions")}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -504,7 +503,7 @@ export function ClusterCanvas({
                                                                 className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 cursor-pointer"
                                                             >
                                                                 <Square className="w-3 h-3" />
-                                                                <span>Stop</span>
+                                                                <span>{__i18nText("Stop")}</span>
                                                             </button>
                                                         ) : onStartServer ? (
                                                             <button
@@ -513,7 +512,7 @@ export function ClusterCanvas({
                                                                 className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 cursor-pointer"
                                                             >
                                                                 <Play className="w-3 h-3" />
-                                                                <span>Start</span>
+                                                                <span>{__i18nText("Start")}</span>
                                                             </button>
                                                         ) : null}
                                                     </td>

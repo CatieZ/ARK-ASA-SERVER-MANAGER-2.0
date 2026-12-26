@@ -23,6 +23,8 @@ import {
     getReleasesUrl,
     setUpdateSettings as saveUpdateSettings
 } from '../utils/updateHistory';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 // Export types for use in Settings
 export interface UpdateInfo {
@@ -189,7 +191,7 @@ export async function manualCheckForUpdates(): Promise<UpdateCheckResult> {
                 console.warn('Update check failed in dev mode:', err);
             }
         } else {
-            console.error('Update check failed:', err);
+            console.error(__i18nText("Update check failed:"), err);
         }
 
         const friendlyError = isSignatureError(errorMsg)
@@ -300,7 +302,7 @@ export default function UpdateChecker() {
                 }).catch(console.error);
             }
         } catch (err) {
-            console.error('[UPDATER] Failed to send update notifications:', err);
+            console.error(__i18nText("[UPDATER] Failed to send update notifications:"), err);
         }
     };
 
@@ -342,7 +344,7 @@ export default function UpdateChecker() {
                         }
                     }
                 } catch (refetchErr) {
-                    console.error('[UPDATER] Failed to re-fetch updater object:', refetchErr);
+                    console.error(__i18nText("[UPDATER] Failed to re-fetch updater object:"), refetchErr);
                     // If re-fetch fails, offer direct download instead of dead-ending
                     setError(
                         t('updateChecker.refetchFailed',
@@ -390,7 +392,7 @@ export default function UpdateChecker() {
             saveUpdateSettings({ lastError: null });
             setUiState('ready'); // Prompt user to restart
         } catch (err) {
-            console.error('Update failed:', err);
+            console.error(__i18nText("Update failed:"), err);
             const errorMsg = err instanceof Error ? err.message : String(err);
             const sigError = isSignatureError(errorMsg);
             const elevError = isElevationError(errorMsg);
@@ -506,7 +508,7 @@ export default function UpdateChecker() {
                     console.warn('Update check failed in dev mode:', err);
                 }
             } else {
-                console.error('Update check failed:', err);
+                console.error(__i18nText("Update check failed:"), err);
 
                 // Show toast for production errors (non-silent feedback)
                 if (!isReleaseJsonError) {
@@ -540,7 +542,7 @@ export default function UpdateChecker() {
             await new Promise(resolve => setTimeout(resolve, 1500));
             await relaunch();
         } catch (err) {
-            console.error("Failed to relaunch:", err);
+            console.error(__i18nText("Failed to relaunch:"), err);
             toast.error(
                 t('updateChecker.relaunchFailed', 'Failed to restart. Please close and reopen the application manually.'),
                 { duration: 6000 }

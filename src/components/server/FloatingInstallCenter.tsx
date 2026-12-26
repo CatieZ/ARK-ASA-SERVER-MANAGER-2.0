@@ -13,6 +13,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const UNSLOP_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -293,7 +295,7 @@ export default function FloatingInstallCenter() {
                                                     title={t('installCenter.viewLogs', 'Open installation console')}
                                                 >
                                                     <Terminal className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                                    <span>Logs</span>
+                                                    <span>{__i18nText("Logs")}</span>
                                                 </button>
                                                 {!isRunning && (
                                                     <button

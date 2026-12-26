@@ -153,6 +153,8 @@ function serializeMultiplierMap(map: Map<string, number>): string {
 
 import { cn } from '../../utils/helpers';
 import { NumberInput } from '../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ASEEnvironmentManagerProps {
   embedded?: boolean;
@@ -498,8 +500,7 @@ export default function ASEEnvironmentManager({ embedded = false, config: propCo
             <div>
               <h1 className="text-lg font-medium text-[var(--text-primary)] tracking-tight">{t('ase.environment.title', 'Environment & Harvest')}</h1>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                {selectedServer?.name} · Manage rates, resources, and taming economy
-              </p>
+                {selectedServer?.name} {' '}{__i18nText("· Manage rates, resources, and taming economy")}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -508,7 +509,7 @@ export default function ASEEnvironmentManager({ embedded = false, config: propCo
             </span>
             {resourceMultipliers.size > 0 && (
               <span className="px-2.5 py-1 bg-[var(--surface)] border border-[var(--border)] rounded-[6px] text-xs font-mono text-[var(--text-secondary)] tabular-nums">
-                {resourceMultipliers.size} Override{resourceMultipliers.size !== 1 ? 's' : ''}
+                {resourceMultipliers.size} {' '}{__i18nText("Override")}{resourceMultipliers.size !== 1 ? 's' : ''}
               </span>
             )}
           </div>
@@ -777,7 +778,7 @@ export default function ASEEnvironmentManager({ embedded = false, config: propCo
                 onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
                 className="w-7 h-7 flex items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] disabled:opacity-35 disabled:cursor-not-allowed transition-colors duration-150 ease-unslop cursor-pointer"
-                aria-label="Previous page"
+                aria-label={__i18nText("Previous page")}
               >
                 <ChevronLeft className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               </button>
@@ -813,7 +814,7 @@ export default function ASEEnvironmentManager({ embedded = false, config: propCo
                 onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                 disabled={currentPage === totalPages}
                 className="w-7 h-7 flex items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] disabled:opacity-35 disabled:cursor-not-allowed transition-colors duration-150 ease-unslop cursor-pointer"
-                aria-label="Next page"
+                aria-label={__i18nText("Next page")}
               >
                 <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
               </button>

@@ -19,6 +19,8 @@ import PageHeader from '../../components/ui/PageHeader';
 import StatTile from '../../components/ui/StatTile';
 import FilterTabs from '../../components/ui/FilterTabs';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface TranslatorServerOption {
   id: number;
@@ -114,7 +116,7 @@ export default function ChatTranslator() {
           setSelectedServerId(null);
         }
       })
-      .catch((err) => console.error('Failed to load servers:', err));
+      .catch((err) => console.error(__i18nText("Failed to load servers:"), err));
 
     return () => {
       cancelled = true;
@@ -696,7 +698,7 @@ export default function ChatTranslator() {
                   required
                   value={editingPref.playerName}
                   onChange={(e) => setEditingPref({ ...editingPref, playerName: e.target.value })}
-                  placeholder="e.g. Survivor"
+                  placeholder={__i18nText("e.g. Survivor")}
                   className="w-full h-10 bg-[var(--input-background)] border border-[var(--input-border)] rounded-lg px-3.5 text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-hover)] text-sm"
                 />
               </div>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ArrowLeftRight, History, Trash2 } from 'lucide-react';
 import { cn } from '../../../utils/helpers';
 import type { ClusterActivityEntry } from './types/cluster';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterActivityPanelProps {
     activities: ClusterActivityEntry[];
@@ -26,7 +28,7 @@ export function ClusterActivityPanel({ activities, onClear }: ClusterActivityPan
                         )}
                     >
                         <History className="w-3 h-3" />
-                        <span>Activity</span>
+                        <span>{__i18nText("Activity")}</span>
                     </button>
                     <button
                         type="button"
@@ -39,7 +41,7 @@ export function ClusterActivityPanel({ activities, onClear }: ClusterActivityPan
                         )}
                     >
                         <ArrowLeftRight className="w-3 h-3" />
-                        <span>Transfers</span>
+                        <span>{__i18nText("Transfers")}</span>
                     </button>
                 </div>
 
@@ -48,10 +50,10 @@ export function ClusterActivityPanel({ activities, onClear }: ClusterActivityPan
                         type="button"
                         onClick={onClear}
                         className="inline-flex items-center gap-1 text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                        title="Clear activity log"
+                        title={__i18nText("Clear activity log")}
                     >
                         <Trash2 className="w-3 h-3" />
-                        <span>Clear</span>
+                        <span>{__i18nText("Clear")}</span>
                     </button>
                 )}
             </div>
@@ -59,8 +61,7 @@ export function ClusterActivityPanel({ activities, onClear }: ClusterActivityPan
             {tab === 'activity' ? (
                 activities.length === 0 ? (
                     <div className="rounded-xl p-3 bg-[var(--bg-deep)] border border-[var(--border)] text-[11px] text-[var(--text-muted)] text-center">
-                        No cluster operations recorded yet in this session.
-                    </div>
+                        {__i18nText("No cluster operations recorded yet in this session.")}</div>
                 ) : (
                     <div className="rounded-xl bg-[var(--bg-deep)] border border-[var(--border)] divide-y divide-[var(--border)] max-h-48 overflow-y-auto custom-scrollbar">
                         {activities.map((item) => (
@@ -92,11 +93,10 @@ export function ClusterActivityPanel({ activities, onClear }: ClusterActivityPan
                 <div className="rounded-xl p-3.5 bg-[var(--bg-deep)] border border-[var(--border)] space-y-1.5 text-[11px]">
                     <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
                         <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                        <span>Transfer tracking is unavailable for this configuration.</span>
+                        <span>{__i18nText("Transfer tracking is unavailable for this configuration.")}</span>
                     </div>
                     <p className="text-[var(--text-muted)] leading-relaxed">
-                        ARK dedicated servers do not emit structured source-to-destination transfer events natively. Transfers are never inferred from player count changes.
-                    </p>
+                        {__i18nText("ARK dedicated servers do not emit structured source-to-destination transfer events natively. Transfers are never inferred from player count changes.")}</p>
                 </div>
             )}
         </div>

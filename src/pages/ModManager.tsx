@@ -19,6 +19,8 @@ import ModOrganizationBar from '../components/mods/ModOrganizationBar';
 import ModCategorySelector from '../components/mods/ModCategorySelector';
 import { useModOrganizationStore } from '../stores/modOrganizationStore';
 import { isModLikelyMap, detectMapArgumentFromMod } from '../data/moddedMapRegistry';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface ServerBasic {
     id: number;
@@ -330,7 +332,7 @@ const GalleryLightboxModal = memo(({
                         type="button"
                         onClick={handlePrev}
                         className="absolute left-2 sm:left-6 z-50 p-3 bg-[#19191b] hover:bg-[#232325] border border-white/15 text-[#ededed] rounded-xl transition-colors cursor-pointer keep-white"
-                        title="Previous Image (Left Arrow Key)"
+                        title={__i18nText("Previous Image (Left Arrow Key)")}
                     >
                         <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
                     </button>
@@ -351,7 +353,7 @@ const GalleryLightboxModal = memo(({
                         type="button"
                         onClick={handleNext}
                         className="absolute right-2 sm:right-6 z-50 p-3 bg-[#19191b] hover:bg-[#232325] border border-white/15 text-[#ededed] rounded-xl transition-colors cursor-pointer keep-white"
-                        title="Next Image (Right Arrow Key)"
+                        title={__i18nText("Next Image (Right Arrow Key)")}
                     >
                         <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
                     </button>
@@ -595,7 +597,7 @@ export default function ModManager() {
                     const desc = await getModDescription(selectedModDetail.id);
                     setFullDescription(desc);
                 } catch (error) {
-                    console.error('Failed to load description:', error);
+                    console.error(__i18nText("Failed to load description:"), error);
                 } finally {
                     setIsLoadingDescription(false);
                 }
@@ -609,7 +611,7 @@ export default function ModManager() {
                         setBackendScreenshots(shots);
                     }
                 })
-                .catch((err: unknown) => console.error('Failed to fetch mod screenshots from backend:', err));
+                .catch((err: unknown) => console.error(__i18nText("Failed to fetch mod screenshots from backend:"), err));
 
             // Load persisted admin comments & notes for this mod
             const saved = localStorage.getItem(`asm_mod_notes_${selectedModDetail.id}`);
@@ -617,7 +619,7 @@ export default function ModManager() {
                 try {
                     setAdminNotes(JSON.parse(saved));
                 } catch (e) {
-                    console.error('Failed to parse notes:', e);
+                    console.error(__i18nText("Failed to parse notes:"), e);
                 }
             } else {
                 setAdminNotes([]);
@@ -721,7 +723,7 @@ export default function ModManager() {
 
     // Load available categories
     useEffect(() => {
-        getModCategories().then(setCategories).catch(err => console.error("Failed to load categories", err));
+        getModCategories().then(setCategories).catch(err => console.error(__i18nText("Failed to load categories"), err));
     }, []);
 
     // Load servers on mount and auto-select active server
@@ -732,7 +734,7 @@ export default function ModManager() {
                 const result = await invoke<ServerBasic[]>('get_all_servers');
                 setServers(result);
             } catch (error) {
-                console.error('Failed to load servers:', error);
+                console.error(__i18nText("Failed to load servers:"), error);
             }
         };
         loadServers();
@@ -757,7 +759,7 @@ export default function ModManager() {
             const result = await getInstalledMods(selectedServerId);
             setInstalledMods(result);
         } catch (error) {
-            console.error('Failed to load installed mods:', error);
+            console.error(__i18nText("Failed to load installed mods:"), error);
             toast.error(t('modManager.loadInstalledFailed'));
         } finally {
             setIsLoading(false);
@@ -777,7 +779,7 @@ export default function ModManager() {
             await applyModsToServer(selectedServerId);
             toast.success(t('modManager.syncedActiveMods', { count: activeMods.length, defaultValue: `Synced and saved ${activeMods.length} active mod(s) to server configuration` }));
         } catch (err) {
-            console.error('Failed to sync mods to server:', err);
+            console.error(__i18nText("Failed to sync mods to server:"), err);
             toast.error(t('modManager.syncFailed', { error: String(err), defaultValue: `Sync failed: ${err}` }));
         } finally {
             setIsSyncing(false);
@@ -811,7 +813,7 @@ export default function ModManager() {
                 );
             }
         } catch (err: unknown) {
-            console.error('Failed to check for mod updates:', err);
+            console.error(__i18nText("Failed to check for mod updates:"), err);
             const errMsg = String(err);
             if (errMsg.includes('API key is missing') || errMsg.includes('CurseForge API key not found')) {
                 setShowKeyModal(true);
@@ -846,7 +848,7 @@ export default function ModManager() {
                 const newReport = await checkServerModUpdates(selectedServerId);
                 setUpdateReport(newReport);
             } catch (e) {
-                console.error('Could not refresh report after push:', e);
+                console.error(__i18nText("Could not refresh report after push:"), e);
             }
         }
     };
@@ -881,7 +883,7 @@ export default function ModManager() {
                         setHasMore(results.length >= 20);
                     }
                 } catch (error) {
-                    console.error('❌ Failed to search mods:', error);
+                    console.error(__i18nText("❌ Failed to search mods:"), error);
                     toast.error(t('modManager.searchFailed', { error }));
                     setAvailableMods([]);
                     setHasMore(false);
@@ -916,7 +918,7 @@ export default function ModManager() {
                 setHasMore(false);
             }
         } catch (error) {
-            console.error('❌ Failed to load more mods:', error);
+            console.error(__i18nText("❌ Failed to load more mods:"), error);
             toast.error(t('modManager.loadMoreFailed', 'Failed to load more mods'));
         } finally {
             setIsLoadingMore(false);
@@ -1162,7 +1164,7 @@ export default function ModManager() {
             setShowTransferDialog(false);
             setTransferTargetId(null);
         } catch (error) {
-            console.error('Transfer failed:', error);
+            console.error(__i18nText("Transfer failed:"), error);
             toast.error(t('modManager.transferError', { error }));
         } finally {
             setIsTransferring(false);
@@ -1736,8 +1738,7 @@ export default function ModManager() {
                             <div className="absolute top-4 left-6 z-20 flex items-center gap-2">
                                 <span className="px-2.5 py-1 bg-black/70 border border-white/15 rounded-md text-sky-300 text-xs font-medium flex items-center gap-1.5 keep-white">
                                     <Layers className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                    ARK: Survival Ascended
-                                </span>
+                                    {__i18nText("ARK: Survival Ascended")}</span>
                                 {selectedModDetail.compatible && (
                                     <span className="px-2.5 py-1 bg-black/70 border border-emerald-400/30 rounded-md text-emerald-300 text-xs font-medium flex items-center gap-1 keep-white">
                                         <CheckCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -2831,7 +2832,7 @@ export default function ModManager() {
                                                                                 onClick={() => handleMoveMod(originalIndex, 'up')}
                                                                                 disabled={originalIndex === 0 || searchQuery.length > 0 || installedFilter !== 'all'}
                                                                                 className="p-0.5 hover:bg-[var(--surface-hover)] rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-20 transition-colors cursor-pointer"
-                                                                                title="Move Up"
+                                                                                title={__i18nText("Move Up")}
                                                                             >
                                                                                 <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} />
                                                                             </button>
@@ -2841,7 +2842,7 @@ export default function ModManager() {
                                                                                 onClick={() => handleMoveMod(originalIndex, 'down')}
                                                                                 disabled={originalIndex === installedMods.length - 1 || searchQuery.length > 0 || installedFilter !== 'all'}
                                                                                 className="p-0.5 hover:bg-[var(--surface-hover)] rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-20 transition-colors cursor-pointer"
-                                                                                title="Move Down"
+                                                                                title={__i18nText("Move Down")}
                                                                             >
                                                                                 <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                                                                             </button>
@@ -2938,7 +2939,7 @@ export default function ModManager() {
                                                                                             await useServerStore.getState().refreshServers();
                                                                                             toast.success(t('modManager.mapUpdatedTo', { name: mod.name, map: mapArg, defaultValue: `Server map updated to ${mod.name} (${mapArg})` }));
                                                                                         } catch (err) {
-                                                                                            console.error("Failed to set active server map:", err);
+                                                                                            console.error(__i18nText("Failed to set active server map:"), err);
                                                                                             toast.error(t('modManager.setActiveMapFailed', 'Failed to set active server map'));
                                                                                         }
                                                                                     }}

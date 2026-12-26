@@ -4,6 +4,8 @@ import { Timer, AlertTriangle, X, Save, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTimedShutdownStore } from '../../stores/timedShutdownStore';
 import { NumberInput } from '../ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface TimedShutdownModalProps {
     isOpen: boolean;
@@ -165,7 +167,7 @@ export const TimedShutdownModal: React.FC<TimedShutdownModalProps> = ({
 
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                     <Save className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-                    <span>{t('timedShutdown.saveWorldBefore', 'Save World before stopping')} (<span className="font-mono text-emerald-400">SaveWorld</span>)</span>
+                    <span>{t('timedShutdown.saveWorldBefore', 'Save World before stopping')} (<span className="font-mono text-emerald-400">{__i18nText("SaveWorld")}</span>)</span>
                 </div>
 
                 {/* Info Note */}

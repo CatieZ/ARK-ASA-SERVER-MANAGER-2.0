@@ -12,6 +12,8 @@ import {
     isCaseOnlyPathChange,
     isSameDriveOrVolume,
 } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export interface BulkMovePreviewServer {
     id: number;
@@ -233,7 +235,7 @@ export default function MoveServerDialog({
                                             onKeyDown={(e) => {
                                                 if (e.key === 'Enter' && canConfirm) handleConfirm();
                                             }}
-                                            placeholder="e.g. TheIsland, server1..."
+                                            placeholder={__i18nText("e.g. TheIsland, server1...")}
                                             autoFocus
                                             className={`w-full px-3 py-2 bg-[var(--input-background)] border rounded-lg text-[var(--text-primary)] font-mono text-xs focus:outline-none ${
                                                 folderError

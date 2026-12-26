@@ -7,6 +7,8 @@ import {
 } from '../../utils/aseCommands';
 import { Archive, Plus, RotateCcw, Loader2, Calendar, HardDrive, ShieldCheck } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ConfigBackupManagerProps {
   serverId: number | null;
@@ -26,7 +28,7 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
       setBackups(data);
     } catch (e) {
       console.error(e);
-      toast.error('Failed to load configuration backups');
+      toast.error(__i18nText("Failed to load configuration backups"));
     } finally {
       setIsLoading(false);
     }
@@ -60,7 +62,7 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
     setRestoringFilename(filename);
     try {
       await restoreAseConfigBackup(serverId, filename);
-      toast.success('Configuration restored');
+      toast.success(__i18nText("Configuration restored"));
       // Proactively trigger app state update or notification
     } catch (e) {
       toast.error(`Failed to restore backup: ${e}`);
@@ -94,7 +96,7 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
     return (
       <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)]">
         <Archive className="w-10 h-10 mb-3" strokeWidth={1.5} />
-        <p className="text-xs">Select a server to manage config backups</p>
+        <p className="text-xs">{__i18nText("Select a server to manage config backups")}</p>
       </div>
     );
   }
@@ -104,8 +106,8 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
       {/* Header and Create Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
         <div>
-          <h3 className="text-sm font-medium text-[var(--text-primary)]">Config Backup History</h3>
-          <p className="text-xs text-[var(--text-secondary)] mt-0.5">Restore previously saved configuration bundles</p>
+          <h3 className="text-sm font-medium text-[var(--text-primary)]">{__i18nText("Config Backup History")}</h3>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">{__i18nText("Restore previously saved configuration bundles")}</p>
         </div>
 
         <button
@@ -119,7 +121,7 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
           ) : (
             <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
           )}
-          <span>Create Backup</span>
+          <span>{__i18nText("Create Backup")}</span>
         </button>
       </div>
 
@@ -128,15 +130,14 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
         {isLoading ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-[var(--text-secondary)] bg-[var(--bg-deep)]/60 rounded-[10px]">
             <Loader2 className="w-6 h-6 animate-spin text-[var(--game-accent-ink)] mb-2" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Fetching backups</span>
+            <span className="text-xs font-medium">{__i18nText("Fetching backups")}</span>
           </div>
         ) : backups.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-[var(--text-muted)] border border-dashed border-[var(--border)] rounded-[12px]">
             <Archive className="w-8 h-8 mb-2.5" strokeWidth={1.5} />
-            <p className="text-xs font-medium text-[var(--text-secondary)]">No configuration backups found</p>
+            <p className="text-xs font-medium text-[var(--text-secondary)]">{__i18nText("No configuration backups found")}</p>
             <p className="text-xs text-[var(--text-muted)] mt-1 max-w-[260px] text-center">
-              Create a backup to protect custom difficulty offsets, dino multipliers, and server rules
-            </p>
+              {__i18nText("Create a backup to protect custom difficulty offsets, dino multipliers, and server rules")}</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -151,8 +152,7 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
                       {backup.filename}
                     </span>
                     <span className="px-2 py-0.5 rounded-[4px] bg-[var(--bg-deep)] text-xs font-mono text-[var(--text-secondary)] border border-[var(--border)]">
-                      ZIP Archive
-                    </span>
+                      {__i18nText("ZIP Archive")}</span>
                   </div>
 
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)] tabular-nums">
@@ -179,7 +179,7 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
                     ) : (
                       <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                     )}
-                    <span>Restore</span>
+                    <span>{__i18nText("Restore")}</span>
                   </button>
                 </div>
               </div>
@@ -192,10 +192,9 @@ export default function ConfigBackupManager({ serverId }: ConfigBackupManagerPro
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[10px] p-3 flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-[var(--game-accent-ink)] mt-0.5 shrink-0" strokeWidth={1.5} />
         <div className="space-y-0.5">
-          <p className="text-xs font-medium text-[var(--text-primary)]">Configuration Files Only</p>
+          <p className="text-xs font-medium text-[var(--text-primary)]">{__i18nText("Configuration Files Only")}</p>
           <p className="text-xs text-[var(--text-secondary)] leading-5">
-            Restoring a backup only replaces INI configuration files without modifying player databases or world saves
-          </p>
+            {__i18nText("Restoring a backup only replaces INI configuration files without modifying player databases or world saves")}</p>
         </div>
       </div>
     </div>

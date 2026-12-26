@@ -23,6 +23,8 @@ import {
 import { getAllMacros, type AiMacro } from '../utils/aiMacros';
 import { type ChatSession, formatSessionTime } from '../utils/aiChatSessions';
 import { loadMemory } from '../utils/aiMemory';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 // ── Tool Execution Step Config ─────────────────────────────────────────
 
@@ -375,7 +377,7 @@ function MessageBubble({ message }: { message: AiMessage }) {
                 {!isUser && (
                     <div className="flex items-center gap-1.5 mb-1.5">
                         <Bot className="w-3.5 h-3.5 text-sky-500" strokeWidth={1.5} />
-                        <span className="text-xs font-medium text-sky-600 dark:text-sky-400">Infinity AI</span>
+                        <span className="text-xs font-medium text-sky-600 dark:text-sky-400">{__i18nText("Infinity AI")}</span>
                     </div>
                 )}
                 {isUser ? (
@@ -427,7 +429,7 @@ function ThinkingBubble() {
             <div className="max-w-[75%] rounded-xl px-4 py-3 text-sm bg-[var(--bg-deep)] border border-[var(--border)]">
                 <div className="flex items-center gap-1.5 mb-2">
                     <Bot className="w-3.5 h-3.5 text-sky-500" strokeWidth={1.5} />
-                    <span className="text-xs font-medium text-sky-600 dark:text-sky-400">Infinity AI</span>
+                    <span className="text-xs font-medium text-sky-600 dark:text-sky-400">{__i18nText("Infinity AI")}</span>
                 </div>
 
                 <div className="flex items-center gap-2.5">
@@ -451,7 +453,7 @@ function TypewriterBubble({ content, isComplete }: { content: string; isComplete
             <div className="max-w-[75%] rounded-xl px-4 py-3 text-sm leading-relaxed bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)]">
                 <div className="flex items-center gap-1.5 mb-1.5">
                     <Bot className="w-3.5 h-3.5 text-sky-500" strokeWidth={1.5} />
-                    <span className="text-xs font-medium text-sky-600 dark:text-sky-400">Infinity AI</span>
+                    <span className="text-xs font-medium text-sky-600 dark:text-sky-400">{__i18nText("Infinity AI")}</span>
                     {!isComplete && (
                         <span className="px-1.5 py-0.5 rounded-[4px] bg-sky-500/10 border border-sky-500/20 text-[11px] font-medium text-sky-600 dark:text-sky-400">
                             {t('aiAssistant.typing', 'Typing')}

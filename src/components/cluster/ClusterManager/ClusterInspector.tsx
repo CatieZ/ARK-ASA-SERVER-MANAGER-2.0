@@ -44,6 +44,8 @@ import {
     getVisualStatusLabel,
 } from './utils/clusterStatus';
 import { ClusterActivityPanel } from './ClusterActivityPanel';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterInspectorProps {
     engine: ServerType;
@@ -170,7 +172,7 @@ export function ClusterInspector({
         const file = e.target.files?.[0];
         if (!file || !selectedNode) return;
         if (file.size > 4 * 1024 * 1024) {
-            toast.error('Image must be 4 MB or smaller.');
+            toast.error(__i18nText("Image must be 4 MB or smaller."));
             return;
         }
         const reader = new FileReader();
@@ -179,7 +181,7 @@ export function ClusterInspector({
                 try {
                     const key = selectedNode.mapId.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
                     await onUploadThumbnail(key, reader.result);
-                    toast.success('Custom map thumbnail saved.');
+                    toast.success(__i18nText("Custom map thumbnail saved."));
                 } catch (err) {
                     toast.error(String(err));
                 }
@@ -222,12 +224,12 @@ export function ClusterInspector({
         return (
             <aside className="absolute inset-y-0 right-0 lg:static w-[340px] max-w-[92vw] shrink-0 h-full border-l border-[var(--border)] bg-[var(--surface)] flex flex-col z-40 shadow-2xl lg:shadow-none">
                 <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
-                    <h2 className="text-sm font-semibold text-[var(--text-primary)]">Cluster details</h2>
+                    <h2 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Cluster details")}</h2>
                     <button
                         type="button"
                         onClick={onClose}
                         className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
-                        aria-label="Close inspector"
+                        aria-label={__i18nText("Close inspector")}
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -252,10 +254,10 @@ export function ClusterInspector({
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
-                            <InfoRow label="Cluster ID" value={cid} mono />
-                            <InfoRow label="Servers" value={`${nodes.length} (${onlineCount} on / ${offlineCount} off)`} mono />
-                            <InfoRow label="Capacity" value={`${totalPlayers === null ? 'N/A' : totalPlayers} / ${maxCapacity}`} mono />
-                            <InfoRow label="Warnings" value={`${warnCount}`} mono />
+                            <InfoRow label={__i18nText("Cluster ID")} value={cid} mono />
+                            <InfoRow label={__i18nText("Servers")} value={`${nodes.length} (${onlineCount} on / ${offlineCount} off)`} mono />
+                            <InfoRow label={__i18nText("Capacity")} value={`${totalPlayers === null ? 'N/A' : totalPlayers} / ${maxCapacity}`} mono />
+                            <InfoRow label={__i18nText("Warnings")} value={`${warnCount}`} mono />
                         </div>
                     </div>
 
@@ -283,8 +285,7 @@ export function ClusterInspector({
                                         onClick={() => onControlRolling('cancel')}
                                         className="flex-1 h-7 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 cursor-pointer"
                                     >
-                                        Cancel
-                                    </button>
+                                        {__i18nText("Cancel")}</button>
                                 </div>
                             )}
                         </div>
@@ -293,15 +294,14 @@ export function ClusterInspector({
                     {/* Quick Cluster Tools */}
                     <div className="space-y-1.5">
                         <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
-                            Cluster Tools
-                        </div>
+                            {__i18nText("Cluster Tools")}</div>
                         <div className="grid grid-cols-2 gap-1.5 text-xs">
-                            <QuickToolBtn icon={Stethoscope} label="Health Doctor" onClick={onOpenHealth} />
-                            <QuickToolBtn icon={ArrowLeftRight} label="Sync Settings" onClick={onOpenSync} />
-                            <QuickToolBtn icon={Archive} label="Backup Cluster" onClick={onOpenBackup} />
-                            <QuickToolBtn icon={Activity} label="Rolling Restart" onClick={onOpenRollingRestart} />
-                            {onOpenCrossChat && <QuickToolBtn icon={MessageCircle} label="Cross-Chat" onClick={onOpenCrossChat} />}
-                            {onOpenDiscordBridge && <QuickToolBtn icon={Layers} label="Discord Bridge" onClick={onOpenDiscordBridge} />}
+                            <QuickToolBtn icon={Stethoscope} label={__i18nText("Health Doctor")} onClick={onOpenHealth} />
+                            <QuickToolBtn icon={ArrowLeftRight} label={__i18nText("Sync Settings")} onClick={onOpenSync} />
+                            <QuickToolBtn icon={Archive} label={__i18nText("Backup Cluster")} onClick={onOpenBackup} />
+                            <QuickToolBtn icon={Activity} label={__i18nText("Rolling Restart")} onClick={onOpenRollingRestart} />
+                            {onOpenCrossChat && <QuickToolBtn icon={MessageCircle} label={__i18nText("Cross-Chat")} onClick={onOpenCrossChat} />}
+                            {onOpenDiscordBridge && <QuickToolBtn icon={Layers} label={__i18nText("Discord Bridge")} onClick={onOpenDiscordBridge} />}
                         </div>
                     </div>
 
@@ -330,12 +330,12 @@ export function ClusterInspector({
         <aside className="absolute inset-y-0 right-0 lg:static w-[340px] max-w-[92vw] shrink-0 h-full border-l border-[var(--border)] bg-[var(--surface)] flex flex-col z-40 shadow-2xl lg:shadow-none">
             {/* Header */}
             <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">Server details</h2>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Server details")}</h2>
                 <button
                     type="button"
                     onClick={onClose}
                     className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
-                    aria-label="Close inspector"
+                    aria-label={__i18nText("Close inspector")}
                 >
                     <X className="w-4 h-4" />
                 </button>
@@ -373,17 +373,17 @@ export function ClusterInspector({
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             className="inline-flex items-center gap-1 h-7 px-2 rounded-md bg-black/70 hover:bg-black/85 border border-white/15 text-[10.5px] text-white cursor-pointer"
-                            title="Upload custom map thumbnail"
+                            title={__i18nText("Upload custom map thumbnail")}
                         >
                             <Upload className="w-3 h-3" />
-                            <span>Thumbnail</span>
+                            <span>{__i18nText("Thumbnail")}</span>
                         </button>
                         {selectedNode.isCustomThumbnail && (
                             <button
                                 type="button"
                                 onClick={() => onRemoveThumbnail(mapKey)}
                                 className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 cursor-pointer"
-                                title="Remove custom thumbnail"
+                                title={__i18nText("Remove custom thumbnail")}
                             >
                                 <Trash2 className="w-3 h-3" />
                             </button>
@@ -417,7 +417,7 @@ export function ClusterInspector({
                             className="w-full h-10 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
                             <Square className="w-4 h-4" />
-                            <span>Stop server</span>
+                            <span>{__i18nText("Stop server")}</span>
                         </button>
                     ) : (
                         <button
@@ -426,7 +426,7 @@ export function ClusterInspector({
                             className="w-full h-10 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
                             <Play className="w-4 h-4" />
-                            <span>Start server</span>
+                            <span>{__i18nText("Start server")}</span>
                         </button>
                     )}
 
@@ -436,7 +436,7 @@ export function ClusterInspector({
                         className="w-full h-9 rounded-xl bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] border border-[var(--border-hover)] text-[var(--text-primary)] text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                         <Settings className="w-4 h-4 text-[var(--text-secondary)]" />
-                        <span>Settings</span>
+                        <span>{__i18nText("Settings")}</span>
                     </button>
                 </div>
 
@@ -463,11 +463,11 @@ export function ClusterInspector({
                 {tab === 'overview' && (
                     <div className="space-y-3">
                         <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] divide-y divide-[var(--border)] text-xs">
-                            <KeyVal label="Map" value={selectedNode.mapId} mono />
-                            <KeyVal label="Server ID" value={`#${selectedNode.serverId}`} mono />
-                            <KeyVal label="Game" value={selectedNode.serverType} mono />
-                            <KeyVal label="Version" value={selectedNode.version || 'Unknown'} mono />
-                            <KeyVal label="Players" value={formatPlayerRatio(selectedNode.players, selectedNode.maxPlayers)} mono />
+                            <KeyVal label={__i18nText("Map")} value={selectedNode.mapId} mono />
+                            <KeyVal label={__i18nText("Server ID")} value={`#${selectedNode.serverId}`} mono />
+                            <KeyVal label={__i18nText("Game")} value={selectedNode.serverType} mono />
+                            <KeyVal label={__i18nText("Version")} value={selectedNode.version || 'Unknown'} mono />
+                            <KeyVal label={__i18nText("Players")} value={formatPlayerRatio(selectedNode.players, selectedNode.maxPlayers)} mono />
                             <KeyVal label="CPU" value={formatMetricPercent(selectedNode.cpuPercent)} mono />
                             <KeyVal
                                 label="RAM"
@@ -478,20 +478,20 @@ export function ClusterInspector({
                                 }
                                 mono
                             />
-                            <KeyVal label="Uptime" value={selectedNode.uptime || 'N/A'} mono />
+                            <KeyVal label={__i18nText("Uptime")} value={selectedNode.uptime || 'N/A'} mono />
                             <KeyVal label="PID" value={selectedNode.processId ? String(selectedNode.processId) : 'N/A'} mono />
-                            <KeyVal label="Last Backup" value={selectedNode.lastBackup ? selectedNode.lastBackup.slice(0, 16).replace('T', ' ') : 'None'} mono />
+                            <KeyVal label={__i18nText("Last Backup")} value={selectedNode.lastBackup ? selectedNode.lastBackup.slice(0, 16).replace('T', ' ') : 'None'} mono />
                         </div>
 
                         <div className="grid grid-cols-2 gap-1.5 text-xs">
-                            <QuickToolBtn icon={RotateCw} label="Restart" onClick={() => onRestartServer(selectedNode.serverId)} />
-                            <QuickToolBtn icon={Download} label="Update" onClick={() => onUpdateServer(selectedNode.serverId)} />
-                            <QuickToolBtn icon={Archive} label="Backup" onClick={() => onBackupServer(selectedNode.serverId)} />
-                            <QuickToolBtn icon={ScrollText} label="Logs" onClick={() => onNavigate(logsRoute, { serverId: selectedNode.serverId })} />
+                            <QuickToolBtn icon={RotateCw} label={__i18nText("Restart")} onClick={() => onRestartServer(selectedNode.serverId)} />
+                            <QuickToolBtn icon={Download} label={__i18nText("Update")} onClick={() => onUpdateServer(selectedNode.serverId)} />
+                            <QuickToolBtn icon={Archive} label={__i18nText("Backup")} onClick={() => onBackupServer(selectedNode.serverId)} />
+                            <QuickToolBtn icon={ScrollText} label={__i18nText("Logs")} onClick={() => onNavigate(logsRoute, { serverId: selectedNode.serverId })} />
                             <QuickToolBtn icon={Terminal} label="RCON" onClick={() => onNavigate(rconRoute, { serverId: selectedNode.serverId })} />
                             <QuickToolBtn
                                 icon={FolderOpen}
-                                label="Folder"
+                                label={__i18nText("Folder")}
                                 onClick={() => openInExplorer(selectedNode.installPath).catch(() => copyText(selectedNode.installPath, 'Path'))}
                             />
                         </div>
@@ -502,21 +502,21 @@ export function ClusterInspector({
                             className="w-full h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/18 border border-rose-500/25 text-rose-400 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                         >
                             <Unlink className="w-3.5 h-3.5" />
-                            <span>Unlink from Cluster</span>
+                            <span>{__i18nText("Unlink from Cluster")}</span>
                         </button>
                     </div>
                 )}
 
                 {tab === 'network' && (
                     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] divide-y divide-[var(--border)] text-xs">
-                        <KeyVal label="Server IP" value={selectedNode.ipAddress || 'Auto / Any'} mono />
-                        <KeyVal label="Game port" value={String(selectedNode.gamePort)} mono />
-                        <KeyVal label="Query port" value={String(selectedNode.queryPort)} mono />
-                        <KeyVal label="RCON port" value={String(selectedNode.rconPort)} mono />
+                        <KeyVal label={__i18nText("Server IP")} value={selectedNode.ipAddress || 'Auto / Any'} mono />
+                        <KeyVal label={__i18nText("Game port")} value={String(selectedNode.gamePort)} mono />
+                        <KeyVal label={__i18nText("Query port")} value={String(selectedNode.queryPort)} mono />
+                        <KeyVal label={__i18nText("RCON port")} value={String(selectedNode.rconPort)} mono />
                         <KeyVal label="RCON" value={selectedNode.rconEnabled ? 'Enabled' : 'Disabled'} />
-                        <KeyVal label="Cluster ID" value={cluster.clusterIdString || cluster.name.replace(/\s+/g, '_')} mono />
+                        <KeyVal label={__i18nText("Cluster ID")} value={cluster.clusterIdString || cluster.name.replace(/\s+/g, '_')} mono />
                         <div className="px-3 py-2.5 space-y-1">
-                            <span className="text-[var(--text-muted)] block">Shared Directory</span>
+                            <span className="text-[var(--text-muted)] block">{__i18nText("Shared Directory")}</span>
                             <div className="flex items-center gap-1.5">
                                 <span className="font-mono text-[11px] text-[var(--text-primary)] truncate flex-1" title={cluster.clusterPath}>
                                     {cluster.clusterPath || 'Not set'}
@@ -538,13 +538,12 @@ export function ClusterInspector({
                 {tab === 'mods' && (
                     <div className="space-y-2 text-xs">
                         <div className="flex items-center justify-between text-[var(--text-secondary)]">
-                            <span>Enabled mods</span>
+                            <span>{__i18nText("Enabled mods")}</span>
                             <span className="font-mono tabular-nums text-[var(--text-primary)]">{selectedNode.modCount}</span>
                         </div>
                         {selectedNode.mods.length === 0 ? (
                             <div className="p-4 rounded-xl bg-[var(--bg-deep)] border border-[var(--border)] text-center text-[var(--text-muted)]">
-                                No enabled mods recorded for this server.
-                            </div>
+                                {__i18nText("No enabled mods recorded for this server.")}</div>
                         ) : (
                             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] divide-y divide-[var(--border)] max-h-64 overflow-y-auto custom-scrollbar">
                                 {selectedNode.mods.map((modName, idx) => (
@@ -562,8 +561,7 @@ export function ClusterInspector({
                             onClick={() => onNavigate(engine === 'ASE' ? '/ase/mods' : '/mods', { serverId: selectedNode.serverId })}
                             className="w-full h-8 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer"
                         >
-                            Open Mod Manager
-                        </button>
+                            {__i18nText("Open Mod Manager")}</button>
                     </div>
                 )}
 
@@ -576,7 +574,7 @@ export function ClusterInspector({
                                     type="text"
                                     value={logQuery}
                                     onChange={(e) => setLogQuery(e.target.value)}
-                                    placeholder="Filter logs..."
+                                    placeholder={__i18nText("Filter logs...")}
                                     className="w-full h-7 pl-8 pr-2 rounded-md bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-sky-500/50"
                                 />
                             </div>
@@ -588,13 +586,12 @@ export function ClusterInspector({
                                     autoScroll ? 'bg-sky-500/15 border-sky-500/35 text-sky-400' : 'bg-[var(--bg-deep)] border-[var(--border)] text-[var(--text-muted)]'
                                 )}
                             >
-                                Auto
-                            </button>
+                                {__i18nText("Auto")}</button>
                             <button
                                 type="button"
                                 onClick={() => copyText(filteredLogs.join('\n'), 'Logs')}
                                 className="h-7 px-2 rounded-md bg-[var(--bg-deep)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                                title="Copy filtered logs"
+                                title={__i18nText("Copy filtered logs")}
                             >
                                 <Copy className="w-3.5 h-3.5" />
                             </button>
@@ -602,7 +599,7 @@ export function ClusterInspector({
 
                         <div className="h-56 overflow-y-auto rounded-lg bg-[#090d16] border border-[var(--border)] p-2 font-mono text-[10.5px] leading-relaxed text-slate-300 space-y-0.5 custom-scrollbar">
                             {filteredLogs.length === 0 ? (
-                                <div className="text-slate-500 italic">No recent log lines.</div>
+                                <div className="text-slate-500 italic">{__i18nText("No recent log lines.")}</div>
                             ) : (
                                 filteredLogs.map((line, idx) => (
                                     <div key={idx} className="break-all whitespace-pre-wrap">{line}</div>

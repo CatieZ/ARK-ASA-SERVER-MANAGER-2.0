@@ -5,6 +5,8 @@ import { getClusters } from '../utils/tauri';
 import { useServerStore } from '../stores/serverStore';
 import type { Cluster } from '../types';
 import { ClusterManagerPage } from '../components/cluster/ClusterManager/ClusterManagerPage';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 export default function ClusterManager() {
     const { t } = useTranslation();
@@ -21,7 +23,7 @@ export default function ClusterManager() {
             const data = await getClusters();
             setClusters(data);
         } catch (error) {
-            console.error('Failed to fetch clusters:', error);
+            console.error(__i18nText("Failed to fetch clusters:"), error);
             toast.error(t('clusterManager.fetchFailed', 'Failed to fetch clusters'));
         } finally {
             setIsLoading(false);

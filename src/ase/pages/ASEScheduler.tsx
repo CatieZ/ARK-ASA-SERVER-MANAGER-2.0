@@ -38,6 +38,8 @@ import { cn } from '../../utils/helpers';
 import { getEngineTheme } from '../../utils/gameTheme';
 import PageHeader from '../../components/ui/PageHeader';
 import { RoutinesPanel } from '../../components/scheduler/RoutinesPanel';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const ASE_TASK_TYPES = [
     { value: 'restart', icon: RefreshCw, labelKey: 'ase.scheduler.types.restart', fallback: 'Restart' },
@@ -714,7 +716,7 @@ export default function ASEScheduler() {
                                             <Layers className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
                                             <span>{t('ase.scheduler.pipeline', 'Execution sequence')}</span>
                                         </span>
-                                        <span className="text-xs font-mono text-[var(--text-muted)]">Sequential</span>
+                                        <span className="text-xs font-mono text-[var(--text-muted)]">{__i18nText("Sequential")}</span>
                                     </div>
 
                                     <div className="space-y-2">
@@ -830,7 +832,7 @@ export default function ASEScheduler() {
                                     </span>
                                 </div>
                                 <div className="space-y-1">
-                                    <span className="text-[var(--text-muted)] block">State</span>
+                                    <span className="text-[var(--text-muted)] block">{__i18nText("State")}</span>
                                     <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)] font-medium">
                                         <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', settings.watchdogEnabled ? 'bg-[#4cc38a]' : 'bg-[var(--text-muted)]')} />
                                         <span>{settings.watchdogEnabled ? t('ase.scheduler.wdActive', 'Monitoring') : t('ase.scheduler.wdInactive', 'Standby')}</span>

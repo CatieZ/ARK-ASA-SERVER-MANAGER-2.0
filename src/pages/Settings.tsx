@@ -33,6 +33,8 @@ import {
     type UpdateSettings,
     type UpdateHistoryEntry
 } from '../utils/updateHistory';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 export default function Settings() {
     const [curseforgeApiKey, setCurseforgeApiKey] = useState('');
@@ -130,7 +132,7 @@ export default function Settings() {
                 toast.error(t('settings.invalidKey'));
             }
         } catch (error) {
-            console.error('Verification failed:', error);
+            console.error(__i18nText("Verification failed:"), error);
             setKeyStatus('invalid');
             toast.error(t('settings.verificationFailed'));
         } finally {
@@ -169,7 +171,7 @@ export default function Settings() {
             const content: string = await invoke('read_file_content', { path });
             setLogContent(content);
         } catch (error) {
-            console.error('Failed to load log content:', error);
+            console.error(__i18nText("Failed to load log content:"), error);
             setLogContent(t('settings.diagnosticsTab.noLogYet', 'No startup log file found or failed to read.'));
         } finally {
             setLogLoading(false);
@@ -182,7 +184,7 @@ export default function Settings() {
             await invoke('open_in_explorer', { path: logsDir });
             toast.success(t('settings.diagnosticsTab.folderOpened', 'Logs folder opened in file explorer'));
         } catch (error) {
-            console.error('Failed to open logs folder:', error);
+            console.error(__i18nText("Failed to open logs folder:"), error);
             toast.error(t('settings.diagnosticsTab.folderOpenFailed', 'Failed to open logs folder'));
         }
     };
@@ -266,7 +268,7 @@ export default function Settings() {
             setUpdateSettingsState(getUpdateSettings());
             setUpdateHistoryState(getUpdateHistory());
         } catch (error) {
-            console.error('Failed to load settings:', error);
+            console.error(__i18nText("Failed to load settings:"), error);
             toast.error(t('common.failedLoadSettings', 'Failed to load settings'));
         } finally {
             setIsLoading(false);
@@ -348,7 +350,7 @@ export default function Settings() {
                     await invoke('set_startup_task_scheduler', { enabled: false });
                 }
             } catch (systemErr) {
-                console.error("Failed to synchronize OS boot hooks:", systemErr);
+                console.error(__i18nText("Failed to synchronize OS boot hooks:"), systemErr);
             }
 
             setBaseline(persistedSnapshot());
@@ -357,7 +359,7 @@ export default function Settings() {
             }
             return true;
         } catch (error) {
-            console.error('Failed to save settings:', error);
+            console.error(__i18nText("Failed to save settings:"), error);
             if (!options?.silent) {
                 toast.error(t('settings.saveFailed', 'Failed to save settings'));
             }
@@ -422,7 +424,7 @@ export default function Settings() {
         try {
             await invoke('plugin:opener|open_url', { url });
         } catch (error) {
-            console.error('Failed to open URL:', error);
+            console.error(__i18nText("Failed to open URL:"), error);
             toast.error(t('common.failedOpenLink', 'Failed to open link'));
         }
     };
@@ -446,7 +448,7 @@ export default function Settings() {
                 toast.success(t('settings.updatesTab.latestVersion', 'You are on the latest version'));
             }
         } catch (err) {
-            console.error('Failed to check for updates:', err);
+            console.error(__i18nText("Failed to check for updates:"), err);
             setUpdateCheckKind('error');
             setUpdateCheckResult(t('settings.updatesTab.checkFailed', 'Failed to check for updates'));
             toast.error(t('settings.updatesTab.checkFailed', 'Failed to check for updates'));
@@ -505,7 +507,7 @@ export default function Settings() {
         try {
             await invoke('rollback_to_version', { version });
         } catch (error) {
-            console.error('Rollback failed:', error);
+            console.error(__i18nText("Rollback failed:"), error);
             toast.error(t('settings.integrations.rollbackFailed', { error: String(error), defaultValue: `Rollback failed: ${error}` }), { id: rollbackToast });
         }
     };
@@ -518,7 +520,7 @@ export default function Settings() {
         try {
             await invoke('uninstall_application');
         } catch (error) {
-            console.error('Uninstallation failed:', error);
+            console.error(__i18nText("Uninstallation failed:"), error);
             toast.error(t('settings.integrations.uninstallFailed', { error: String(error), defaultValue: `Uninstallation failed: ${error}` }));
         }
     };
@@ -539,7 +541,7 @@ export default function Settings() {
         try {
             await setSetting('ai_provider', provider);
         } catch (err) {
-            console.error('Failed to persist AI provider:', err);
+            console.error(__i18nText("Failed to persist AI provider:"), err);
             toast.error(t('settings.integrations.switchProviderFailed', 'Failed to switch provider'));
         }
     };
@@ -759,7 +761,7 @@ export default function Settings() {
                                             const path = await invoke<string | null>('select_folder', { title: t('settings.integrations.selectUserConfigFolder', 'Select User Config Folder') });
                                             if (path) setUserConfigFolder(path);
                                         } catch (error) {
-                                            console.error('Failed to select folder:', error);
+                                            console.error(__i18nText("Failed to select folder:"), error);
                                             toast.error(t('settings.userConfigFolder.browseFailed', 'Failed to open folder picker'));
                                         }
                                     }}
@@ -819,7 +821,7 @@ export default function Settings() {
                                             const path = await invoke<string | null>('select_folder', { title: t('settings.integrations.selectSteamcmdFolder', 'Select Custom SteamCMD Folder') });
                                             if (path) setCustomSteamcmdPath(path);
                                         } catch (error) {
-                                            console.error('Failed to select folder:', error);
+                                            console.error(__i18nText("Failed to select folder:"), error);
                                             toast.error(t('settings.customSteamcmdPath.browseFailed', 'Failed to open folder picker'));
                                         }
                                     }}
@@ -881,7 +883,7 @@ export default function Settings() {
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Steam Web API Key</h2>
+                                            <h2 className="text-lg font-semibold text-[var(--text-primary)]">{__i18nText("Steam Web API Key")}</h2>
                                             {steamApiKey ? (
                                                 <span className="px-2 py-0.5 rounded-full bg-[#30a46c]/15 border border-[#30a46c]/30 text-[#4cc38a] text-[11px] font-medium flex items-center gap-1">
                                                     <CheckCircle className="w-3 h-3" strokeWidth={1.5} /> {t('settings.integrations.configured', 'Configured')}
@@ -910,8 +912,7 @@ export default function Settings() {
                             <div className="space-y-3">
                                 <div>
                                     <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                        Steam Web API Key
-                                    </label>
+                                        {__i18nText("Steam Web API Key")}</label>
                                     <div className="relative flex items-center">
                                         <Lock className="absolute left-3.5 w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
                                         <input
@@ -954,7 +955,7 @@ export default function Settings() {
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h2 className="text-lg font-semibold text-[var(--text-primary)]">CurseForge API Key</h2>
+                                            <h2 className="text-lg font-semibold text-[var(--text-primary)]">{__i18nText("CurseForge API Key")}</h2>
                                             {keyStatus === 'valid' ? (
                                                 <span className="px-2 py-0.5 rounded-full bg-[#30a46c]/15 border border-[#30a46c]/30 text-[#4cc38a] text-[11px] font-medium flex items-center gap-1">
                                                     <CheckCircle className="w-3 h-3" strokeWidth={1.5} /> {t('settings.integrations.verified', 'Verified')}
@@ -1101,7 +1102,7 @@ export default function Settings() {
                                             <div className="p-1.5 rounded-md bg-[var(--surface)] text-[#4cc38a] border border-[var(--border)]">
                                                 <Bot className="w-4 h-4" strokeWidth={1.5} />
                                             </div>
-                                            <span className="font-semibold text-sm text-[var(--text-primary)]">NVIDIA Cloud API</span>
+                                            <span className="font-semibold text-sm text-[var(--text-primary)]">{__i18nText("NVIDIA Cloud API")}</span>
                                         </div>
                                         {aiProvider === 'nvidia' && (
                                             <span className="px-2 py-0.5 rounded-full bg-[#30a46c]/15 text-[#4cc38a] text-[10px] font-medium border border-[#30a46c]/30">
@@ -1154,7 +1155,7 @@ export default function Settings() {
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h2 className="text-lg font-semibold text-[var(--text-primary)]">NVIDIA NIM API Key</h2>
+                                                <h2 className="text-lg font-semibold text-[var(--text-primary)]">{__i18nText("NVIDIA NIM API Key")}</h2>
                                                 {nvidiaApiKey ? (
                                                     <span className="px-2 py-0.5 rounded-full bg-[#30a46c]/15 border border-[#30a46c]/30 text-[#4cc38a] text-[11px] font-medium flex items-center gap-1">
                                                         <CheckCircle className="w-3 h-3" strokeWidth={1.5} /> {t('settings.integrations.configured', 'Configured')}

@@ -12,6 +12,8 @@ import { getPlatformInfo } from '../../platform/platform';
 import { cn } from '../../utils/helpers';
 import { NumberInput } from '../ui/NumberInput';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface BackupPoliciesProps {
     serverId: number | null;
@@ -69,7 +71,7 @@ export default function BackupPolicies({ serverId }: BackupPoliciesProps) {
                 setPolicy(data);
                 detectPreset(data);
             } catch (err) {
-                console.error('Failed to fetch policy:', err);
+                console.error(__i18nText("Failed to fetch policy:"), err);
                 toast.error(t('backupPolicies.fetchFailed', 'Failed to fetch backup policies'));
             } finally {
                 setIsLoading(false);
@@ -152,7 +154,7 @@ export default function BackupPolicies({ serverId }: BackupPoliciesProps) {
             await invoke('save_backup_policy', { policy });
             toast.success(t('backupPolicies.saved', 'Backup policies saved'));
         } catch (err) {
-            console.error('Failed to save policy:', err);
+            console.error(__i18nText("Failed to save policy:"), err);
             const message = err instanceof Error ? err.message : JSON.stringify(err);
             toast.error(t('backupPolicies.saveFailed', { error: message }));
         } finally {
@@ -177,7 +179,7 @@ export default function BackupPolicies({ serverId }: BackupPoliciesProps) {
             });
             toast.success(t('backupPolicies.backupCreated', 'Scheduled backup created'));
         } catch (err) {
-            console.error('Failed to create backup:', err);
+            console.error(__i18nText("Failed to create backup:"), err);
             toast.error(t('backupPolicies.backupFailed', { error: err instanceof Error ? err.message : String(err), defaultValue: 'Failed to create backup: {{error}}' }));
         } finally {
             setIsTriggeringNow(false);
@@ -226,7 +228,7 @@ export default function BackupPolicies({ serverId }: BackupPoliciesProps) {
                 toast.success(t('backupPolicies.locationSet', { path: selected, defaultValue: `Backup directory set to ${selected}` }));
             }
         } catch (err) {
-            console.error('Failed to select folder:', err);
+            console.error(__i18nText("Failed to select folder:"), err);
             toast.error(t('backupPolicies.selectDirFailed', 'Failed to select backup directory'));
         }
     };

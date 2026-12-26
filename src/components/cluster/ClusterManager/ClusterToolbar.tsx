@@ -29,6 +29,8 @@ import {
 import { cn } from '../../../utils/helpers';
 import type { Cluster, ServerType } from '../../../types';
 import { getEngineTheme } from '../../../utils/gameTheme';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterToolbarProps {
     engine: ServerType;
@@ -112,8 +114,7 @@ export function ClusterToolbar({
                         <Network className="w-4 h-4" strokeWidth={1.7} />
                     </div>
                     <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap">
-                        Cluster Topology
-                    </span>
+                        {__i18nText("Cluster Topology")}</span>
                 </div>
 
                 <span className="hidden sm:block w-px h-5 bg-[var(--border)]" />
@@ -138,8 +139,7 @@ export function ClusterToolbar({
                         <Menu.Items className="absolute left-0 mt-1.5 w-64 rounded-xl bg-[var(--surface)] border border-[var(--border-hover)] shadow-2xl p-1.5 z-50 focus:outline-none">
                             {clusters.length === 0 ? (
                                 <div className="px-3 py-2.5 text-xs text-[var(--text-muted)]">
-                                    No clusters created yet
-                                </div>
+                                    {__i18nText("No clusters created yet")}</div>
                             ) : (
                                 clusters.map((c) => (
                                     <Menu.Item key={c.id}>
@@ -178,7 +178,7 @@ export function ClusterToolbar({
                                         )}
                                     >
                                         <Plus className="w-3.5 h-3.5" />
-                                        <span>Create Cluster</span>
+                                        <span>{__i18nText("Create Cluster")}</span>
                                     </button>
                                 )}
                             </Menu.Item>
@@ -194,19 +194,19 @@ export function ClusterToolbar({
                     <div className="hidden xl:flex items-center gap-1.5 mr-1 tabular-nums">
                         <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-xs font-medium text-emerald-500 dark:text-[#4cc38a]">
                             <Wifi className="w-3 h-3" strokeWidth={1.6} />
-                            <span>{onlineCount} Online</span>
+                            <span>{onlineCount} {' '}{__i18nText("Online")}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)]">
                             <WifiOff className="w-3 h-3" strokeWidth={1.6} />
-                            <span>{offlineCount} Offline</span>
+                            <span>{offlineCount} {' '}{__i18nText("Offline")}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-sky-500/12 border border-sky-500/30 text-xs font-medium text-sky-500 dark:text-sky-400">
                             <Users className="w-3 h-3" strokeWidth={1.6} />
-                            <span>{totalPlayers === null ? 'N/A' : totalPlayers} Players</span>
+                            <span>{totalPlayers === null ? 'N/A' : totalPlayers} {' '}{__i18nText("Players")}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)]">
                             <Box className="w-3 h-3" strokeWidth={1.6} />
-                            <span>{nodeCount} Nodes</span>
+                            <span>{nodeCount} {' '}{__i18nText("Nodes")}</span>
                         </span>
                     </div>
                 )}
@@ -219,38 +219,38 @@ export function ClusterToolbar({
                             onClick={onStartAll}
                             disabled={Boolean(busyAction) || nodeCount === 0}
                             className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-500 dark:text-[#4cc38a] border border-emerald-500/25 text-xs font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
-                            title="Start all offline servers in cluster"
+                            title={__i18nText("Start all offline servers in cluster")}
                         >
                             <Play className="w-3.5 h-3.5" strokeWidth={1.6} />
-                            <span className="hidden lg:inline">Start All</span>
+                            <span className="hidden lg:inline">{__i18nText("Start All")}</span>
                         </button>
                         <button
                             type="button"
                             onClick={onStopAll}
                             disabled={Boolean(busyAction) || nodeCount === 0}
                             className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-rose-500/12 hover:bg-rose-500/20 text-rose-500 dark:text-[#e5484d] border border-rose-500/25 text-xs font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
-                            title="Stop all running servers in cluster"
+                            title={__i18nText("Stop all running servers in cluster")}
                         >
                             <Square className="w-3.5 h-3.5" strokeWidth={1.6} />
-                            <span className="hidden lg:inline">Stop All</span>
+                            <span className="hidden lg:inline">{__i18nText("Stop All")}</span>
                         </button>
                         <button
                             type="button"
                             onClick={onValidateCluster}
                             className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-medium cursor-pointer transition-colors"
-                            title="Run Cluster Health Doctor"
+                            title={__i18nText("Run Cluster Health Doctor")}
                         >
                             <Stethoscope className="w-3.5 h-3.5 text-sky-400" strokeWidth={1.6} />
-                            <span className="hidden md:inline">Validate</span>
+                            <span className="hidden md:inline">{__i18nText("Validate")}</span>
                         </button>
                         <button
                             type="button"
                             onClick={onSyncSettings}
                             className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-medium cursor-pointer transition-colors"
-                            title="Synchronize settings & mods across cluster"
+                            title={__i18nText("Synchronize settings & mods across cluster")}
                         >
                             <RefreshCw className="w-3.5 h-3.5 text-cyan-400" strokeWidth={1.6} />
-                            <span className="hidden lg:inline">Sync</span>
+                            <span className="hidden lg:inline">{__i18nText("Sync")}</span>
                         </button>
                     </>
                 )}
@@ -264,7 +264,7 @@ export function ClusterToolbar({
                     )}
                 >
                     <Plus className="w-3.5 h-3.5" strokeWidth={1.8} />
-                    <span className="hidden sm:inline">Create</span>
+                    <span className="hidden sm:inline">{__i18nText("Create")}</span>
                 </button>
 
                 <button
@@ -285,8 +285,8 @@ export function ClusterToolbar({
                 <Menu as="div" className="relative">
                     <Menu.Button
                         className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] cursor-pointer transition-colors"
-                        title="More cluster actions"
-                        aria-label="More cluster actions"
+                        title={__i18nText("More cluster actions")}
+                        aria-label={__i18nText("More cluster actions")}
                     >
                         <MoreHorizontal className="w-4 h-4" strokeWidth={1.6} />
                     </Menu.Button>
@@ -302,18 +302,18 @@ export function ClusterToolbar({
                         <Menu.Items className="absolute right-0 mt-1.5 w-56 rounded-xl bg-[var(--surface)] border border-[var(--border-hover)] shadow-2xl p-1.5 z-50 focus:outline-none text-xs">
                             {hasCluster && (
                                 <>
-                                    <MenuItemButton icon={Pencil} label="Edit Cluster" onClick={onEditCluster} />
-                                    <MenuItemButton icon={Plus} label="Add Existing Server" onClick={onAddExistingServer} />
-                                    <MenuItemButton icon={ServerIcon} label="Create New Server" onClick={onCreateNewServer} />
+                                    <MenuItemButton icon={Pencil} label={__i18nText("Edit Cluster")} onClick={onEditCluster} />
+                                    <MenuItemButton icon={Plus} label={__i18nText("Add Existing Server")} onClick={onAddExistingServer} />
+                                    <MenuItemButton icon={ServerIcon} label={__i18nText("Create New Server")} onClick={onCreateNewServer} />
                                     <div className="my-1 border-t border-[var(--border)]" />
-                                    <MenuItemButton icon={RotateCw} label="Restart All" onClick={onRestartAll} />
-                                    <MenuItemButton icon={Activity} label="Rolling Restart" onClick={onRollingRestart} />
-                                    <MenuItemButton icon={Download} label="Update All" onClick={onUpdateAll} />
-                                    <MenuItemButton icon={Archive} label="Backup Cluster" onClick={onBackupAll} />
-                                    <MenuItemButton icon={Megaphone} label="Broadcast Message" onClick={onBroadcast} />
+                                    <MenuItemButton icon={RotateCw} label={__i18nText("Restart All")} onClick={onRestartAll} />
+                                    <MenuItemButton icon={Activity} label={__i18nText("Rolling Restart")} onClick={onRollingRestart} />
+                                    <MenuItemButton icon={Download} label={__i18nText("Update All")} onClick={onUpdateAll} />
+                                    <MenuItemButton icon={Archive} label={__i18nText("Backup Cluster")} onClick={onBackupAll} />
+                                    <MenuItemButton icon={Megaphone} label={__i18nText("Broadcast Message")} onClick={onBroadcast} />
                                     <div className="my-1 border-t border-[var(--border)]" />
-                                    <MenuItemButton icon={RefreshCw} label="Sync Settings & Mods" onClick={onSyncSettings} />
-                                    <MenuItemButton icon={Sparkles} label="Auto Arrange" onClick={onAutoArrange} />
+                                    <MenuItemButton icon={RefreshCw} label={__i18nText("Sync Settings & Mods")} onClick={onSyncSettings} />
+                                    <MenuItemButton icon={Sparkles} label={__i18nText("Auto Arrange")} onClick={onAutoArrange} />
                                     {onOpenCrossChat && (
                                         <MenuItemButton
                                             icon={Globe}
@@ -323,13 +323,13 @@ export function ClusterToolbar({
                                     )}
                                 </>
                             )}
-                            <MenuItemButton icon={Globe} label="Cross-Computer Guide" onClick={onOpenGuide} />
+                            <MenuItemButton icon={Globe} label={__i18nText("Cross-Computer Guide")} onClick={onOpenGuide} />
                             {hasCluster && (
                                 <>
                                     <div className="my-1 border-t border-[var(--border)]" />
                                     <MenuItemButton
                                         icon={Trash2}
-                                        label="Delete Cluster"
+                                        label={__i18nText("Delete Cluster")}
                                         danger
                                         onClick={onDeleteCluster}
                                     />

@@ -35,6 +35,8 @@ import mapTheIsland from '../../assets/maps/the_island.jpg';
 import mapTheVolcano from '../../assets/maps/the_volcano.png';
 import mapNyrandil from '../../assets/maps/nyrandil.png';
 import mapBjarnheim from '../../assets/maps/bjarnheim.png';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const PRESET_IMAGE_MAP: Record<string, string> = {
     'ScorchedEarthRM_WP': mapScorchedEarth,
@@ -113,7 +115,7 @@ export const ModMapHubModal: React.FC<ModMapHubModalProps> = ({
                 const filtered = results.filter(m => isModLikelyMap(m) || query !== 'map');
                 setCfResults(filtered);
             } catch (err) {
-                console.error('Failed to search CurseForge maps:', err);
+                console.error(__i18nText("Failed to search CurseForge maps:"), err);
             } finally {
                 setIsSearchingCf(false);
             }
@@ -205,7 +207,7 @@ export const ModMapHubModal: React.FC<ModMapHubModalProps> = ({
             toast.success(t('modMapHub.installedActivated', { name: modInfo.name, defaultValue: `Successfully installed and activated ${modInfo.name}!` }), { id: toastId });
             onClose();
         } catch (err: any) {
-            console.error('Failed to install mod map:', err);
+            console.error(__i18nText("Failed to install mod map:"), err);
             toast.error(t('modMapHub.installFailed', { error: String(err.message || err), defaultValue: `Installation failed: ${err.message || err}` }), { id: toastId });
         } finally {
             setInstallingModId(null);
@@ -252,7 +254,7 @@ export const ModMapHubModal: React.FC<ModMapHubModalProps> = ({
             setDirectIdInput('');
             onClose();
         } catch (err: any) {
-            console.error('Direct install failed:', err);
+            console.error(__i18nText("Direct install failed:"), err);
             toast.error(t('modMapHub.installFailed', { error: String(err.message || err), defaultValue: `Installation failed: ${err.message || err}` }), { id: toastId });
         } finally {
             setIsDirectInstalling(false);

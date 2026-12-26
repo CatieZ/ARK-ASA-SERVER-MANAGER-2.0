@@ -1,6 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { withTranslation, WithTranslation } from 'react-i18next';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface Props extends WithTranslation {
     children?: ReactNode;
@@ -25,7 +27,7 @@ class ErrorBoundary extends Component<Props, State> {
     }
 
     public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-        console.error("Uncaught error:", error, errorInfo);
+        console.error(__i18nText("Uncaught error:"), error, errorInfo);
         this.setState({ error, errorInfo });
     }
 

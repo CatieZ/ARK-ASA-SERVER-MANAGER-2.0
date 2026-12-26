@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../ui/NumberInput';
 import { getEngineTheme } from '../../utils/gameTheme';
 import { StatTile } from '../ui/StatTile';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ServerFirewallStatus {
     serverId: number;
@@ -82,7 +84,7 @@ export default function FirewallSettings({ mode = 'asa' }: { mode?: 'asa' | 'ase
             );
             setServers(status);
         } catch (error) {
-            console.error('Failed to load firewall status:', error);
+            console.error(__i18nText("Failed to load firewall status:"), error);
             if (!silent) {
                 toast.error(t('settings.firewallAutomation.messages.loadFailed', 'Failed to load firewall status'));
             }
@@ -126,7 +128,7 @@ export default function FirewallSettings({ mode = 'asa' }: { mode?: 'asa' | 'ase
                 toast.error(result.message);
             }
         } catch (error) {
-            console.error('Failed to create firewall rules:', error);
+            console.error(__i18nText("Failed to create firewall rules:"), error);
             toast.error(t('settings.firewallAutomation.messages.createFailed', 'Failed to create firewall rules'));
         } finally {
             setIsAssigning(null);
@@ -149,7 +151,7 @@ export default function FirewallSettings({ mode = 'asa' }: { mode?: 'asa' | 'ase
                 toast.error(result.message);
             }
         } catch (error) {
-            console.error('Failed to create firewall rules:', error);
+            console.error(__i18nText("Failed to create firewall rules:"), error);
             toast.error(t('settings.firewallAutomation.messages.createFailed', 'Failed to create firewall rules'));
         } finally {
             setIsAssigning(null);
@@ -173,7 +175,7 @@ export default function FirewallSettings({ mode = 'asa' }: { mode?: 'asa' | 'ase
                 toast.error(result.message);
             }
         } catch (error) {
-            console.error('Failed to remove firewall rules:', error);
+            console.error(__i18nText("Failed to remove firewall rules:"), error);
             toast.error(t('settings.firewallAutomation.messages.removeFailed', 'Failed to remove firewall rules'));
         } finally {
             setIsAssigning(null);
@@ -249,7 +251,7 @@ export default function FirewallSettings({ mode = 'asa' }: { mode?: 'asa' | 'ase
                 toast.error(result.message);
             }
         } catch (error) {
-            console.error('Failed to create manual firewall rule:', error);
+            console.error(__i18nText("Failed to create manual firewall rule:"), error);
             toast.error(t('settings.firewallAutomation.messages.manualCreateFailed', 'Failed to create manual firewall rule'));
         } finally {
             setIsAddingPort(false);
@@ -273,7 +275,7 @@ export default function FirewallSettings({ mode = 'asa' }: { mode?: 'asa' | 'ase
                 toast.error(result.message);
             }
         } catch (error) {
-            console.error('Failed to remove manual firewall rule:', error);
+            console.error(__i18nText("Failed to remove manual firewall rule:"), error);
             toast.error(t('settings.firewallAutomation.messages.manualRemoveFailed', 'Failed to remove manual firewall rule'));
         }
     };

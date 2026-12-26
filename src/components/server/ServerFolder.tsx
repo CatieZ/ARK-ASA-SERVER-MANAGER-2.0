@@ -13,6 +13,8 @@ import { toast } from 'react-hot-toast';
 import { useServerOrganizationStore } from '../../stores/serverOrganizationStore';
 import type { ServerFolder } from '../../types/server-organization';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ServerFolderComponentProps {
   folder: ServerFolder;
@@ -58,7 +60,7 @@ export const ServerFolderComponent: React.FC<ServerFolderComponentProps> = ({
   const handleRename = () => {
     if (renameValue && renameValue !== folder.name) {
       onRenameFolder?.(folder.id, renameValue);
-      toast.success('Folder renamed');
+      toast.success(__i18nText("Folder renamed"));
     }
     setIsRenaming(false);
   };
@@ -71,10 +73,10 @@ export const ServerFolderComponent: React.FC<ServerFolderComponentProps> = ({
       const { type, id } = JSON.parse(data);
       if (type === 'server') {
         onAddServerToFolder?.(id, folder.id);
-        toast.success('Server moved to folder');
+        toast.success(__i18nText("Server moved to folder"));
       }
     } catch (error) {
-      console.error('Failed to handle drop:', error);
+      console.error(__i18nText("Failed to handle drop:"), error);
     }
     onDrop?.(folder.id);
   };
@@ -163,7 +165,7 @@ export const ServerFolderComponent: React.FC<ServerFolderComponentProps> = ({
               onCreateSubfolder?.(folder.id);
             }}
             className="p-1 rounded hover:bg-[var(--surface-active)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-            title="Create subfolder"
+            title={__i18nText("Create subfolder")}
           >
             <FolderPlus className="h-4 w-4" strokeWidth={1.5} />
           </button>
@@ -197,8 +199,7 @@ export const ServerFolderComponent: React.FC<ServerFolderComponentProps> = ({
                     className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                   >
                     <Edit2 className="h-3.5 w-3.5" />
-                    Rename
-                  </button>
+                    {__i18nText("Rename")}</button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -208,8 +209,7 @@ export const ServerFolderComponent: React.FC<ServerFolderComponentProps> = ({
                     className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
+                    {__i18nText("Delete")}</button>
                 </motion.div>
               )}
             </AnimatePresence>

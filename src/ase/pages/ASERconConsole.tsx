@@ -43,6 +43,8 @@ import { useTauriEvent } from '../../hooks/useTauriEvent';
 import { useAseRconStore, defaultAseServerState, LogEntry } from '../../stores/aseRconStore';
 import InGameAdminModal from '../../components/server/InGameAdminModal';
 import { NumberInput } from '../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface SaveValidationInfo {
   exists: boolean;
@@ -281,7 +283,7 @@ export default function ASERconConsole() {
       await invoke('create_ase_backup', { serverId: selectedServerId });
       toast.success(t('rcon.toasts.backupSuccess', 'Server backup created successfully!'), { id: toastId });
     } catch (error) {
-      console.error('Failed to create backup:', error);
+      console.error(__i18nText("Failed to create backup:"), error);
       toast.error(t('rcon.toasts.backupFailed', `Failed to create backup: ${error}`), { id: toastId });
     } finally {
       setIsBackupInProgress(false);
@@ -660,7 +662,7 @@ export default function ASERconConsole() {
       rconStore.setResolvedPlayerIds(selectedServerId, stringifiedMap);
     })
     .catch(err => {
-      console.error('Failed to resolve player IDs:', err);
+      console.error(__i18nText("Failed to resolve player IDs:"), err);
     })
     .finally(() => {
       setIsResolvingIds(false);
@@ -693,7 +695,7 @@ export default function ASERconConsole() {
         }
       })
       .catch(err => {
-        console.error('Manual resolve error:', err);
+        console.error(__i18nText("Manual resolve error:"), err);
         if (active) setResolvedManualId('');
       })
       .finally(() => {
@@ -719,12 +721,12 @@ export default function ASERconConsole() {
     if (isStreamingLogs && selectedServerId) {
       invoke('start_log_stream', { serverId: -selectedServerId })
         .then(() => console.log(`[ASE RCON] Log stream started for server #${selectedServerId}`))
-        .catch(err => console.error('Error starting backend log stream:', err));
+        .catch(err => console.error(__i18nText("Error starting backend log stream:"), err));
         
       return () => {
         invoke('stop_log_stream', { serverId: -selectedServerId })
           .then(() => console.log(`[ASE RCON] Log stream stopped for server #${selectedServerId}`))
-          .catch(err => console.error('Error stopping backend log stream:', err));
+          .catch(err => console.error(__i18nText("Error stopping backend log stream:"), err));
       };
     }
   }, [selectedServerId, isStreamingLogs]);
@@ -797,7 +799,7 @@ export default function ASERconConsole() {
           const resp = await sendAseRcon(selectedServerId, `Broadcast "${msg}"`);
           addLog({ type: 'response', text: resp || 'Broadcast sent successfully', time: now() });
         } catch (e) {
-          console.error('Failed to broadcast before dino wipe:', e);
+          console.error(__i18nText("Failed to broadcast before dino wipe:"), e);
           addLog({ type: 'error', text: t('ase.rconConsole.broadcastFailed', { error: String(e), defaultValue: 'Broadcast failed: {{error}}' }), time: now() });
         }
       }
@@ -814,7 +816,7 @@ export default function ASERconConsole() {
           const resp = await sendAseRcon(selectedServerId, `Broadcast "${msg}"`);
           addLog({ type: 'response', text: resp || 'Broadcast sent successfully', time: now() });
         } catch (e) {
-          console.error('Failed to broadcast before save:', e);
+          console.error(__i18nText("Failed to broadcast before save:"), e);
           addLog({ type: 'error', text: t('ase.rconConsole.broadcastFailed', { error: String(e), defaultValue: 'Broadcast failed: {{error}}' }), time: now() });
         }
       }
@@ -929,7 +931,7 @@ export default function ASERconConsole() {
       setClusterProgress(finalProgress);
       toast.success(t('rcon.clusterExecComplete', 'Cluster commands execution complete'));
     } catch (error) {
-      console.error('Cluster execution failed:', error);
+      console.error(__i18nText("Cluster execution failed:"), error);
       toast.error(t('rcon.clusterExecFailed', { error: String(error), defaultValue: 'Cluster execution failed: {{error}}' }));
     } finally {
       setClusterIsExecuting(false);
@@ -954,7 +956,7 @@ export default function ASERconConsole() {
           const resp = await sendAseRcon(selectedServerId, `Broadcast "${msg}"`);
           addLog({ type: 'response', text: resp || 'Broadcast sent successfully', time: now() });
         } catch (e) {
-          console.error('Failed to send auto-broadcast before manual save:', e);
+          console.error(__i18nText("Failed to send auto-broadcast before manual save:"), e);
           addLog({ type: 'error', text: t('ase.rconConsole.broadcastFailed', { error: String(e), defaultValue: 'Broadcast failed: {{error}}' }), time: now() });
         }
         if (saveWorldBroadcastDelay > 0) {
@@ -995,7 +997,7 @@ export default function ASERconConsole() {
         toast.error(validationInfo.error_message || 'Save file verification failed.');
       }
     } catch (error) {
-      console.error('Manual save failed:', error);
+      console.error(__i18nText("Manual save failed:"), error);
       setSaveProgressState('error');
       toast.error(t('rcon.saveFailed', { error: String(error), defaultValue: 'Manual save failed: {{error}}' }));
     }
@@ -1959,7 +1961,7 @@ export default function ASERconConsole() {
                       {isMaintRunning ? (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 font-sans">
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Running Step {maintStep}/5</span>
+                          <span>{__i18nText("Running Step")}{' '}{maintStep}/5</span>
                         </span>
                       ) : maintStep === 6 ? (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-sans">
@@ -2392,8 +2394,7 @@ export default function ASERconConsole() {
                 <span>{t('discordHub.sim.activeSurvivors', 'Active Survivors')}</span>
               </h3>
               <span className="bg-amber-500/20 text-amber-400 text-xs font-bold px-2.5 py-1 rounded-full">
-                {onlinePlayers.length} Online
-              </span>
+                {onlinePlayers.length} {' '}{__i18nText("Online")}</span>
             </div>
 
             <div className="flex-1 overflow-y-auto pr-2 space-y-2.5 min-h-[380px] max-h-[60vh]">
@@ -2428,20 +2429,17 @@ export default function ASERconConsole() {
                         className="flex-1 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1 transition-colors border border-amber-500/15"
                         title={t('rcon.copyPlayerId', 'Copy Player ID')}
                       >
-                        <Copy className="w-3.5 h-3.5" /> Copy ID
-                      </button>
+                        <Copy className="w-3.5 h-3.5" /> {' '}{__i18nText("Copy ID")}</button>
                       <button 
                         onClick={() => { setCommand(`kickplayer ${p.steamId}`); setTimeout(() => handleSend(`kickplayer ${p.steamId}`), 0); }}
                         className="flex-1 py-1.5 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5 transition-colors border border-orange-500/15"
                       >
-                        <XCircle className="w-3.5 h-3.5" /> Kick
-                      </button>
+                        <XCircle className="w-3.5 h-3.5" /> {' '}{__i18nText("Kick")}</button>
                       <button 
                         onClick={() => { setCommand(`banplayer ${p.steamId}`); setTimeout(() => handleSend(`banplayer ${p.steamId}`), 0); }}
                         className="flex-1 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5 transition-colors border border-rose-500/15"
                       >
-                        <Ban className="w-3.5 h-3.5" /> Ban
-                      </button>
+                        <Ban className="w-3.5 h-3.5" /> {' '}{__i18nText("Ban")}</button>
                     </div>
                   </div>
                 ))

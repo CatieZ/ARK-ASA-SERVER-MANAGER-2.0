@@ -10,6 +10,8 @@ import StatusBadge from '../ui/StatusBadge';
 import { getEngineTheme } from '../../utils/gameTheme';
 import { getSetting, setSetting } from '../../utils/tauri';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface ServerStatusBarProps {
     serverId: number;
@@ -77,7 +79,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             setError(null);
         } catch (err: any) {
             if (!mountedRef.current) return;
-            console.error('Failed to query visibility status:', err);
+            console.error(__i18nText("Failed to query visibility status:"), err);
             setError(String(err));
         } finally {
             inFlightRef.current = false;
@@ -118,7 +120,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             setCopiedType(type);
             setTimeout(() => setCopiedType(null), 2000);
         } catch (err) {
-            console.error('Failed to copy to clipboard:', err);
+            console.error(__i18nText("Failed to copy to clipboard:"), err);
         }
     };
 
@@ -131,7 +133,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
             await navigator.clipboard.writeText(text);
             toast.success(t('common.copied', 'Copied to clipboard'));
         } catch (err) {
-            console.error('Failed to copy to clipboard:', err);
+            console.error(__i18nText("Failed to copy to clipboard:"), err);
             toast.error(String(err));
         }
     };
@@ -537,7 +539,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                                 type="button"
                                 onClick={() => setShowNat64Guide(false)}
                                 className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
-                                title="Close"
+                                title={__i18nText("Close")}
                             >
                                 <X className="w-4 h-4" strokeWidth={1.5} />
                             </button>
@@ -558,7 +560,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                                             type="button"
                                             onClick={() => copyToClipboard(publicGameAddress)}
                                             className="p-1 rounded-[4px] hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                            title="Copy"
+                                            title={__i18nText("Copy")}
                                         >
                                             <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
                                         </button>
@@ -595,7 +597,7 @@ export const ServerStatusBar: React.FC<ServerStatusBarProps> = ({ serverId, serv
                                                 type="button"
                                                 onClick={() => copyToClipboard(hostnameAddress)}
                                                 className="p-1 rounded-[4px] hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                                title="Copy"
+                                                title={__i18nText("Copy")}
                                             >
                                                 <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
                                             </button>

@@ -32,6 +32,8 @@ import { invoke } from '@tauri-apps/api/core';
 import toast from 'react-hot-toast';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 type LogLevel = 'info' | 'warning' | 'error' | 'debug' | 'cfcore' | 'rcon';
 
@@ -462,7 +464,7 @@ function ProfileConsole({
                 </div>
 
                 {/* Level Filters */}
-                <div className="flex items-center gap-1 flex-wrap" role="group" aria-label="Log level filters">
+                <div className="flex items-center gap-1 flex-wrap" role="group" aria-label={__i18nText("Log level filters")}>
                     {filterItems.map((item) => {
                         const active = activeFilters.has(item.id);
                         return (

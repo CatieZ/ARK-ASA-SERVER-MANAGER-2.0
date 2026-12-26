@@ -17,6 +17,8 @@ import {
 import { cn } from '../../utils/helpers';
 import { useGameStore } from '../../stores/gameStore';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export interface WebPanelConfig {
     enabled: boolean;
@@ -58,7 +60,7 @@ export default function WebPanelSettings() {
         invoke<WebPanelStatus>('get_web_panel_status')
             .then(applyStatus)
             .catch((err) => {
-                console.error('Failed to load web panel status:', err);
+                console.error(__i18nText("Failed to load web panel status:"), err);
                 toast.error(`Web panel load failed: ${String(err)}`);
             })
             .finally(() => setLoading(false));
@@ -88,7 +90,7 @@ export default function WebPanelSettings() {
         try {
             const updated = await invoke<WebPanelStatus>('regenerate_web_panel_token');
             applyStatus(updated);
-            toast.success('Generated a new API access token');
+            toast.success(__i18nText("Generated a new API access token"));
         } catch (err) {
             toast.error(`Failed to regenerate token: ${String(err)}`);
         } finally {
@@ -103,7 +105,7 @@ export default function WebPanelSettings() {
             await navigator.clipboard.writeText(full);
             setCopiedUrl(true);
             setTimeout(() => setCopiedUrl(false), 2000);
-            toast.success('Copied authenticated web panel link');
+            toast.success(__i18nText("Copied authenticated web panel link"));
         } catch (err) {
             toast.error(`Copy failed: ${String(err)}`);
         }
@@ -127,11 +129,9 @@ export default function WebPanelSettings() {
                         </div>
                         <div>
                             <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                                LAN &amp; mobile web remote admin panel
-                            </h2>
+                                {__i18nText("LAN &amp; mobile web remote admin panel")}</h2>
                             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                                Manage ASA &amp; ASE servers, tail logs, and send RCON commands from a browser over HTTP with Bearer token auth.
-                            </p>
+                                {__i18nText("Manage ASA &amp; ASE servers, tail logs, and send RCON commands from a browser over HTTP with Bearer token auth.")}</p>
                         </div>
                     </div>
 
@@ -148,7 +148,7 @@ export default function WebPanelSettings() {
                             {status?.running ? `Online (${status.bindAddress})` : 'Stopped'}
                         </span>
                         <label className="flex items-center gap-2 cursor-pointer bg-[var(--bg-deep)] px-3.5 h-9 rounded-lg border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors">
-                            <span className="text-xs font-medium text-[var(--text-primary)]">Enabled</span>
+                            <span className="text-xs font-medium text-[var(--text-primary)]">{__i18nText("Enabled")}</span>
                             <input
                                 type="checkbox"
                                 checked={config.enabled}
@@ -194,8 +194,7 @@ export default function WebPanelSettings() {
                                     Allow LAN access (0.0.0.0)
                                 </span>
                                 <span className="text-xs text-[var(--text-secondary)]">
-                                    Off = localhost only (127.0.0.1). Enable to access from phone on Wi-Fi.
-                                </span>
+                                    {__i18nText("Off = localhost only (127.0.0.1). Enable to access from phone on Wi-Fi.")}</span>
                             </div>
                         </div>
                         <input
@@ -211,8 +210,7 @@ export default function WebPanelSettings() {
                 <div className="p-4 rounded-lg bg-[var(--bg-deep)] border border-[var(--border)] space-y-3">
                     <label className={cn('flex items-center gap-2 text-xs font-medium', theme.accentText)}>
                         <KeyRound className="w-3.5 h-3.5" strokeWidth={1.5} />
-                        Bearer API access token
-                    </label>
+                        {__i18nText("Bearer API access token")}</label>
                     <div className="flex flex-wrap gap-2">
                         <div className="relative flex-1 min-w-[240px]">
                             <input
@@ -236,8 +234,7 @@ export default function WebPanelSettings() {
                             className="px-3.5 h-9 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                             <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
-                            Rotate token
-                        </button>
+                            {__i18nText("Rotate token")}</button>
                         <button
                             type="button"
                             onClick={handleCopyLink}
@@ -249,8 +246,7 @@ export default function WebPanelSettings() {
                             )}
                         >
                             {copiedUrl ? <Check className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                            Copy login URL
-                        </button>
+                            {__i18nText("Copy login URL")}</button>
                     </div>
                     <div className="flex flex-wrap gap-4 text-xs text-[var(--text-muted)] font-mono tabular-nums pt-0.5">
                         <span>Local: {status?.localUrl || `http://127.0.0.1:${config.port}`}</span>
@@ -269,8 +265,7 @@ export default function WebPanelSettings() {
                         )}
                     >
                         {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} /> : <Save className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        Apply web panel settings
-                    </button>
+                        {__i18nText("Apply web panel settings")}</button>
                 </div>
             </div>
         </div>

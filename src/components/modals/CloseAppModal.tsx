@@ -6,6 +6,8 @@ import { AlertTriangle, X, Minimize2, LogOut, CheckSquare, Square } from 'lucide
 import { motion, AnimatePresence } from 'framer-motion';
 import { useServerStore } from '../../stores/serverStore';
 import { useAseServerStore } from '../../ase/stores/aseServerStore';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface CloseAppModalProps {
     isOpen: boolean;
@@ -47,7 +49,7 @@ export default function CloseAppModal({ isOpen, onClose }: CloseAppModalProps) {
             try {
                 await appWindow.hide();
             } catch (err) {
-                console.error("Failed to hide window to tray:", err);
+                console.error(__i18nText("Failed to hide window to tray:"), err);
                 await appWindow.minimize();
             }
         } else {
@@ -55,7 +57,7 @@ export default function CloseAppModal({ isOpen, onClose }: CloseAppModalProps) {
             try {
                 await exit(0);
             } catch (err) {
-                console.error("Failed to exit application via process exit:", err);
+                console.error(__i18nText("Failed to exit application via process exit:"), err);
                 try {
                     await appWindow.destroy();
                 } catch (destroyErr) {

@@ -5,6 +5,8 @@ import { getAseClusters } from '../../utils/tauri';
 import { useAseServerStore } from '../stores/aseServerStore';
 import type { Cluster, Server } from '../../types';
 import { ClusterManagerPage } from '../../components/cluster/ClusterManager/ClusterManagerPage';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function ASEClusterManager() {
     const { t } = useTranslation();
@@ -21,7 +23,7 @@ export default function ASEClusterManager() {
             const data = await getAseClusters();
             setClusters(data);
         } catch (error) {
-            console.error('Failed to fetch ASE clusters:', error);
+            console.error(__i18nText("Failed to fetch ASE clusters:"), error);
             toast.error(t('clusterManager.fetchFailed', 'Failed to fetch clusters'));
         } finally {
             setIsLoading(false);

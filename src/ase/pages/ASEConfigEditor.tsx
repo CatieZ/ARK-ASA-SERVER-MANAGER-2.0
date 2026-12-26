@@ -28,6 +28,8 @@ import aseLogo from '../../assets/ASE.png';
 import { ASE_MAPS } from '../data/aseMaps';
 import { getModdedMapByMapArg, buildLaunchArgs } from '../../data/moddedMapRegistry';
 import { NumberInput } from '../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const MANUAL_KEYS = [
   'sessionName', 'serverPassword', 'serverAdminPassword', 'SpectatorPassword',
@@ -578,7 +580,7 @@ export default function ASEConfigEditor() {
       const diag = await getAseConfigDiagnostics(id);
       setDiagnostics(diag);
     } catch (e) {
-      console.error('Failed to load diagnostics:', e);
+      console.error(__i18nText("Failed to load diagnostics:"), e);
       setDiagnostics(null);
     }
 
@@ -587,7 +589,7 @@ export default function ASEConfigEditor() {
       const val = await validateAseConfig(id);
       setValidationResult(val);
     } catch (e) {
-      console.error('Failed to validate configuration:', e);
+      console.error(__i18nText("Failed to validate configuration:"), e);
       setValidationResult(null);
     } finally {
       setIsValidating(false);
@@ -607,7 +609,7 @@ export default function ASEConfigEditor() {
       setLoadedServerId(id);
       setIsDirty(false);
     } catch (e) {
-      console.error('Failed to load config:', e);
+      console.error(__i18nText("Failed to load config:"), e);
       if (selectedServerRef.current !== id) return;
       // loadedServerId stays null, so these placeholder defaults can never be saved over the real INI.
       setConfig(defaultConfig);
@@ -733,7 +735,7 @@ export default function ASEConfigEditor() {
         toast.error(t('ase.configEditor.ipUndetermined', 'Could not determine local IP automatically'));
       }
     } catch (err) {
-      console.error("Failed to detect IP", err);
+      console.error(__i18nText("Failed to detect IP"), err);
       toast.error(t('ase.configEditor.ipDetectFailed', 'Failed to detect local IP'));
     }
   };
@@ -788,7 +790,7 @@ export default function ASEConfigEditor() {
       await invoke('create_ase_firewall_rules', { serverId: selectedServer });
       toast.success(t('ase.configEditor.firewallAdded', 'Firewall rules added'), { id: toastId });
     } catch (err) {
-      console.error("Failed to add firewall rules", err);
+      console.error(__i18nText("Failed to add firewall rules"), err);
       toast.error(t('ase.configEditor.firewallFailed', { defaultValue: 'Failed to add firewall rules: {{error}}', error: String(err) }));
     }
   };
@@ -2110,7 +2112,7 @@ export default function ASEConfigEditor() {
           <div className="flex flex-wrap items-center gap-4 min-w-0">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-[8px] border border-[var(--border)] flex items-center justify-center bg-[var(--surface)] overflow-hidden shrink-0">
-                <img src={aseLogo} alt="ARK Survival Evolved" className="w-full h-full object-cover" />
+                <img src={aseLogo} alt={__i18nText("ARK Survival Evolved")} className="w-full h-full object-cover" />
               </div>
               <h2 className="text-lg font-medium tracking-tight text-[var(--text-primary)] truncate">
                 {t('ase.configEditor.title', 'ASE Configuration')}
@@ -2629,7 +2631,7 @@ export default function ASEConfigEditor() {
                     <div className={cn(sectionCardClass, 'space-y-3')}>
                       <h3 className="text-sm font-medium text-[var(--text-primary)] border-b border-[var(--border)] pb-3 flex items-center gap-2">
                         <Cpu className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                        <span>Live Boot Launch Parameters</span>
+                        <span>{__i18nText("Live Boot Launch Parameters")}</span>
                       </h3>
                       <p className="text-xs text-[var(--text-secondary)] leading-5">
                         {t('ase.configEditor.cmdLineDesc', 'Command line arguments generated on startup from current server parameters')}
@@ -2646,7 +2648,7 @@ export default function ASEConfigEditor() {
                     <div className={cn(sectionCardClass, 'space-y-3')}>
                       <h3 className="text-sm font-medium text-[var(--text-primary)] border-b border-[var(--border)] pb-3 flex items-center gap-2">
                         <Shield className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                        <span>Server Launch Readiness</span>
+                        <span>{__i18nText("Server Launch Readiness")}</span>
                       </h3>
                       <p className="text-xs text-[var(--text-secondary)] leading-5">
                         {t('ase.configEditor.preflightDesc', 'Pre-flight checks to verify the server is ready to launch')}
@@ -2834,7 +2836,7 @@ export default function ASEConfigEditor() {
                                     <div className={sectionCardClass}>
                                       <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 flex items-center gap-2">
                                         <Settings2 className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                                        <span>Name and Passwords</span>
+                                        <span>{__i18nText("Name and Passwords")}</span>
                                       </h3>
                                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="flex flex-col gap-1.5">
@@ -2861,7 +2863,7 @@ export default function ASEConfigEditor() {
                                       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                                         <h3 className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-2">
                                           <Globe className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                                          <span>Networking</span>
+                                          <span>{__i18nText("Networking")}</span>
                                         </h3>
                                         <button
                                           type="button"
@@ -2869,7 +2871,7 @@ export default function ASEConfigEditor() {
                                           className="flex items-center gap-2 h-8 px-3 bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--game-accent-ink)] border border-[var(--border)] hover:border-[var(--border-hover)] rounded-[8px] text-xs font-medium transition-colors duration-150 ease-unslop cursor-pointer"
                                         >
                                           <Shield className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                          <span>Add Firewall Exception</span>
+                                          <span>{__i18nText("Add Firewall Exception")}</span>
                                         </button>
                                       </div>
                                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -2973,7 +2975,7 @@ export default function ASEConfigEditor() {
                                             className="flex items-center justify-center gap-2 px-4 h-10 bg-[var(--game-accent-soft)] text-[var(--game-accent-ink)] border border-[var(--game-accent-border)] hover:bg-[var(--game-accent)] hover:text-zinc-950 transition-colors duration-150 ease-unslop rounded-[8px] w-full text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                           >
                                             <TerminalSquare className="w-4 h-4" strokeWidth={1.5} />
-                                            <span>Open RCON</span>
+                                            <span>{__i18nText("Open RCON")}</span>
                                           </button>
                                         </div>
                                       </div>
@@ -2984,7 +2986,7 @@ export default function ASEConfigEditor() {
                                       <div className={sectionCardClass}>
                                         <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 flex items-center gap-2">
                                           <Save className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                                          <span>Saves</span>
+                                          <span>{__i18nText("Saves")}</span>
                                         </h3>
                                         <div className="space-y-4">
                                           <div className="flex flex-col gap-1.5">
@@ -3002,7 +3004,7 @@ export default function ASEConfigEditor() {
                                       <div className={sectionCardClass}>
                                         <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 flex items-center gap-2">
                                           <Database className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                                          <span>Official Save Settings</span>
+                                          <span>{__i18nText("Official Save Settings")}</span>
                                         </h3>
                                         <div className="space-y-3">
                                           <label className={checkboxRowClass}>
@@ -3026,7 +3028,7 @@ export default function ASEConfigEditor() {
                                       <div className={sectionCardClass}>
                                         <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 flex items-center gap-2">
                                           <FileText className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                                          <span>Message of the Day</span>
+                                          <span>{__i18nText("Message of the Day")}</span>
                                         </h3>
                                         <div className="space-y-4">
                                           <div className="w-full flex flex-col">
@@ -3099,7 +3101,7 @@ export default function ASEConfigEditor() {
                                       <div className={sectionCardClass}>
                                         <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 flex items-center gap-2">
                                           <AlertTriangle className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                                          <span>Extinction Event</span>
+                                          <span>{__i18nText("Extinction Event")}</span>
                                         </h3>
                                         <div className="space-y-4">
                                           <label className={checkboxRowClass}>
@@ -3135,7 +3137,7 @@ export default function ASEConfigEditor() {
                       <div className="mt-6 p-5 bg-[var(--surface)] border border-[var(--border)] rounded-[12px]">
                         <div className="flex items-center gap-2 mb-2 text-sm font-medium text-[var(--text-primary)]">
                           <Cpu className="w-4 h-4 text-[var(--game-accent-ink)] shrink-0" strokeWidth={1.5} />
-                          <span>Real-time Launch Preview</span>
+                          <span>{__i18nText("Real-time Launch Preview")}</span>
                         </div>
                         <p className="text-xs text-[var(--text-secondary)] mb-4 leading-5">
                           {t('ase.configEditor.liveCmd', 'Live command line compiled on server boot from active settings')}
@@ -3147,7 +3149,7 @@ export default function ASEConfigEditor() {
                         {config.enablePublicIpForEpic && (
                           <div className="mt-3 inline-flex items-center gap-2 text-xs bg-[var(--game-accent-soft)] border border-[var(--game-accent-border)] px-3 py-1.5 rounded-[8px] text-[var(--game-accent-ink)] font-medium">
                             <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-                            <span>EGS Crossplay enabled: public IP resolves dynamically on boot to prevent client timeouts</span>
+                            <span>{__i18nText("EGS Crossplay enabled: public IP resolves dynamically on boot to prevent client timeouts")}</span>
                           </div>
                         )}
                       </div>
@@ -3235,7 +3237,7 @@ export default function ASEConfigEditor() {
                   type="button"
                   onClick={cancelServerSwitch}
                   className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-[6px] hover:bg-[var(--surface-hover)] transition-colors duration-150 ease-unslop shrink-0 cursor-pointer"
-                  aria-label="Close"
+                  aria-label={__i18nText("Close")}
                 >
                   <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
@@ -3257,7 +3259,7 @@ export default function ASEConfigEditor() {
                   className="h-9 px-3.5 text-xs font-medium text-zinc-950 bg-[var(--game-accent)] hover:opacity-90 rounded-[8px] transition-opacity duration-150 ease-unslop flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  <span>Save & Switch</span>
+                  <span>{__i18nText("Save & Switch")}</span>
                 </button>
                 <button
                   type="button"

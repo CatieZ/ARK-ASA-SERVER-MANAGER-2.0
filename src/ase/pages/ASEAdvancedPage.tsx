@@ -12,6 +12,8 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { MODDED_MAP_PRESETS, buildLaunchArgs } from '../../data/moddedMapRegistry';
 import LaunchArgsEditor from '../../components/ui/LaunchArgsEditor';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface FlagDefinition {
   flag: string;
@@ -158,7 +160,7 @@ export default function ASEAdvancedPage() {
             }
             await refreshServers();
         } catch (err) {
-            console.error('Failed to execute ASE server:', err);
+            console.error(__i18nText("Failed to execute ASE server:"), err);
             toast.error(t('ase.advanced.executionFailed', { defaultValue: 'Execution failed: {{error}}', error: String(err) }), { id: 'execute-ase-toast' });
         } finally {
             setIsExecuting(false);
@@ -370,7 +372,7 @@ export default function ASEAdvancedPage() {
                     {activeFlagCount > 0 && (
                         <div className="px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-right flex-shrink-0">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">{t('advanced.activeSwitches', 'Active Switches')}</span>
-                            <span className="text-sm font-mono font-black text-white">{activeFlagCount} Flags</span>
+                            <span className="text-sm font-mono font-black text-white">{activeFlagCount} {' '}{__i18nText("Flags")}</span>
                         </div>
                     )}
                 </div>
@@ -387,8 +389,7 @@ export default function ASEAdvancedPage() {
                                 onClick={() => setCustomArgs('')}
                                 className="text-xs text-slate-400 hover:text-amber-400 transition-colors flex items-center gap-1"
                             >
-                                <Eraser className="w-3.5 h-3.5" /> Clear All Flags
-                            </button>
+                                <Eraser className="w-3.5 h-3.5" /> {' '}{__i18nText("Clear All Flags")}</button>
                         )}
                     </div>
 
@@ -445,8 +446,7 @@ export default function ASEAdvancedPage() {
                                     }}
                                     className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
                                 >
-                                    <Copy className="w-3.5 h-3.5" /> Copy Command
-                                </button>
+                                    <Copy className="w-3.5 h-3.5" /> {' '}{__i18nText("Copy Command")}</button>
                                 <button
                                     onClick={() => {
                                         const server = servers.find(s => s.id === selectedServerId);

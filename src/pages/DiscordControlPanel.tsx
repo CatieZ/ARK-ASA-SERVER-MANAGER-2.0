@@ -27,6 +27,8 @@ import StatTile from '../components/ui/StatTile';
 import StatusBadge from '../components/ui/StatusBadge';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface ServerHealth {
   id: number;
@@ -113,7 +115,7 @@ const DiscordControlPanel = ({ clusterId: propClusterId }: DiscordControlPanelPr
       })
       .catch((err) => {
         if (!active) return;
-        console.error('Failed to load clusters:', err);
+        console.error(__i18nText("Failed to load clusters:"), err);
         setLoading(false);
       });
     return () => {
@@ -131,7 +133,7 @@ const DiscordControlPanel = ({ clusterId: propClusterId }: DiscordControlPanelPr
       if (!mountedRef.current || (gen !== undefined && gen !== requestGenRef.current)) return;
       setServers(result);
     } catch (err) {
-      console.error('Failed to fetch server health:', err);
+      console.error(__i18nText("Failed to fetch server health:"), err);
     }
   }, [effectiveClusterId, isAse]);
 
@@ -146,7 +148,7 @@ const DiscordControlPanel = ({ clusterId: propClusterId }: DiscordControlPanelPr
       if (!mountedRef.current || (gen !== undefined && gen !== requestGenRef.current)) return;
       setPlayers(result);
     } catch (err) {
-      console.error('Failed to fetch players:', err);
+      console.error(__i18nText("Failed to fetch players:"), err);
     }
   }, [effectiveClusterId, isAse]);
 
@@ -166,7 +168,7 @@ const DiscordControlPanel = ({ clusterId: propClusterId }: DiscordControlPanelPr
       }
     } catch (err) {
       if (!mountedRef.current || (gen !== undefined && gen !== requestGenRef.current)) return;
-      console.error('Failed to fetch bridge status:', err);
+      console.error(__i18nText("Failed to fetch bridge status:"), err);
       const msg = String(err);
       if (!msg.toLowerCase().includes('not configured')) {
         setBridgeError(msg);
@@ -683,7 +685,7 @@ const DiscordControlPanel = ({ clusterId: propClusterId }: DiscordControlPanelPr
                         <p className="text-[var(--text-primary)] truncate">{player.location}</p>
                       </div>
                       <div>
-                        <span className="text-[var(--text-muted)] block">Ping</span>
+                        <span className="text-[var(--text-muted)] block">{__i18nText("Ping")}</span>
                         <p
                           className={cn(
                             'font-mono tabular-nums font-medium',

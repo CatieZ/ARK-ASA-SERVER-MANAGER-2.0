@@ -28,6 +28,8 @@ import { useInstallStore, resolveInstallTask } from '../../../stores/installStor
 import { joinPlatformPath, getPlatformInfo, getDefaultServerDir } from '../../../platform/platform';
 import type { AseMapName } from '../../types/ase.types';
 import { NumberInput } from '../../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface Props { onClose: () => void; }
 type Step = 'name' | 'version' | 'map' | 'ports' | 'admin' | 'confirm' | 'progress';
@@ -239,7 +241,7 @@ export default function ASEInstallWizard({ onClose }: Props) {
           const { updateAseServer } = await import('../../utils/aseCommands');
           await updateAseServer(createdServerId, { extraArgs: newLaunchArgs });
         } catch (err) {
-          console.error('Failed to auto-configure modded map launch args for ASE:', err);
+          console.error(__i18nText("Failed to auto-configure modded map launch args for ASE:"), err);
         }
       }
       
@@ -248,7 +250,7 @@ export default function ASEInstallWizard({ onClose }: Props) {
       if (useInstallStore.getState().retiredJobIds[jobId] || /installation cancelled/i.test(String(e))) {
         return;
       }
-      console.error('ASE Server installation failed:', e);
+      console.error(__i18nText("ASE Server installation failed:"), e);
     }
   };
 
@@ -636,7 +638,7 @@ export default function ASEInstallWizard({ onClose }: Props) {
                           className="w-full px-4 py-3 bg-slate-800/60 border border-white/10 rounded-xl text-amber-400 font-mono text-sm placeholder-slate-600 focus:outline-none focus:border-amber-500/40 transition-all" />
                       </div>
                       <label className="block"><span className="text-xs font-medium text-slate-400 mb-1.5 block uppercase tracking-wider">{t('ase.installWizard.sessionNameLabel', 'Session Name (Browser Display)')}</span>
-                        <input type="text" value={sessionName} onChange={e => setSessionName(e.target.value)} placeholder="My ASE Server"
+                        <input type="text" value={sessionName} onChange={e => setSessionName(e.target.value)} placeholder={__i18nText("My ASE Server")}
                           className="w-full px-4 py-3 bg-slate-800/60 border border-white/10 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-amber-500/40 transition-all text-sm" />
                       </label>
                       <div>

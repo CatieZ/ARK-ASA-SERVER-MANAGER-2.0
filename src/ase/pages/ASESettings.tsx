@@ -12,6 +12,8 @@ import FirewallSettings from '../../components/settings/FirewallSettings';
 import AppearanceSettings from '../../components/settings/AppearanceSettings';
 import LanguageSettings from '../../components/settings/LanguageSettings';
 import NotificationSettings from '../../components/settings/NotificationSettings';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function ASESettings() {
   const navigate = useNavigate();
@@ -54,7 +56,7 @@ export default function ASESettings() {
       const content: string = await invoke('read_file_content', { path });
       setLogContent(content);
     } catch (error) {
-      console.error('Failed to load log content:', error);
+      console.error(__i18nText("Failed to load log content:"), error);
       setLogContent(t('settings.diagnosticsTab.noLogYet', 'No startup log file found or failed to read.'));
     } finally {
       setLogLoading(false);
@@ -67,7 +69,7 @@ export default function ASESettings() {
       await invoke('open_in_explorer', { path: logsDir });
       toast.success(t('settings.diagnosticsTab.folderOpened', 'Logs folder opened in file explorer'));
     } catch (error) {
-      console.error('Failed to open logs folder:', error);
+      console.error(__i18nText("Failed to open logs folder:"), error);
       toast.error(t('settings.diagnosticsTab.folderOpenFailed', 'Failed to open logs folder'));
     }
   };
@@ -102,7 +104,7 @@ export default function ASESettings() {
         const ucf = await invoke<string | null>('get_setting', { key: 'ase_user_config_folder' });
         if (ucf) setAseUserConfigFolder(ucf);
       } catch (err) {
-        console.error('Failed to load ASE settings', err);
+        console.error(__i18nText("Failed to load ASE settings"), err);
       } finally {
         setIsLoading(false);
       }
@@ -130,7 +132,7 @@ export default function ASESettings() {
       const path = await invoke<string | null>('select_folder', { title });
       if (path) setter(path);
     } catch (error) {
-      console.error('Failed to select folder:', error);
+      console.error(__i18nText("Failed to select folder:"), error);
       toast.error(t('ase.settings.pickerFailed', 'Failed to open folder picker'));
     }
   };
@@ -170,7 +172,7 @@ export default function ASESettings() {
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
           )}
         >
-          <span className="relative z-10 flex items-center gap-2">⚙️ General Settings</span>
+          <span className="relative z-10 flex items-center gap-2">{__i18nText("⚙️ General Settings")}</span>
         </button>
         <button
           onClick={() => setActiveTab('appearance')}
@@ -209,7 +211,7 @@ export default function ASESettings() {
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
           )}
         >
-          <span className="relative z-10 flex items-center gap-2">🌐 Language</span>
+          <span className="relative z-10 flex items-center gap-2">{__i18nText("🌐 Language")}</span>
         </button>
         <button
           onClick={() => setActiveTab('api')}
@@ -220,7 +222,7 @@ export default function ASESettings() {
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
           )}
         >
-          <span className="relative z-10 flex items-center gap-2">🔌 API Integrations</span>
+          <span className="relative z-10 flex items-center gap-2">{__i18nText("🔌 API Integrations")}</span>
         </button>
         <button
           onClick={() => setActiveTab('firewall')}
@@ -231,7 +233,7 @@ export default function ASESettings() {
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
           )}
         >
-          <span className="relative z-10 flex items-center gap-2">🛡️ Firewall Rules</span>
+          <span className="relative z-10 flex items-center gap-2">{__i18nText("🛡️ Firewall Rules")}</span>
         </button>
       </div>
 
@@ -346,7 +348,7 @@ export default function ASESettings() {
                 <p>{t('ase.settings.appId', 'Steam AppID:')} <span className="text-white font-mono">376030</span></p>
                 <p>{t('ase.settings.executable', 'Executable:')} <span className="text-white font-mono">ShooterGameServer.exe</span></p>
                 <p>{t('ase.settings.engine', 'Engine:')} <span className="text-white">Unreal Engine 4</span></p>
-                <p>{t('ase.settings.modPlatform', 'Mod Platform:')} <span className="text-white">Steam Workshop</span></p>
+                <p>{t('ase.settings.modPlatform', 'Mod Platform:')} <span className="text-white">{__i18nText("Steam Workshop")}</span></p>
               </div>
             </div>
 

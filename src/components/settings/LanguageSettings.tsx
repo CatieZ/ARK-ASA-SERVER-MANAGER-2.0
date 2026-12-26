@@ -6,6 +6,8 @@ import { cn } from '../../utils/helpers';
 import { setSetting } from '../../utils/tauri';
 import toast from 'react-hot-toast';
 import PageHeader from '../ui/PageHeader';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export default function LanguageSettings() {
     const { t, i18n } = useTranslation();
@@ -27,7 +29,7 @@ export default function LanguageSettings() {
                 { id: 'lang-toast' }
             );
         } catch (err) {
-            console.error('Failed to change language:', err);
+            console.error(__i18nText("Failed to change language:"), err);
             toast.error(t('settings.language.changeFailed', 'Failed to change application language'));
         }
     };

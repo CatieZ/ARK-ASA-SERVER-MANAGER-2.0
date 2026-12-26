@@ -6,6 +6,8 @@ import { importNonDedicatedSave, selectFolder, selectFile } from '../../utils/ta
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import ServerSelect from '../ui/ServerSelect';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface Props {
     onClose: () => void;
@@ -30,7 +32,7 @@ export default function ImportNonDedicatedDialog({ onClose, servers }: Props) {
                 setError(null);
             }
         } catch (error) {
-            console.error('Failed to select file:', error);
+            console.error(__i18nText("Failed to select file:"), error);
         }
     };
 
@@ -43,7 +45,7 @@ export default function ImportNonDedicatedDialog({ onClose, servers }: Props) {
                 setError(null);
             }
         } catch (err) {
-            console.error('Failed to select folder:', err);
+            console.error(__i18nText("Failed to select folder:"), err);
         }
     };
 

@@ -45,6 +45,8 @@ import toast from 'react-hot-toast';
 import { openUrl } from '@tauri-apps/plugin-opener';
 
 import { useServerStore } from '../stores/serverStore';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 const PLUGIN_REPOSITORY_URL = 'https://ark-server-api.com/';
 
@@ -73,7 +75,7 @@ export default function PluginManager() {
             toast.success(t('serverManager.serverStarted', 'Server started successfully'));
             await refreshServers();
         } catch (error) {
-            console.error('Failed to start server:', error);
+            console.error(__i18nText("Failed to start server:"), error);
             toast.error(String(error));
         } finally {
             setIsActionLoading(false);
@@ -88,7 +90,7 @@ export default function PluginManager() {
                 await refreshServers();
             }
         } catch (error) {
-            console.error('Failed to stop server:', error);
+            console.error(__i18nText("Failed to stop server:"), error);
             toast.error(String(error));
         } finally {
             setIsActionLoading(false);
@@ -117,7 +119,7 @@ export default function PluginManager() {
             const result = await scanPlugins(selectedServerId);
             setScanResult(result);
         } catch (error) {
-            console.error('Failed to scan plugins:', error);
+            console.error(__i18nText("Failed to scan plugins:"), error);
             toast.error(t('plugins.scanFailed', 'Failed to scan server plugins: {{error}}', { error: String(error) }));
         } finally {
             if (!silent) setIsLoading(false);
@@ -158,7 +160,7 @@ export default function PluginManager() {
             await togglePlugin(selectedServerId, plugin.folderName, nextState);
             toast.success(nextState ? t('plugins.enabled', 'Plugin enabled') : t('plugins.disabled', 'Plugin disabled'));
         } catch (error) {
-            console.error('Failed to toggle plugin:', error);
+            console.error(__i18nText("Failed to toggle plugin:"), error);
             toast.error(String(error));
         } finally {
             // Reload canonical state
@@ -177,7 +179,7 @@ export default function PluginManager() {
             await setAllPluginsEnabled(selectedServerId, enabled);
             toast.success(enabled ? t('plugins.allEnabled', 'All plugins enabled') : t('plugins.allDisabled', 'All plugins disabled'), { id: toastId });
         } catch (error) {
-            console.error('Failed to toggle all plugins:', error);
+            console.error(__i18nText("Failed to toggle all plugins:"), error);
             toast.error(t('plugins.toggleAllFailed', 'Failed to toggle all plugins: {{error}}', { error: String(error) }), { id: toastId });
         } finally {
             await loadPluginData();
@@ -194,7 +196,7 @@ export default function PluginManager() {
             toast.success(result, { id: toastId });
             await loadPluginData();
         } catch (error) {
-            console.error('Failed to install ASA API:', error);
+            console.error(__i18nText("Failed to install ASA API:"), error);
             toast.error(t('plugins.installLoaderFailed', 'Installation failed: {{error}}', { error: String(error) }), { id: toastId });
         } finally {
             setIsInstallingApi(false);
@@ -220,7 +222,7 @@ export default function PluginManager() {
 
             await loadPluginData();
         } catch (error) {
-            console.error('Failed to import plugin:', error);
+            console.error(__i18nText("Failed to import plugin:"), error);
             toast.error(t('plugins.importFailed', 'Import failed: {{error}}', { error: String(error) }), { id: 'import' });
         } finally {
             setIsImporting(false);
@@ -241,7 +243,7 @@ export default function PluginManager() {
             toast.success(t('plugins.createDefaultSuccess', 'DefaultPlugin template created. Configure parameters in config.json.'), { id: toastId, duration: 6000 });
             await loadPluginData();
         } catch (error) {
-            console.error('Failed to create default plugin:', error);
+            console.error(__i18nText("Failed to create default plugin:"), error);
             toast.error(t('plugins.createDefaultFailed', 'Failed to create default plugin: {{error}}', { error: String(error) }), { id: toastId });
         } finally {
             setIsCreatingDefault(false);
@@ -261,7 +263,7 @@ export default function PluginManager() {
             }
             await loadPluginData();
         } catch (error) {
-            console.error('Failed to uninstall plugin:', error);
+            console.error(__i18nText("Failed to uninstall plugin:"), error);
             toast.error(t('plugins.uninstallFailed', 'Failed to uninstall: {{error}}', { error: String(error) }), { id: toastId });
         } finally {
             setConfirmUninstallPlugin(null);
@@ -274,7 +276,7 @@ export default function PluginManager() {
         try {
             await openPluginFolder(selectedServerId);
         } catch (error) {
-            console.error('Failed to open plugins directory:', error);
+            console.error(__i18nText("Failed to open plugins directory:"), error);
             toast.error(t('plugins.openFolderFailed', 'Failed to open folder: {{error}}', { error: String(error) }));
         }
     };
@@ -296,7 +298,7 @@ export default function PluginManager() {
             await toggleApiLoader(selectedServerId, nextState);
             toast.success(nextState ? t('plugins.apiLoaderEnabled', 'API Loader enabled') : t('plugins.apiLoaderDisabled', 'API Loader disabled'));
         } catch (error) {
-            console.error('Failed to toggle API Loader:', error);
+            console.error(__i18nText("Failed to toggle API Loader:"), error);
             toast.error(String(error));
         } finally {
             await loadPluginData(true);

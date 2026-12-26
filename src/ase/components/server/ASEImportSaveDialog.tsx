@@ -6,6 +6,8 @@ import { selectFolder, selectFile } from '../../../utils/tauri';
 import { invoke } from '@tauri-apps/api/core';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface Props {
     onClose: () => void;
@@ -29,7 +31,7 @@ export default function ASEImportSaveDialog({ onClose, servers }: Props) {
                 setError(null);
             }
         } catch (error) {
-            console.error('Failed to select file:', error);
+            console.error(__i18nText("Failed to select file:"), error);
         }
     };
 
@@ -42,7 +44,7 @@ export default function ASEImportSaveDialog({ onClose, servers }: Props) {
                 setError(null);
             }
         } catch (err) {
-            console.error('Failed to select folder:', err);
+            console.error(__i18nText("Failed to select folder:"), err);
         }
     };
 

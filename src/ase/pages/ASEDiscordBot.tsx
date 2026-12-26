@@ -7,6 +7,8 @@ import {
 import { invoke } from '@tauri-apps/api/core';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface AlertConfig {
   key: string;
@@ -89,15 +91,15 @@ export default function ASEDiscordBot() {
               enabled: parsed[alert.key] ?? alert.enabled
             })));
           } catch (e) {
-            console.error('Failed to parse alerts JSON', e);
+            console.error(__i18nText("Failed to parse alerts JSON"), e);
           }
         }
 
         if (dToken) setDiscordToken(dToken);
         if (dClient) setDiscordClientId(dClient);
       } catch (err) {
-        console.error('Failed to load ASE discord config', err);
-        toast.error('Failed to load Discord settings');
+        console.error(__i18nText("Failed to load ASE discord config"), err);
+        toast.error(__i18nText("Failed to load Discord settings"));
       } finally {
         setIsLoading(false);
       }
@@ -119,11 +121,11 @@ export default function ASEDiscordBot() {
         alertsConfig: JSON.stringify(alertMap)
       });
 
-      toast.success('Webhook alerts saved successfully');
+      toast.success(__i18nText("Webhook alerts saved successfully"));
       checkConnection(webhookUrl.trim());
     } catch (err) {
       console.error(err);
-      toast.error('Failed to save webhook settings');
+      toast.error(__i18nText("Failed to save webhook settings"));
     } finally {
       setIsSaving(false);
     }
@@ -131,7 +133,7 @@ export default function ASEDiscordBot() {
 
   const handleTestWebhook = async () => {
     if (!webhookUrl.trim()) {
-      toast.error('Please enter a Webhook URL first');
+      toast.error(__i18nText("Please enter a Webhook URL first"));
       return;
     }
 
@@ -153,7 +155,7 @@ export default function ASEDiscordBot() {
         serverId
       });
 
-      toast.success('Test message sent to Discord!');
+      toast.success(__i18nText("Test message sent to Discord!"));
     } catch (err) {
       console.error(err);
       toast.error(`Failed to send test message: ${err}`);
@@ -167,10 +169,10 @@ export default function ASEDiscordBot() {
     try {
       await invoke('set_setting', { key: 'ase_discord_bot_token', value: discordToken.trim() });
       await invoke('set_setting', { key: 'ase_discord_client_id', value: discordClientId.trim() });
-      toast.success('Discord Bot configuration saved');
+      toast.success(__i18nText("Discord Bot configuration saved"));
     } catch (err) {
       console.error(err);
-      toast.error('Failed to save bot settings');
+      toast.error(__i18nText("Failed to save bot settings"));
     } finally {
       setIsBotSaving(false);
     }
@@ -178,7 +180,7 @@ export default function ASEDiscordBot() {
 
   const handleGenerateInvite = async () => {
     if (!discordClientId.trim()) {
-      toast.error('Please enter a Discord Client ID');
+      toast.error(__i18nText("Please enter a Discord Client ID"));
       return;
     }
 
@@ -192,7 +194,7 @@ export default function ASEDiscordBot() {
       } catch {
         window.open(inviteUrl, '_blank');
       }
-      toast.success('Opened bot invite URL in browser');
+      toast.success(__i18nText("Opened bot invite URL in browser"));
     } catch (err) {
       toast.error(`Failed to generate invite URL: ${err}`);
     }
@@ -218,11 +220,9 @@ export default function ASEDiscordBot() {
           <div className="p-2.5 bg-amber-500/10 rounded-xl">
             <MessageSquare className="w-6 h-6 text-amber-400" />
           </div>
-          Discord Integration
-        </h1>
+          {__i18nText("Discord Integration")}</h1>
         <p className="text-sm text-slate-400 mt-1">
-          Bridge your ASE servers to Discord with webhook alerts and remote control bot configurations.
-        </p>
+          {__i18nText("Bridge your ASE servers to Discord with webhook alerts and remote control bot configurations.")}</p>
       </div>
 
       {/* Tabs */}
@@ -236,8 +236,7 @@ export default function ASEDiscordBot() {
           }`}
         >
           <Bell className="w-4 h-4" />
-          Webhook Alerts
-        </button>
+          {__i18nText("Webhook Alerts")}</button>
         <button
           onClick={() => setActiveTab('bot')}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -247,8 +246,7 @@ export default function ASEDiscordBot() {
           }`}
         >
           <Bot className="w-4 h-4" />
-          Discord Bot
-        </button>
+          {__i18nText("Discord Bot")}</button>
       </div>
 
       {/* Content Area */}
@@ -269,8 +267,8 @@ export default function ASEDiscordBot() {
                     <Radio className="w-5 h-5 text-amber-400" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-white">Webhook Connection</h3>
-                    <p className="text-xs text-slate-400">Specify your Discord channel webhook URL</p>
+                    <h3 className="font-bold text-white">{__i18nText("Webhook Connection")}</h3>
+                    <p className="text-xs text-slate-400">{__i18nText("Specify your Discord channel webhook URL")}</p>
                   </div>
                 </div>
 
@@ -279,25 +277,22 @@ export default function ASEDiscordBot() {
                   <span className="text-xs text-slate-400 font-medium">Status:</span>
                   {connectionStatus === 'checking' && (
                     <span className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-full text-xs font-semibold">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking
-                    </span>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> {' '}{__i18nText("Checking")}</span>
                   )}
                   {connectionStatus === 'connected' && (
                     <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full text-xs font-semibold">
-                      <CheckCircle className="w-3.5 h-3.5" /> Connected
-                    </span>
+                      <CheckCircle className="w-3.5 h-3.5" /> {' '}{__i18nText("Connected")}</span>
                   )}
                   {connectionStatus === 'disconnected' && (
                     <span className="flex items-center gap-1.5 px-2.5 py-1 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-full text-xs font-semibold">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Disconnected
-                    </span>
+                      <AlertTriangle className="w-3.5 h-3.5" /> {' '}{__i18nText("Disconnected")}</span>
                   )}
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-slate-300">Webhook URL</span>
+                  <span className="text-sm font-medium text-slate-300">{__i18nText("Webhook URL")}</span>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -312,16 +307,14 @@ export default function ASEDiscordBot() {
                       className="px-4 py-3 bg-slate-800/50 hover:bg-slate-700/50 border border-white/10 hover:border-white/20 active:bg-slate-800 rounded-xl text-slate-300 hover:text-white transition-all text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
                     >
                       {isTesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                      Test
-                    </button>
+                      {__i18nText("Test")}</button>
                     <button
                       onClick={handleSaveWebhook}
                       disabled={isSaving}
                       className="px-5 py-3 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold rounded-xl transition-all text-sm flex items-center gap-2 disabled:opacity-50"
                     >
                       {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4" />}
-                      Save Configurations
-                    </button>
+                      {__i18nText("Save Configurations")}</button>
                   </div>
                 </div>
               </div>
@@ -330,8 +323,8 @@ export default function ASEDiscordBot() {
             {/* Notification alert toggles */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider">Alert Subscriptions</h3>
-                <span className="text-xs text-slate-500">Toggle events to post directly to your webhook channel</span>
+                <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider">{__i18nText("Alert Subscriptions")}</h3>
+                <span className="text-xs text-slate-500">{__i18nText("Toggle events to post directly to your webhook channel")}</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -386,8 +379,8 @@ export default function ASEDiscordBot() {
                   <Bot className="w-5 h-5 text-amber-400" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">Advanced Discord Bot Integration</h3>
-                  <p className="text-xs text-slate-400">Configure a serenity-based Discord bot for real-time status reporting and RCON execution</p>
+                  <h3 className="font-bold text-white">{__i18nText("Advanced Discord Bot Integration")}</h3>
+                  <p className="text-xs text-slate-400">{__i18nText("Configure a serenity-based Discord bot for real-time status reporting and RCON execution")}</p>
                 </div>
               </div>
 
@@ -396,17 +389,16 @@ export default function ASEDiscordBot() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold flex items-center justify-center">1</span>
-                    <span className="font-semibold text-white text-sm">Create Application</span>
+                    <span className="font-semibold text-white text-sm">{__i18nText("Create Application")}</span>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Go to the <span className="text-amber-400 cursor-pointer underline" onClick={() => window.open('https://discord.com/developers/applications', '_blank')}>Discord Developer Portal</span>, click "New Application", name it, and retrieve your Client ID.
-                  </p>
+                    {__i18nText("Go to the")}{' '}<span className="text-amber-400 cursor-pointer underline" onClick={() => window.open('https://discord.com/developers/applications', '_blank')}>{__i18nText("Discord Developer Portal")}</span>{__i18nText(", click \"New Application\", name it, and retrieve your Client ID.")}</p>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold flex items-center justify-center">2</span>
-                    <span className="font-semibold text-white text-sm">Add Bot Account</span>
+                    <span className="font-semibold text-white text-sm">{__i18nText("Add Bot Account")}</span>
                   </div>
                   <p className="text-xs text-slate-400">
                     Go to the "Bot" tab, click "Add Bot", copy the bot token, and enable **Server Members Intent** under "Privileged Gateway Intents".
@@ -416,38 +408,37 @@ export default function ASEDiscordBot() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold flex items-center justify-center">3</span>
-                    <span className="font-semibold text-white text-sm">Invite and Connect</span>
+                    <span className="font-semibold text-white text-sm">{__i18nText("Invite and Connect")}</span>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Enter the Bot Token and Client ID below, save, click "Invite Bot" to authorize it to your guild, and start the bridge process.
-                  </p>
+                    {__i18nText("Enter the Bot Token and Client ID below, save, click \"Invite Bot\" to authorize it to your guild, and start the bridge process.")}</p>
                 </div>
               </div>
             </div>
 
             {/* Inputs Card */}
             <div className="glass-panel p-6 rounded-2xl space-y-6">
-              <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider">Bot Credentials</h3>
+              <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider">{__i18nText("Bot Credentials")}</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-slate-300">Discord Client ID</span>
+                  <span className="text-sm font-medium text-slate-300">{__i18nText("Discord Client ID")}</span>
                   <input
                     type="text"
                     value={discordClientId}
                     onChange={e => setDiscordClientId(e.target.value)}
-                    placeholder="Enter Discord application client ID..."
+                    placeholder={__i18nText("Enter Discord application client ID...")}
                     className="px-4 py-3 bg-slate-800/50 border border-white/10 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-amber-500/30"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-slate-300">Discord Bot Token</span>
+                  <span className="text-sm font-medium text-slate-300">{__i18nText("Discord Bot Token")}</span>
                   <input
                     type="password"
                     value={discordToken}
                     onChange={e => setDiscordToken(e.target.value)}
-                    placeholder="Enter Discord bot token..."
+                    placeholder={__i18nText("Enter Discord bot token...")}
                     className="px-4 py-3 bg-slate-800/50 border border-white/10 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-amber-500/30"
                   />
                 </div>
@@ -459,16 +450,14 @@ export default function ASEDiscordBot() {
                   className="px-4 py-2.5 bg-slate-800/50 hover:bg-slate-700/50 border border-white/10 hover:border-white/20 rounded-xl text-slate-300 hover:text-white transition-all text-sm font-semibold flex items-center gap-2"
                 >
                   <Link className="w-4 h-4" />
-                  Invite Bot
-                </button>
+                  {__i18nText("Invite Bot")}</button>
                 <button
                   onClick={handleSaveBot}
                   disabled={isBotSaving}
                   className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold rounded-xl transition-all text-sm flex items-center gap-2 disabled:opacity-50"
                 >
                   {isBotSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Settings className="w-4 h-4" />}
-                  Save Bot Configuration
-                </button>
+                  {__i18nText("Save Bot Configuration")}</button>
               </div>
             </div>
           </motion.div>

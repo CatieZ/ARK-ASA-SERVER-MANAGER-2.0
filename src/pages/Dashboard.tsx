@@ -33,6 +33,8 @@ import StatusBadge from '../components/ui/StatusBadge';
 import { resolveEffectiveServerStatus } from '../utils/serverStatus';
 import { getEngineTheme } from '../utils/gameTheme';
 import { Server as ServerType } from '../types';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 export default function Dashboard() {
   const { servers, setServers, operationStates, updateServerStatus, refreshServers, serverVersions, fetchLatestPublicVersion, fetchAllServerVersions, isServerOutdated } = useServerStore();
@@ -63,7 +65,7 @@ export default function Dashboard() {
       const snap = await import('../utils/serverOrganization').then(m => m.getOrganizationSnapshot());
       setSnapshot(snap);
     } catch (e) {
-      console.error('Failed to load organization snapshot:', e);
+      console.error(__i18nText("Failed to load organization snapshot:"), e);
     }
   };
 
@@ -76,7 +78,7 @@ export default function Dashboard() {
       const cfg = await invoke<any>('get_auto_start_config');
       setStartupConfig(cfg);
     } catch (e) {
-      console.error('Failed to load auto start config:', e);
+      console.error(__i18nText("Failed to load auto start config:"), e);
     }
   };
 
@@ -91,7 +93,7 @@ export default function Dashboard() {
     try {
       isAdmin = await invoke<boolean>('check_is_admin');
     } catch (e) {
-      console.error('Failed to check admin status:', e);
+      console.error(__i18nText("Failed to check admin status:"), e);
     }
 
     if (key === 'windowsStartupShortcut') {
@@ -123,7 +125,7 @@ export default function Dashboard() {
       }
       toast.success(t('settings.saved', 'Startup settings updated'));
     } catch (error) {
-      console.error('Failed to save startup settings:', error);
+      console.error(__i18nText("Failed to save startup settings:"), error);
       toast.error(t('settings.saveFailed', 'Failed to update OS startup configuration'));
       fetchStartupConfig();
     } finally {
@@ -192,7 +194,7 @@ export default function Dashboard() {
         return selectedPath as string;
       }
     } catch (err) {
-      console.error('Failed to browse folder:', err);
+      console.error(__i18nText("Failed to browse folder:"), err);
     }
     return null;
   };
@@ -206,7 +208,7 @@ export default function Dashboard() {
       toast.success(t('serverManager.move.success', 'Server folder updated'), { id: toastId });
       refreshServers();
     } catch (err) {
-      console.error('Failed to move server folder:', err);
+      console.error(__i18nText("Failed to move server folder:"), err);
       toast.error(String(err) || t('serverManager.move.failed', 'Failed to move server'), { id: toastId });
       refreshServers();
     }
@@ -246,7 +248,7 @@ export default function Dashboard() {
 
         toast.success(t('serverManager.toast.nameUpdated', { name: newName, defaultValue: `Profile renamed to "${newName}"` }));
       } catch (err) {
-        console.error('Failed to rename server profile:', err);
+        console.error(__i18nText("Failed to rename server profile:"), err);
         toast.error(t('serverManager.renameFailed', 'Failed to update profile name'));
       } finally {
         setEditingServerId(null);
@@ -354,7 +356,7 @@ export default function Dashboard() {
             .filter(([id]) => Number(id) > 0)
             .reduce((sum, [, count]) => sum + count, 0);
         } catch (e) {
-          console.error('Failed to fetch player counts', e);
+          console.error(__i18nText("Failed to fetch player counts"), e);
         }
 
         setPerformanceHistory(prev => {
@@ -373,7 +375,7 @@ export default function Dashboard() {
           return newHistory;
         });
       } catch (error) {
-        console.error('Failed to fetch system info:', error);
+        console.error(__i18nText("Failed to fetch system info:"), error);
       }
     };
 
@@ -404,7 +406,7 @@ export default function Dashboard() {
   useTauriEvent<{ server_id: number; error_type: string; details: string; suggestions: string[] }>(
     'mod_load_failure',
     (payload) => {
-      console.error('Mod Load Failure:', payload);
+      console.error(__i18nText("Mod Load Failure:"), payload);
       const { server_id, error_type, details, suggestions } = payload;
       const srv = servers.find(s => s.id === server_id);
       const serverName = srv ? srv.name : t('dashboard.serverFallbackName', { id: server_id, defaultValue: `Server ${server_id}` });
@@ -524,8 +526,7 @@ export default function Dashboard() {
               {t('dashboard.hostTelemetry', 'Host telemetry')}
             </span>
             <span className="text-xs font-mono text-[var(--text-muted)]">
-              10s poll
-            </span>
+              {__i18nText("10s poll")}</span>
           </div>
 
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-4">

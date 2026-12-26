@@ -22,6 +22,8 @@ import { getAseMapDisplayName } from '../data/aseMaps';
 import { stopManagedServer } from '../../stores/timedShutdownStore';
 import { TimedShutdownModal } from '../../components/server/TimedShutdownModal';
 import { ServerTimedShutdownBanner } from '../../components/server/ServerTimedShutdownBanner';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -66,7 +68,7 @@ export default function ASEDashboard() {
       const cfg = await invoke<any>('get_auto_start_config');
       setStartupConfig(cfg);
     } catch (e) {
-      console.error('Failed to load auto start config:', e);
+      console.error(__i18nText("Failed to load auto start config:"), e);
     }
   };
 
@@ -82,7 +84,7 @@ export default function ASEDashboard() {
     try {
       isAdmin = await invoke<boolean>('check_is_admin');
     } catch (e) {
-      console.error('Failed to check admin status:', e);
+      console.error(__i18nText("Failed to check admin status:"), e);
     }
 
     // Default silentHeadlessStartup to match windowsStartupShortcut value to bypass UAC by default (only if Admin)
@@ -117,7 +119,7 @@ export default function ASEDashboard() {
       }
       toast.success(t('settings.saved', 'Startup settings updated!'));
     } catch (error) {
-      console.error('Failed to save startup settings:', error);
+      console.error(__i18nText("Failed to save startup settings:"), error);
       toast.error(t('settings.saveFailed', 'Failed to update OS startup configuration. Run as Administrator if using Task Scheduler.'));
       fetchStartupConfig();
     } finally {
@@ -131,7 +133,7 @@ export default function ASEDashboard() {
       const snap = await import('../../utils/serverOrganization').then(m => m.getOrganizationSnapshot());
       setSnapshot(snap);
     } catch (e) {
-      console.error('Failed to load organization snapshot:', e);
+      console.error(__i18nText("Failed to load organization snapshot:"), e);
     }
   };
 
@@ -190,7 +192,7 @@ export default function ASEDashboard() {
             .filter(([id]) => Number(id) < 0)
             .reduce((sum, [_, count]) => sum + count, 0);
         } catch (e) {
-          console.error("Failed to fetch player counts", e);
+          console.error(__i18nText("Failed to fetch player counts"), e);
         }
 
         setPerformanceHistory(prev => {
@@ -229,7 +231,7 @@ export default function ASEDashboard() {
     <motion.div className="space-y-6" variants={containerVariants} initial="hidden" animate="visible">
       <div className="flex items-center gap-3 mb-2">
         <div className="px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded-full">
-          <span className="text-xs font-bold text-amber-400 tracking-wider uppercase">ARK: Survival Evolved</span>
+          <span className="text-xs font-bold text-amber-400 tracking-wider uppercase">{__i18nText("ARK: Survival Evolved")}</span>
         </div>
         <span className="text-xs text-slate-500">{t('ase.dashboard.appInfo', 'UE4 • Steam Workshop • AppID 376030')}</span>
       </div>

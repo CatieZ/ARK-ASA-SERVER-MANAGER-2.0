@@ -7,6 +7,8 @@ import {
 import { useThemeStore, AVAILABLE_THEMES, AppTheme, CustomThemeConfig } from '../../stores/themeStore';
 import { cn } from '../../utils/helpers';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const QUICK_INSPIRATION_PRESETS: Array<{
     name: string;
@@ -392,13 +394,13 @@ export default function AppearanceSettings() {
                                         <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
                                             <span className="font-medium">{t('settings.appearance.palette', 'Palette swatches')}</span>
                                             <div className="flex items-center gap-1.5">
-                                                <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.background }} title="Background" />
+                                                <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.background }} title={__i18nText("Background")} />
                                                 <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.card }} title="Card/Surface" />
-                                                <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.accent }} title="Primary Accent" />
+                                                <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.accent }} title={__i18nText("Primary Accent")} />
                                                 {colors.accentSecondary && (
-                                                    <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.accentSecondary }} title="Secondary Accent" />
+                                                    <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.accentSecondary }} title={__i18nText("Secondary Accent")} />
                                                 )}
-                                                <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.statusSuccess }} title="Status Indicator" />
+                                                <span className="w-3.5 h-3.5 rounded-full border border-[var(--border)]" style={{ backgroundColor: colors.statusSuccess }} title={__i18nText("Status Indicator")} />
                                             </div>
                                         </div>
                                     </div>
@@ -776,8 +778,7 @@ export default function AppearanceSettings() {
                                         <div className="flex items-center gap-2">
                                             <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: customConfig.primaryAccent }} />
                                             <span className="text-xs font-semibold" style={{ color: customConfig.baseMode === 'light' ? '#111827' : '#ffffff' }}>
-                                                ARK Server Manager
-                                            </span>
+                                                {__i18nText("ARK Server Manager")}</span>
                                         </div>
                                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ backgroundColor: customConfig.primaryAccent + '20', color: customConfig.primaryAccent }}>
                                             v4.6.15

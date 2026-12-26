@@ -4,6 +4,8 @@ import { AseGameConfig } from '../../types/ase.types';
 import { toast } from 'react-hot-toast';
 import { cn } from '../../../utils/helpers';
 import { useTranslation } from 'react-i18next';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface AseLevelGeneratorProps {
   config: AseGameConfig;
@@ -457,7 +459,7 @@ export function AseLevelGenerator({ config, onChange }: AseLevelGeneratorProps) 
                     onClick={() => setPage(p => Math.max(0, p - 1))}
                     disabled={page === 0}
                     className="w-7 h-7 flex items-center justify-center bg-[var(--bg-deep)] border border-[var(--border)] hover:bg-[var(--surface-hover)] disabled:opacity-35 rounded-[6px] text-[var(--text-secondary)] transition-colors duration-150 ease-unslop cursor-pointer disabled:cursor-not-allowed"
-                    aria-label="Previous page"
+                    aria-label={__i18nText("Previous page")}
                   >
                     <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
@@ -466,7 +468,7 @@ export function AseLevelGenerator({ config, onChange }: AseLevelGeneratorProps) 
                     onClick={() => setPage(p => Math.min(maxPage - 1, p + 1))}
                     disabled={page >= maxPage - 1}
                     className="w-7 h-7 flex items-center justify-center bg-[var(--bg-deep)] border border-[var(--border)] hover:bg-[var(--surface-hover)] disabled:opacity-35 rounded-[6px] text-[var(--text-secondary)] transition-colors duration-150 ease-unslop cursor-pointer disabled:cursor-not-allowed"
-                    aria-label="Next page"
+                    aria-label={__i18nText("Next page")}
                   >
                     <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>

@@ -10,6 +10,8 @@ import type {
     ClusterRestorePreview,
 } from './types/cluster';
 import { formatBytes } from './utils/clusterStatus';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterBackupDialogProps {
     isOpen: boolean;
@@ -140,7 +142,7 @@ export function ClusterBackupDialog({
                             <Archive className="w-4 h-4" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">Cluster Backup & Selective Restore</h3>
+                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">{__i18nText("Cluster Backup & Selective Restore")}</h3>
                             <p className="text-xs text-[var(--text-secondary)]">{clusterName} · Shared cluster data is archived once (no duplicates)</p>
                         </div>
                     </div>
@@ -152,14 +154,14 @@ export function ClusterBackupDialog({
                 <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-5 text-xs custom-scrollbar">
                     {/* Create Backup */}
                     <div className="rounded-xl p-4 bg-[var(--bg-deep)] border border-[var(--border)] space-y-3">
-                        <h4 className="font-semibold text-[var(--text-primary)]">Create New Cluster Backup</h4>
+                        <h4 className="font-semibold text-[var(--text-primary)]">{__i18nText("Create New Cluster Backup")}</h4>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            <Toggle label="World saves" checked={includeSaves} onChange={setIncludeSaves} />
-                            <Toggle label="Player profiles" checked={includeProfiles} onChange={setIncludeProfiles} />
-                            <Toggle label="Tribe files" checked={includeTribes} onChange={setIncludeTribes} />
-                            <Toggle label="Server configs" checked={includeConfigs} onChange={setIncludeConfigs} />
-                            <Toggle label="Mod files (large)" checked={includeMods} onChange={setIncludeMods} />
-                            <Toggle label="Include Shared Cluster Data" checked={includeSharedCluster} onChange={setIncludeSharedCluster} accent />
+                            <Toggle label={__i18nText("World saves")} checked={includeSaves} onChange={setIncludeSaves} />
+                            <Toggle label={__i18nText("Player profiles")} checked={includeProfiles} onChange={setIncludeProfiles} />
+                            <Toggle label={__i18nText("Tribe files")} checked={includeTribes} onChange={setIncludeTribes} />
+                            <Toggle label={__i18nText("Server configs")} checked={includeConfigs} onChange={setIncludeConfigs} />
+                            <Toggle label={__i18nText("Mod files (large)")} checked={includeMods} onChange={setIncludeMods} />
+                            <Toggle label={__i18nText("Include Shared Cluster Data")} checked={includeSharedCluster} onChange={setIncludeSharedCluster} accent />
                         </div>
 
                         <div className="flex flex-wrap gap-1.5 pt-1">
@@ -183,7 +185,7 @@ export function ClusterBackupDialog({
                                 type="text"
                                 value={label}
                                 onChange={(e) => setLabel(e.target.value)}
-                                placeholder="Optional label (e.g., pre-wipe)"
+                                placeholder={__i18nText("Optional label (e.g., pre-wipe)")}
                                 className="flex-1 h-8 px-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)]"
                             />
                             <button
@@ -193,8 +195,7 @@ export function ClusterBackupDialog({
                                 className="h-8 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1" /> : null}
-                                Backup Now
-                            </button>
+                                {__i18nText("Backup Now")}</button>
                         </div>
                     </div>
 
@@ -204,11 +205,10 @@ export function ClusterBackupDialog({
                             <div className="flex items-center justify-between">
                                 <span className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
                                     {restorePreview.validArchive ? <AlertTriangle className="w-4 h-4 text-amber-400" /> : <ShieldAlert className="w-4 h-4 text-rose-400" />}
-                                    <span>Selective Restore Preview</span>
+                                    <span>{__i18nText("Selective Restore Preview")}</span>
                                 </span>
                                 <button type="button" onClick={() => setRestorePreview(null)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
-                                    Dismiss
-                                </button>
+                                    {__i18nText("Dismiss")}</button>
                             </div>
                             {!restorePreview.validArchive ? (
                                 <p className="text-rose-300">{restorePreview.error}</p>
@@ -227,7 +227,7 @@ export function ClusterBackupDialog({
                                     {restorePreview.sharedDataImpact && (
                                         <label className="flex items-center gap-2 text-amber-200 cursor-pointer">
                                             <input type="checkbox" checked={restoreShared} onChange={(e) => setRestoreShared(e.target.checked)} />
-                                            <span>Overwrite current shared cluster transfer directory</span>
+                                            <span>{__i18nText("Overwrite current shared cluster transfer directory")}</span>
                                         </label>
                                     )}
                                     <button
@@ -236,8 +236,7 @@ export function ClusterBackupDialog({
                                         disabled={busy || restorePreview.serversRequiringStop.length > 0}
                                         className="h-8 px-3.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold cursor-pointer disabled:opacity-45"
                                     >
-                                        Confirm Restore
-                                    </button>
+                                        {__i18nText("Confirm Restore")}</button>
                                 </>
                             )}
                         </div>
@@ -248,8 +247,7 @@ export function ClusterBackupDialog({
                         <h4 className="font-semibold text-[var(--text-primary)]">Saved Cluster Archives ({backups.length})</h4>
                         {backups.length === 0 ? (
                             <div className="p-6 rounded-xl bg-[var(--bg-deep)] border border-[var(--border)] text-center text-[var(--text-muted)]">
-                                No cluster backups yet.
-                            </div>
+                                {__i18nText("No cluster backups yet.")}</div>
                         ) : (
                             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-deep)] divide-y divide-[var(--border)]">
                                 {backups.map((b) => (
@@ -270,8 +268,7 @@ export function ClusterBackupDialog({
                                             disabled={busy}
                                             className="h-7 px-2.5 rounded-md bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-primary)] shrink-0 cursor-pointer"
                                         >
-                                            Preview Restore
-                                        </button>
+                                            {__i18nText("Preview Restore")}</button>
                                     </div>
                                 ))}
                             </div>

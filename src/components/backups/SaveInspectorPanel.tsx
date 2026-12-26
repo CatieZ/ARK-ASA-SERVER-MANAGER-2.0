@@ -13,6 +13,8 @@ import {
 import { cn, formatBytes } from '../../utils/helpers';
 import type { Backup } from '../../types';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export interface ArkProfileSummary {
     fileName: string;
@@ -153,8 +155,7 @@ export default function SaveInspectorPanel({
                                 Binary save inspector (.arkprofile / .arktribe)
                             </h2>
                             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                                Decodes player IDs, character names, tribe names, and binary tribe log events from live save files.
-                            </p>
+                                {__i18nText("Decodes player IDs, character names, tribe names, and binary tribe log events from live save files.")}</p>
                         </div>
                     </div>
 
@@ -165,8 +166,7 @@ export default function SaveInspectorPanel({
                         className="px-3.5 h-9 rounded-lg bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                     >
                         <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-                        Scan SavedArks
-                    </button>
+                        {__i18nText("Scan SavedArks")}</button>
                 </div>
 
                 {loading ? (
@@ -183,7 +183,7 @@ export default function SaveInspectorPanel({
                             </h3>
                             <div className="max-h-72 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                 {(summary?.profiles ?? []).length === 0 ? (
-                                    <p className="text-xs text-[var(--text-muted)] py-4">No `.arkprofile` files found on disk.</p>
+                                    <p className="text-xs text-[var(--text-muted)] py-4">{__i18nText("No `.arkprofile` files found on disk.")}</p>
                                 ) : (
                                     summary!.profiles.map((p) => (
                                         <div
@@ -215,7 +215,7 @@ export default function SaveInspectorPanel({
                             </h3>
                             <div className="max-h-72 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                 {(summary?.tribes ?? []).length === 0 ? (
-                                    <p className="text-xs text-[var(--text-muted)] py-4">No `.arktribe` files found on disk.</p>
+                                    <p className="text-xs text-[var(--text-muted)] py-4">{__i18nText("No `.arktribe` files found on disk.")}</p>
                                 ) : (
                                     summary!.tribes.map((tr) => (
                                         <div
@@ -252,8 +252,7 @@ export default function SaveInspectorPanel({
                                 Granular player/tribe recovery
                             </h3>
                             <p className="text-xs text-[var(--text-secondary)]">
-                                Restore a single `.arkprofile` or `.arktribe` from any ZIP backup without overwriting the map save. Server must be stopped first.
-                            </p>
+                                {__i18nText("Restore a single `.arkprofile` or `.arktribe` from any ZIP backup without overwriting the map save. Server must be stopped first.")}</p>
                         </div>
                     </div>
 
@@ -278,8 +277,7 @@ export default function SaveInspectorPanel({
                     </div>
                 ) : archiveEntries.length === 0 ? (
                     <p className="text-xs text-[var(--text-muted)] py-4">
-                        No `.arkprofile` or `.arktribe` files found inside the selected backup archive.
-                    </p>
+                        {__i18nText("No `.arkprofile` or `.arktribe` files found inside the selected backup archive.")}</p>
                 ) : (
                     <div className="max-h-72 overflow-y-auto custom-scrollbar divide-y divide-[var(--border)] border border-[var(--border)] rounded-lg">
                         {archiveEntries.map((entry) => (
@@ -304,8 +302,7 @@ export default function SaveInspectorPanel({
                                     ) : (
                                         <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                                     )}
-                                    Restore file
-                                </button>
+                                    {__i18nText("Restore file")}</button>
                             </div>
                         ))}
                     </div>

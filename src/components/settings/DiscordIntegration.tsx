@@ -6,6 +6,8 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../stores/gameStore';
 import { getEngineTheme } from '../../utils/gameTheme';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface AlertConfig {
     key: string;
@@ -59,11 +61,11 @@ export default function DiscordIntegration() {
                         enabled: parsed[alert.key] ?? alert.enabled
                     })));
                 } catch (e) {
-                    console.error('Failed to parse alert config:', e);
+                    console.error(__i18nText("Failed to parse alert config:"), e);
                 }
             }
         } catch (error) {
-            console.error('Failed to load Discord settings:', error);
+            console.error(__i18nText("Failed to load Discord settings:"), error);
         } finally {
             setIsLoading(false);
         }
@@ -97,7 +99,7 @@ export default function DiscordIntegration() {
 
             toast.success(t('discordIntegration.saved', 'Discord settings saved'));
         } catch (error) {
-            console.error('Failed to save Discord settings:', error);
+            console.error(__i18nText("Failed to save Discord settings:"), error);
             toast.error(t('common.failedSaveSettings', 'Failed to save settings'));
         } finally {
             setIsSaving(false);
@@ -165,7 +167,7 @@ export default function DiscordIntegration() {
             }
         } catch (error) {
             setTestResult('error');
-            console.error('Webhook test failed:', error);
+            console.error(__i18nText("Webhook test failed:"), error);
             toast.error(t('discordIntegration.testFailed', 'Failed to send test message'));
         } finally {
             setIsTesting(false);
@@ -339,7 +341,7 @@ export default function DiscordIntegration() {
                             <div className="flex gap-6 text-xs">
                                 <div>
                                     <span className="text-gray-400">{t('discordIntegration.preview.map', 'Map')}</span>
-                                    <div className="text-white">The Island</div>
+                                    <div className="text-white">{__i18nText("The Island")}</div>
                                 </div>
                                 <div>
                                     <span className="text-gray-400">{t('common.players', 'Players')}</span>

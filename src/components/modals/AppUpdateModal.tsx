@@ -4,6 +4,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { ArrowUpCircle, Download, CheckCircle, RefreshCw, X, AlertCircle, ExternalLink, Loader2, FileText, Copy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 export interface AppUpdateInfo {
     current_version: String;
@@ -120,7 +122,7 @@ export default function AppUpdateModal({ isOpen, onClose }: AppUpdateModalProps)
                 toast.success(t('appUpdate.upToDateToast', 'Your ARK Server Manager is up to date!'));
             }
         } catch (err) {
-            console.error("Failed to check updates:", err);
+            console.error(__i18nText("Failed to check updates:"), err);
             setErrorMsg(err instanceof Error ? err.message : String(err));
             toast.error(t('appUpdate.checkFailed', 'Failed to check for updates'));
         } finally {
@@ -141,7 +143,7 @@ export default function AppUpdateModal({ isOpen, onClose }: AppUpdateModalProps)
             await invoke('install_app_update');
             toast.success(t('appUpdate.installed', 'Update installed! Restarting application...'), { id: toastId });
         } catch (err) {
-            console.error("Failed to install update:", err);
+            console.error(__i18nText("Failed to install update:"), err);
             toast.error(
                 t('appUpdate.installFallback', {
                     defaultValue: 'Automated install unavailable ({{err}}). Opening release download page...',
@@ -292,7 +294,7 @@ export default function AppUpdateModal({ isOpen, onClose }: AppUpdateModalProps)
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-2 bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg border border-[var(--border)] transition-colors"
-                                    title="Open GitHub Release Page"
+                                    title={__i18nText("Open GitHub Release Page")}
                                 >
                                     <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
                                 </a>

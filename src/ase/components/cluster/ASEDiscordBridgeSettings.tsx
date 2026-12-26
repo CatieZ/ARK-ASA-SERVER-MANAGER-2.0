@@ -26,6 +26,8 @@ import toast from 'react-hot-toast';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useTranslation, Trans } from 'react-i18next';
 import { canEnableDiscordBridge, normalizeDiscordBridgeConfig } from '../../../utils/discordBridge';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface DiscordBridgeSettingsProps {
     clusterId: number;
@@ -80,7 +82,7 @@ export default function ASEDiscordBridgeSettings({ clusterId, clusterName }: Dis
                     setConfig(existingConfig);
                 }
             } catch (error) {
-                console.error('Failed to load Discord config:', error);
+                console.error(__i18nText("Failed to load Discord config:"), error);
             }
         };
         void fetchConfig();

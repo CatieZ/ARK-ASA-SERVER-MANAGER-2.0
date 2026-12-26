@@ -90,6 +90,8 @@ import { useServerStore } from '../stores/serverStore';
 import { useAseServerStore } from '../ase/stores/aseServerStore';
 import { useGameStore } from '../stores/gameStore';
 import { useTauriEvent } from '../hooks/useTauriEvent';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface LiveChatMessage {
     id: string;
@@ -453,7 +455,7 @@ export default function DiscordHub() {
                     setSelectedClusterId(clusterId);
                     setClusters([newCluster]);
                 } catch (e) {
-                    console.error('Auto cluster creation error:', e);
+                    console.error(__i18nText("Auto cluster creation error:"), e);
                 }
             }
 
@@ -474,7 +476,7 @@ export default function DiscordHub() {
                 void fetchHealthAndBridge(clusterId, true);
             }
         } catch (error) {
-            console.error('Failed to load Discord Hub data:', error);
+            console.error(__i18nText("Failed to load Discord Hub data:"), error);
             toast.error(t('discordHub.loadFailed', 'Failed to load Discord settings'));
         } finally {
             if (mountedRef.current) {
@@ -526,7 +528,7 @@ export default function DiscordHub() {
             setConfig(fetched || { ...DEFAULT_BRIDGE_CONFIG, cluster_id: clusterId });
             void fetchHealthAndBridge(clusterId, true);
         } catch (e) {
-            console.error('Failed to switch cluster config:', e);
+            console.error(__i18nText("Failed to switch cluster config:"), e);
         }
     };
 
@@ -1352,9 +1354,9 @@ export default function DiscordHub() {
                                         />
                                     </p>
                                     <ul className="space-y-1 text-xs font-mono text-[var(--text-secondary)]">
-                                        <li>Message Content</li>
-                                        <li>Server Members</li>
-                                        <li>Presence Intent</li>
+                                        <li>{__i18nText("Message Content")}</li>
+                                        <li>{__i18nText("Server Members")}</li>
+                                        <li>{__i18nText("Presence Intent")}</li>
                                     </ul>
                                 </div>
                                 <div className="pt-3 border-t border-[var(--border)]">
@@ -1707,7 +1709,7 @@ export default function DiscordHub() {
                                                     </div>
                                                     <div>
                                                         <div className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                                                            <span>ARK Server Manager Bot</span>
+                                                            <span>{__i18nText("ARK Server Manager Bot")}</span>
                                                             <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#5865F2]/15 text-[#5865F2] border border-[#5865F2]/25 font-medium">
                                                                 BOT
                                                             </span>
@@ -2224,7 +2226,7 @@ export default function DiscordHub() {
                                             <div className="min-w-0">
                                                 <div className="text-xs font-medium text-[var(--text-primary)] truncate">{s.name}</div>
                                                 <div className="text-xs font-mono text-[var(--text-muted)] truncate">
-                                                    Port {port} • {map}
+                                                    {__i18nText("Port")}{' '}{port} • {map}
                                                 </div>
                                             </div>
                                             <StatusBadge

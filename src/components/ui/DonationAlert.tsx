@@ -6,6 +6,8 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { nowMs } from '../../utils/clock';
 import kofiIcon from '../../assets/sponsor/9148201.webp';
 import paypalIcon from '../../assets/sponsor/paypal.webp';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface SupportLink {
     name: string;
@@ -22,7 +24,7 @@ const SUPPORT_LINKS: SupportLink[] = [
     {
         name: 'PayPal',
         url: 'https://paypal.me/infinity86s?locale.x=en_GB&country.x=IN',
-        logo: <img src={paypalIcon} alt="PayPal" className="w-4 h-4 object-contain flex-shrink-0" />,
+        logo: <img src={paypalIcon} alt={__i18nText("PayPal")} className="w-4 h-4 object-contain flex-shrink-0" />,
     },
     {
         name: 'GitHub',

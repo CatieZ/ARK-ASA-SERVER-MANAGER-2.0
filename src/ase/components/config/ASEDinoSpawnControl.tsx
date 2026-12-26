@@ -6,6 +6,8 @@ import { cn } from '../../../utils/helpers';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { NumberInput } from '../../../components/ui/NumberInput';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ASEDinoSpawnControlProps {
   config: AseGameConfig;
@@ -132,7 +134,7 @@ function parseSpawnContainer(itemStr: string): SpawnContainerParsed | null {
       };
     }
   } catch (e) {
-    console.error('Failed to parse spawn container entry:', e);
+    console.error(__i18nText("Failed to parse spawn container entry:"), e);
   }
   return null;
 }
@@ -1026,7 +1028,7 @@ export function ASEDinoSpawnControl({ config, onChange, externalSearchQuery }: A
               className="h-9 px-3 bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] border border-[var(--border)] hover:border-[var(--border-hover)] rounded-[8px] text-[var(--text-primary)] text-xs font-medium transition-colors duration-150 ease-unslop flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4 text-[var(--game-accent-ink)]" strokeWidth={1.5} />
-              <span>Custom Mod Entry</span>
+              <span>{__i18nText("Custom Mod Entry")}</span>
             </button>
 
             <button
@@ -1440,7 +1442,7 @@ export function ASEDinoSpawnControl({ config, onChange, externalSearchQuery }: A
                                   .filter(other => other.className !== c.className)
                                   .map(other => (
                                     <option key={other.className} value={other.className} className="bg-[var(--bg-primary)]">
-                                      Replace with {other.name}
+                                      {__i18nText("Replace with")}{' '}{other.name}
                                     </option>
                                   ))}
                               </select>
@@ -1648,7 +1650,7 @@ export function ASEDinoSpawnControl({ config, onChange, externalSearchQuery }: A
                       type="button"
                       onClick={() => setSelectedCreature(null)}
                       className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] rounded-[6px] transition-colors duration-150 ease-unslop cursor-pointer shrink-0"
-                      aria-label="Close details"
+                      aria-label={__i18nText("Close details")}
                     >
                       <X className="w-4 h-4" strokeWidth={1.5} />
                     </button>
@@ -1746,7 +1748,7 @@ export function ASEDinoSpawnControl({ config, onChange, externalSearchQuery }: A
                 type="button"
                 onClick={() => setIsCustomModalOpen(false)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-[6px] hover:bg-[var(--surface-hover)] cursor-pointer"
-                aria-label="Close"
+                aria-label={__i18nText("Close")}
               >
                 <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
@@ -1832,7 +1834,7 @@ export function ASEDinoSpawnControl({ config, onChange, externalSearchQuery }: A
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-[6px] hover:bg-[var(--surface-hover)] cursor-pointer"
-                aria-label="Close"
+                aria-label={__i18nText("Close")}
               >
                 <X className="w-4 h-4" strokeWidth={1.5} />
               </button>

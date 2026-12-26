@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../utils/helpers';
 import type { ViewMode } from './types/cluster';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface ClusterCanvasControlsProps {
     viewMode: ViewMode;
@@ -36,7 +38,7 @@ export const ClusterCanvasViewToggle = memo(function ClusterCanvasViewToggle({
         <div
             className="inline-flex items-center gap-0.5 p-1 rounded-[10px] bg-[var(--surface)]/95 border border-[var(--border-hover)] shadow-lg backdrop-blur-sm"
             role="tablist"
-            aria-label="Topology view mode"
+            aria-label={__i18nText("Topology view mode")}
         >
             <button
                 type="button"
@@ -51,7 +53,7 @@ export const ClusterCanvasViewToggle = memo(function ClusterCanvasViewToggle({
                 )}
             >
                 <Network className="w-3.5 h-3.5" strokeWidth={1.6} />
-                <span>Map</span>
+                <span>{__i18nText("Map")}</span>
             </button>
             <button
                 type="button"
@@ -66,7 +68,7 @@ export const ClusterCanvasViewToggle = memo(function ClusterCanvasViewToggle({
                 )}
             >
                 <List className="w-3.5 h-3.5" strokeWidth={1.6} />
-                <span>List</span>
+                <span>{__i18nText("List")}</span>
             </button>
         </div>
     );
@@ -93,10 +95,10 @@ export const ClusterCanvasControls = memo(function ClusterCanvasControls({
                 type="button"
                 onClick={onFit}
                 className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-[var(--surface)]/95 hover:bg-[var(--surface-hover)] border border-[var(--border-hover)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer shadow-lg backdrop-blur-sm"
-                title="Fit topology to screen (F)"
+                title={__i18nText("Fit topology to screen (F)")}
             >
                 <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.6} />
-                <span>Fit</span>
+                <span>{__i18nText("Fit")}</span>
             </button>
 
             {/* Zoom group */}
@@ -105,8 +107,8 @@ export const ClusterCanvasControls = memo(function ClusterCanvasControls({
                     type="button"
                     onClick={onZoomOut}
                     className="w-8 h-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-                    title="Zoom out (-)"
-                    aria-label="Zoom out"
+                    title={__i18nText("Zoom out (-)")}
+                    aria-label={__i18nText("Zoom out")}
                 >
                     <Minus className="w-3.5 h-3.5" strokeWidth={1.6} />
                 </button>
@@ -114,7 +116,7 @@ export const ClusterCanvasControls = memo(function ClusterCanvasControls({
                     type="button"
                     onClick={onResetZoom}
                     className="px-2 h-full text-xs font-mono tabular-nums text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer border-x border-[var(--border)] min-w-[52px]"
-                    title="Reset zoom to 100% (0)"
+                    title={__i18nText("Reset zoom to 100% (0)")}
                 >
                     {Math.round(zoom * 100)}%
                 </button>
@@ -122,8 +124,8 @@ export const ClusterCanvasControls = memo(function ClusterCanvasControls({
                     type="button"
                     onClick={onZoomIn}
                     className="w-8 h-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-                    title="Zoom in (+)"
-                    aria-label="Zoom in"
+                    title={__i18nText("Zoom in (+)")}
+                    aria-label={__i18nText("Zoom in")}
                 >
                     <Plus className="w-3.5 h-3.5" strokeWidth={1.6} />
                 </button>
@@ -134,18 +136,18 @@ export const ClusterCanvasControls = memo(function ClusterCanvasControls({
                 type="button"
                 onClick={onAutoArrange}
                 className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-[var(--surface)]/95 hover:bg-[var(--surface-hover)] border border-[var(--border-hover)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shadow-lg backdrop-blur-sm"
-                title="Auto arrange topology"
+                title={__i18nText("Auto arrange topology")}
             >
                 <Sparkles className="w-3.5 h-3.5" strokeWidth={1.6} />
-                <span className="hidden sm:inline">Auto</span>
+                <span className="hidden sm:inline">{__i18nText("Auto")}</span>
             </button>
 
             <button
                 type="button"
                 onClick={onResetLayout}
                 className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--surface)]/95 hover:bg-[var(--surface-hover)] border border-[var(--border-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shadow-lg backdrop-blur-sm"
-                title="Reset layout"
-                aria-label="Reset layout"
+                title={__i18nText("Reset layout")}
+                aria-label={__i18nText("Reset layout")}
             >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.6} />
             </button>

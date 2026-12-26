@@ -1,5 +1,7 @@
 import { X, Folder } from 'lucide-react';
 import ServerOrganization from '../../pages/tools/ServerOrganization';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface Props {
   isOpen: boolean;
@@ -19,17 +21,16 @@ export default function ServerOrganizationModal({ isOpen, onClose }: Props) {
               <Folder className="w-4 h-4 text-sky-400" strokeWidth={1.5} />
             </div>
             <h2 className="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <span>Server Organization Workspace</span>
+              <span>{__i18nText("Server Organization Workspace")}</span>
               <span className="text-xs px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-400 font-medium">
-                Direct Access
-              </span>
+                {__i18nText("Direct Access")}</span>
             </h2>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close Workspace"
+            aria-label={__i18nText("Close Workspace")}
             className="p-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] rounded-lg transition-colors cursor-pointer"
-            title="Close Workspace"
+            title={__i18nText("Close Workspace")}
           >
             <X className="w-4 h-4" strokeWidth={1.5} />
           </button>

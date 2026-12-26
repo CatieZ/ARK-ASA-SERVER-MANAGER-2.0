@@ -45,6 +45,8 @@ import {
     type ScheduledTask,
 } from '../utils/tauri';
 import { NumberInput } from '../components/ui/NumberInput';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 const TASK_TYPES = [
     { value: 'restart', labelKey: 'scheduler.restart', icon: RefreshCw },
@@ -240,7 +242,7 @@ export default function Scheduler() {
             };
             setSettings(normalized);
         } catch (error) {
-            console.error('Failed to fetch settings:', error);
+            console.error(__i18nText("Failed to fetch settings:"), error);
             toast.error(t('scheduler.loadFailed', 'Failed to load scheduler settings'));
             setSettings({
                 serverId: selectedServerId,
@@ -267,7 +269,7 @@ export default function Scheduler() {
             const data = await getScheduledTasks(selectedServerId);
             setTasks(data);
         } catch (error) {
-            console.error('Failed to fetch tasks:', error);
+            console.error(__i18nText("Failed to fetch tasks:"), error);
             toast.error(t('scheduler.loadTasksFailed', 'Failed to load scheduled tasks'));
             setTasks([]);
         }

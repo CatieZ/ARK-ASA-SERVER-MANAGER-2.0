@@ -22,6 +22,8 @@ import { toast } from 'react-hot-toast';
 import { useServerOrganizationStore } from '../../stores/serverOrganizationStore';
 import type { Server } from '../../types';
 import { cn } from '../../utils/helpers';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 interface EnhancedServerCardProps {
   server: Server;
@@ -163,7 +165,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
         }),
         displayName: renameValue,
       });
-      toast.success('Server renamed');
+      toast.success(__i18nText("Server renamed"));
     }
     setIsRenaming(false);
   };
@@ -233,7 +235,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                 />
                 <button
                   onClick={handleRename}
-                  aria-label="Save name"
+                  aria-label={__i18nText("Save name")}
                   className="rounded-md p-1.5 text-emerald-400 hover:bg-emerald-500/15 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
@@ -305,8 +307,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                       className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
-                      Quick Rename
-                    </button>
+                      {__i18nText("Quick Rename")}</button>
                     {!isArchived ? (
                       <button
                         onClick={() => {
@@ -316,8 +317,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                         className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-amber-400 transition-colors cursor-pointer"
                       >
                         <Archive className="h-3.5 w-3.5" />
-                        Archive Server
-                      </button>
+                        {__i18nText("Archive Server")}</button>
                     ) : (
                       <button
                         onClick={() => {
@@ -327,16 +327,14 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                         className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-emerald-400 transition-colors cursor-pointer"
                       >
                         <Archive className="h-3.5 w-3.5" />
-                        Restore Server
-                      </button>
+                        {__i18nText("Restore Server")}</button>
                     )}
                     <button
                       onClick={() => setIsMenuOpen(false)}
                       className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-sky-400 transition-colors cursor-pointer"
                     >
                       <Tag className="h-3.5 w-3.5" />
-                      Add Tags
-                    </button>
+                      {__i18nText("Add Tags")}</button>
                     <button
                       onClick={() => {
                         setShowNotes(!showNotes);
@@ -345,8 +343,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                       className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-emerald-400 transition-colors cursor-pointer"
                     >
                       <FileText className="h-3.5 w-3.5" />
-                      Edit Notes
-                    </button>
+                      {__i18nText("Edit Notes")}</button>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -368,8 +365,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                       className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      Delete Server
-                    </button>
+                      {__i18nText("Delete Server")}</button>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -392,19 +388,18 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                 </span>
                 {isArchived && (
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium border border-amber-500/30 bg-amber-500/10 text-amber-400">
-                    Archived
-                  </span>
+                    {__i18nText("Archived")}</span>
                 )}
               </div>
 
               {/* Server Info Grid */}
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-lg bg-[var(--bg-primary)] border border-[var(--border)] p-2.5">
-                  <p className="text-[var(--text-muted)]">Map</p>
+                  <p className="text-[var(--text-muted)]">{__i18nText("Map")}</p>
                   <p className="font-medium text-[var(--text-primary)] truncate">{server.config.mapName}</p>
                 </div>
                 <div className="rounded-lg bg-[var(--bg-primary)] border border-[var(--border)] p-2.5 tabular-nums">
-                  <p className="text-[var(--text-muted)]">Players</p>
+                  <p className="text-[var(--text-muted)]">{__i18nText("Players")}</p>
                   <p className="font-medium text-[var(--text-primary)] font-mono">
                     0/{server.config.maxPlayers}
                   </p>
@@ -412,8 +407,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                 {serverVersion && (
                   <div className="col-span-2 rounded-lg bg-[var(--bg-primary)] p-2.5 flex items-center justify-between border border-[var(--border)]">
                     <span className="text-[var(--text-secondary)] flex items-center gap-1.5">
-                      <GitBranch className="w-3.5 h-3.5 text-sky-400" /> Version
-                    </span>
+                      <GitBranch className="w-3.5 h-3.5 text-sky-400" /> {' '}{__i18nText("Version")}</span>
                     <span className="font-mono text-xs font-medium tabular-nums text-sky-400 truncate">{serverVersion}</span>
                   </div>
                 )}
@@ -447,7 +441,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                     {showNotes && !notes ? (
                       <textarea
                         className="w-full h-20 rounded bg-[var(--input-background)] border border-sky-500/40 text-[var(--text-primary)] text-xs p-2 outline-none"
-                        placeholder="Add notes about this server..."
+                        placeholder={__i18nText("Add notes about this server...")}
                         defaultValue={notes || ''}
                         onBlur={(e) => {
                           if (e.currentTarget.value !== notes) {
@@ -486,8 +480,7 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                     className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500/15 py-1.5 text-xs font-medium text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/25 transition-colors cursor-pointer"
                   >
                     <Zap className="h-3.5 w-3.5" />
-                    Start
-                  </button>
+                    {__i18nText("Start")}</button>
                 )}
                 {(server.status === 'running' || server.status === 'online') && (
                   <>
@@ -496,15 +489,13 @@ export const EnhancedServerCard: React.FC<EnhancedServerCardProps> = ({
                       className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-amber-500/15 py-1.5 text-xs font-medium text-amber-400 border border-amber-500/25 hover:bg-amber-500/25 transition-colors cursor-pointer"
                     >
                       <RotateCw className="h-3.5 w-3.5" />
-                      Restart
-                    </button>
+                      {__i18nText("Restart")}</button>
                     <button
                       onClick={() => onStopServer?.(server.id)}
                       className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-rose-500/15 py-1.5 text-xs font-medium text-rose-400 border border-rose-500/25 hover:bg-rose-500/25 transition-colors cursor-pointer"
                     >
                       <Square className="h-3.5 w-3.5" />
-                      Stop
-                    </button>
+                      {__i18nText("Stop")}</button>
                   </>
                 )}
               </div>

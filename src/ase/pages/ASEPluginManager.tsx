@@ -7,6 +7,8 @@ import { cn } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 // Official uMod and classic ARK Server API websites
 const UMOD_REPOSITORY_URL = 'https://umod.org/games/ark';
@@ -38,7 +40,7 @@ export default function ASEPluginManager() {
             const result = await getInstalledAsePlugins(selectedServerId);
             setPlugins(result);
         } catch (error) {
-            console.error('Failed to load ASE plugins:', error);
+            console.error(__i18nText("Failed to load ASE plugins:"), error);
             toast.error(t('ase.pluginManager.loadFailed', 'Failed to retrieve server plugins'));
         } finally {
             setIsLoading(false);
@@ -51,7 +53,7 @@ export default function ASEPluginManager() {
             const installed = await checkAseApiInstalled(selectedServerId);
             setApiInstalled(installed);
         } catch (error) {
-            console.error('Failed to check API:', error);
+            console.error(__i18nText("Failed to check API:"), error);
             setApiInstalled(false);
         }
     };
@@ -69,7 +71,7 @@ export default function ASEPluginManager() {
 
     const handleOpenRepository = (url: string) => {
         openUrl(url).catch(err => {
-            console.error("Failed to open plugin website:", err);
+            console.error(__i18nText("Failed to open plugin website:"), err);
             window.open(url, '_blank');
         });
     };

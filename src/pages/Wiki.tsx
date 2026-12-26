@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../utils/helpers';
 import { PageHeader } from '../components/ui/PageHeader';
+import { tc as __i18nText } from "../i18n/hardcoded";
+
 
 interface DocFile {
     name: string;
@@ -107,7 +109,7 @@ export default function Wiki() {
                 setIsSidebarOpen(false);
             }
         } catch (err) {
-            console.error('Failed to read file content:', err);
+            console.error(__i18nText("Failed to read file content:"), err);
             setContent(`# ${t('wiki.errorTitle', 'Error')}\n${t('wiki.loadContentFailed', 'Failed to load documentation content.')}`);
         }
     };
@@ -137,7 +139,7 @@ export default function Wiki() {
                     handleSelectFile(docFiles[0]);
                 }
             } catch (err) {
-                console.error('Failed to load documentation files:', err);
+                console.error(__i18nText("Failed to load documentation files:"), err);
             } finally {
                 setIsLoading(false);
             }

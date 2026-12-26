@@ -4,6 +4,8 @@ import { cn } from '../../utils/helpers';
 import { invoke } from '@tauri-apps/api/core';
 import kofiIcon from '../../assets/sponsor/9148201.webp';
 import paypalIcon from '../../assets/sponsor/paypal.webp';
+import { tc as __i18nText } from "../../i18n/hardcoded";
+
 
 const SUPPORT_LINKS = [
     {
@@ -15,7 +17,7 @@ const SUPPORT_LINKS = [
     {
         name: 'PayPal',
         url: 'https://paypal.me/infinity86s?locale.x=en_GB&country.x=IN',
-        logo: <img src={paypalIcon} alt="PayPal" className="w-4 h-4 object-contain flex-shrink-0" />,
+        logo: <img src={paypalIcon} alt={__i18nText("PayPal")} className="w-4 h-4 object-contain flex-shrink-0" />,
         colorClass: 'bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] text-[var(--text-primary)] border border-[var(--border)]',
     },
     {

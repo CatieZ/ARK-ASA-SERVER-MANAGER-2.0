@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ChevronDown, Palette } from 'lucide-react';
 import { useAseConfigStore } from '../../stores/aseConfigStore';
 import { cn } from '../../../utils/helpers';
+import { tc as __i18nText } from "../../../i18n/hardcoded";
+
 
 interface IniEntry {
   key: string;
@@ -114,7 +116,7 @@ const SelectControl = ({ field, value, onChange }: { field: VisualField; value: 
 );
 
 const renderVisualMotdPreview = (text: string) => {
-  if (!text) return <span className="text-[var(--text-muted)] text-xs">No message entered</span>;
+  if (!text) return <span className="text-[var(--text-muted)] text-xs">{__i18nText("No message entered")}</span>;
 
   const lines = text.split('\\n');
 
@@ -331,7 +333,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
       <div className="w-full flex flex-col">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center gap-2 bg-[var(--bg-deep)] px-3 py-2 rounded-t-[8px] border border-[var(--input-border)] border-b-0">
-          <span className="text-xs font-medium text-[var(--text-muted)] select-none mr-1">Colors</span>
+          <span className="text-xs font-medium text-[var(--text-muted)] select-none mr-1">{__i18nText("Colors")}</span>
           {MOTD_PRESET_COLORS.map(c => (
             <button
               key={c.name}
@@ -347,7 +349,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
           <label
             className="w-5 h-5 rounded-full border border-[var(--border-hover)] cursor-pointer flex items-center justify-center relative shrink-0"
             style={{ backgroundColor: customColor }}
-            title="Custom color"
+            title={__i18nText("Custom color")}
           >
             <input
               type="color"
@@ -390,10 +392,10 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
                 ? 'bg-[var(--game-accent-soft)] text-[var(--game-accent-ink)] border-[var(--game-accent-border)]'
                 : 'bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border)]'
             )}
-            title="Build multi-color RichColor gradient text"
+            title={__i18nText("Build multi-color RichColor gradient text")}
           >
             <Palette className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-            <span>Gradient Builder</span>
+            <span>{__i18nText("Gradient Builder")}</span>
           </button>
         </div>
 
@@ -401,19 +403,19 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
         {showGradientBuilder && (
           <div className="flex flex-col gap-3 bg-[var(--surface)] p-3 border-x border-[var(--input-border)] text-left">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-xs font-medium text-[var(--game-accent-ink)]">RichColor Gradient Builder</span>
-              <span className="text-xs text-[var(--text-muted)]">Generates ArkML color tags dynamically</span>
+              <span className="text-xs font-medium text-[var(--game-accent-ink)]">{__i18nText("RichColor Gradient Builder")}</span>
+              <span className="text-xs text-[var(--text-muted)]">{__i18nText("Generates ArkML color tags dynamically")}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Input Text */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-[var(--text-secondary)]">Text to Colorize</label>
+                <label className="text-xs font-medium text-[var(--text-secondary)]">{__i18nText("Text to Colorize")}</label>
                 <input
                   type="text"
                   value={gradientText}
                   onChange={e => setGradientText(e.target.value)}
-                  placeholder="Enter message text"
+                  placeholder={__i18nText("Enter message text")}
                   className={iniInputClass}
                 />
               </div>
@@ -422,7 +424,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
               <div className="flex items-end gap-3">
                 {/* Colors */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-[var(--text-secondary)]">Stops</label>
+                  <label className="text-xs font-medium text-[var(--text-secondary)]">{__i18nText("Stops")}</label>
                   <div className="flex items-center gap-2">
                     <label
                       className="w-8 h-9 rounded-[6px] border border-[var(--input-border)] hover:border-[var(--border-hover)] cursor-pointer flex items-center justify-center relative"
@@ -442,7 +444,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
 
                 {/* Mode Toggle */}
                 <div className="flex flex-col gap-1.5 flex-1">
-                  <label className="text-xs font-medium text-[var(--text-secondary)]">Spread Mode</label>
+                  <label className="text-xs font-medium text-[var(--text-secondary)]">{__i18nText("Spread Mode")}</label>
                   <div className="flex rounded-[8px] overflow-hidden border border-[var(--border)] bg-[var(--bg-deep)] p-0.5 h-9 items-center">
                     <button
                       type="button"
@@ -454,8 +456,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       )}
                     >
-                      Letter
-                    </button>
+                      {__i18nText("Letter")}</button>
                     <button
                       type="button"
                       onClick={() => setGradMode('word')}
@@ -466,8 +467,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       )}
                     >
-                      Word
-                    </button>
+                      {__i18nText("Word")}</button>
                   </div>
                 </div>
               </div>
@@ -476,7 +476,7 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
             {/* Dynamic Preview */}
             {gradientText && (
               <div className="flex flex-col gap-1 bg-[var(--bg-deep)] p-2.5 rounded-[8px] border border-[var(--border)]">
-                <span className="text-xs font-medium text-[var(--text-muted)]">Builder Preview</span>
+                <span className="text-xs font-medium text-[var(--text-muted)]">{__i18nText("Builder Preview")}</span>
                 <div className="text-sm font-medium flex flex-wrap select-none">
                   {renderGradPreview()}
                 </div>
@@ -490,16 +490,14 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
                 onClick={() => setShowGradientBuilder(false)}
                 className="h-8 px-3 rounded-[6px] bg-[var(--bg-deep)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] text-xs font-medium transition-colors duration-150 ease-unslop border border-[var(--border)] cursor-pointer"
               >
-                Cancel
-              </button>
+                {__i18nText("Cancel")}</button>
               <button
                 type="button"
                 disabled={!gradientText}
                 onClick={insertGradientTag}
                 className="h-8 px-3 rounded-[6px] bg-[var(--game-accent)] hover:opacity-90 text-zinc-950 text-xs font-medium transition-opacity duration-150 ease-unslop disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-                Insert Gradient
-              </button>
+                {__i18nText("Insert Gradient")}</button>
             </div>
           </div>
         )}
@@ -517,10 +515,9 @@ const TextAreaControl = ({ field, value, onChange }: { field: VisualField; value
         {/* Real-time Game Preview */}
         <div className="mt-3 flex flex-col gap-2 bg-[var(--bg-deep)] border border-[var(--border)] rounded-[8px] p-3">
           <div className="text-xs text-[var(--text-muted)] flex items-center justify-between">
-            <span className="font-medium">In-Game Broadcast Preview</span>
+            <span className="font-medium">{__i18nText("In-Game Broadcast Preview")}</span>
             <span className="font-mono text-xs bg-[var(--game-accent-soft)] border border-[var(--game-accent-border)] text-[var(--game-accent-ink)] px-2 py-0.5 rounded-[4px]">
-              Real-Time
-            </span>
+              {__i18nText("Real-Time")}</span>
           </div>
           <div className="text-sm font-medium leading-6 p-3 rounded-[6px] bg-[var(--bg-primary)] border border-[var(--border)] font-sans break-words select-none max-h-[150px] overflow-y-auto custom-scrollbar text-left">
             {renderVisualMotdPreview(String(value))}
@@ -719,7 +716,7 @@ export default function IniVisualEditor({ activeTab, searchQuery }: { activeTab:
   if (activeTab === 'search') {
     return (
       <div className="theme-ase space-y-1">
-        <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 border-b border-[var(--border)] pb-2">Search Results</h3>
+        <h3 className="text-sm font-medium text-[var(--text-primary)] mb-4 border-b border-[var(--border)] pb-2">{__i18nText("Search Results")}</h3>
         {searchResults.length > 0 ? searchResults.map(renderField) : (
           <p className="text-[var(--text-muted)] text-xs py-4">No settings found matching "{searchQuery}"</p>
         )}
