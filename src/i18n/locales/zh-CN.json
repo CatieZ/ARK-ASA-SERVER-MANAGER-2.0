@@ -649,7 +649,14 @@
       "lanLabel": "本地网络（LAN）",
       "troubleshoot": "故障排除",
       "wanLabel": "公共互联网 (WAN)",
-      "preparingUpdate": "正在准备服务器更新管道..."
+      "preparingUpdate": "正在准备服务器更新管道...",
+      "relayEnabledWait": "IPv6 中继已启用 — 服务器运行时会自动启动",
+      "relayEnabled": "IPv6 中继现已运行",
+      "relayDisabled": "IPv6 中继已禁用",
+      "relayRunningHint": "IPv6 中继运行中 → {{target}}（UDP {{udp}}；TCP {{tcp}}）。监听 [::] 相同端口并转发。",
+      "relayEnabledHint": "IPv6 中继已启用 — 服务器运行时会自动启动",
+      "relayHint": "将服务器端口上的 IPv6 流量转发到本地 IPv4 ARK 服务器",
+      "relayLabel": "IPv6 中继"
     },
     "diagnostics": {
       "process": "游戏主程序",
