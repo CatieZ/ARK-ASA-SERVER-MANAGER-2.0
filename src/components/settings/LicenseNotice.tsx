@@ -46,6 +46,9 @@ export default function LicenseNotice() {
                         {t('settings.license.description', 'This fork is based on ARK ASA Server Manager 2.0 by Sanjay and is distributed under the MIT License.')}
                     </p>
                     <p>{t('settings.license.copyright', 'Original copyright © 2024 Sanjay')}</p>
+                    <p className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--bg-deep)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)]">
+                        {t('settings.license.translator', '简体中文汉化：无欲老道')}
+                    </p>
                 </div>
                 <button
                     type="button"
